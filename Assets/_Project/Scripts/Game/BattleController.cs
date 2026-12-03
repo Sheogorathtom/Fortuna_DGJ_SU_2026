@@ -1,0 +1,68 @@
+using Fortuna.Core;
+using Fortuna.Core.Commands;
+using Fortuna.Core.Engine;
+using Fortuna.Game.Board;
+using Fortuna.Game.Config;
+using Fortuna.Game.Presentation;
+using Fortuna.Game.UI;
+using UnityEngine;
+
+namespace Fortuna.Game
+{
+    /// <summary>
+    /// Точка сборки сцены боя: создаёт движок правил, доску, HUD, подключает презентеры
+    /// и передаёт события ядра в очередь анимаций. Единственный вход для команд от игрока и бота — Execute.
+    /// </summary>
+    [RequireComponent(typeof(EventPlayer))]
+    public sealed class BattleController : MonoBehaviour
+    {
+        [SerializeField] private VisualConfig _visualConfig;
+        [SerializeField] private BoardCameraRig _cameraRig;
+        [Tooltip("0 — случайная партия; любое другое число повторяет одну и ту же раздачу.")]
+        [SerializeField] private int _seed;
+        [TextArea] [SerializeField] private string _helpText = "Пробел — случайное действие   ·   Enter — автоигра   ·   R — новая партия";
+
+        public GameEngine Engine { get; private set; }
+        public EventPlayer Events { get; private set; }
+        public PresentationContext Presentation { get; private set; }
+
+        /// <summary>Идут анимации — новые команды лучше не отправлять.</summary>
+        public bool IsBusy => Events != null && Events.IsBusy;
+
+        private void Start()
+        {
+            if (_visualConfig == null)
+            {
+                Debug.LogError("BattleController: VisualConfig is not assigned.", this);
+                enabled = false;
+                return;
+            }
+
+            var rules = new GameRules();
+            Engine = GameEngine.CreateNew(rules, _seed == 0 ? (int?)null : _seed);
+
+            var board = new GameObject("Board").AddComponent<BoardView>();
+            board.Build(rules.BoardWidth, rules.BoardHeight, _visualConfig);
+            if (_cameraRig != null) _cameraRig.Bind(board);
+
+            var hud = BattleHud.Create(_visualConfig, rules, _helpText);
+            var unitsRoot = new GameObject("Units").transform;
+            Presentation = new PresentationContext(_visualConfig, rules, board, hud, unitsRoot);
+
+            Events = GetComponent<EventPlayer>();
+            new UnitPresenters(Presentation).Install(Events);
+            new HudPresenters(Presentation).Install(Events);
+
+            Events.Enqueue(Engine.StartMatch());
+        }
+
+        /// <summary>Выполнить команду в ядре и отправить её события в очередь анимаций.</summary>
+        public CommandResult Execute(ICommand command)
+        {
+            var result = Engine.Execute(command);
+            if (result.IsAccepted) Events.Enqueue(result.Events);
+            else Debug.LogWarning($"Command {command.GetType().Name} rejected: {result.Validation}");
+            return result;
+        }
+    }
+}
