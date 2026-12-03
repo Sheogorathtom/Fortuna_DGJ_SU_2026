@@ -1,0 +1,176 @@
+using System.Collections.Generic;
+
+namespace Fortuna.Core.Events
+{
+    /// <summary>
+    /// Факт, который уже произошёл в ядре. View проигрывает события по очереди (анимации),
+    /// бот и логи могут их читать. События неизменяемы и не ссылаются на живые объекты состояния.
+    /// </summary>
+    public interface IGameEvent { }
+
+    public sealed class UnitSpawned : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        public PlayerId Owner { get; }
+        public string DefinitionId { get; }
+        public GridPos Position { get; }
+        public int Hp { get; }
+        public int Attack { get; }
+
+        public UnitSpawned(UnitId unitId, PlayerId owner, string definitionId, GridPos position, int hp, int attack)
+        {
+            UnitId = unitId;
+            Owner = owner;
+            DefinitionId = definitionId;
+            Position = position;
+            Hp = hp;
+            Attack = attack;
+        }
+
+        public override string ToString() => $"UnitSpawned {DefinitionId}{UnitId} [{Owner}] at {Position}";
+    }
+
+    public sealed class UnitMoved : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        public GridPos From { get; }
+        public GridPos To { get; }
+
+        /// <summary>Клетки по порядку, без стартовой, последняя == To. View ведёт юнита по ним — без телепортации.</summary>
+        public IReadOnlyList<GridPos> Path { get; }
+
+        public UnitMoved(UnitId unitId, GridPos from, GridPos to, IReadOnlyList<GridPos> path)
+        {
+            UnitId = unitId;
+            From = from;
+            To = to;
+            Path = path;
+        }
+
+        public override string ToString() => $"UnitMoved {UnitId} {From} -> {To}";
+    }
+
+    /// <summary>Начало атаки (для анимации удара). Урон приходит следующими событиями UnitDamaged.</summary>
+    public sealed class UnitAttacked : IGameEvent
+    {
+        public UnitId AttackerId { get; }
+        public UnitId TargetId { get; }
+        public GridPos AttackerPosition { get; }
+        public GridPos TargetPosition { get; }
+
+        public UnitAttacked(UnitId attackerId, UnitId targetId, GridPos attackerPosition, GridPos targetPosition)
+        {
+            AttackerId = attackerId;
+            TargetId = targetId;
+            AttackerPosition = attackerPosition;
+            TargetPosition = targetPosition;
+        }
+
+        public override string ToString() => $"UnitAttacked {AttackerId} -> {TargetId}";
+    }
+
+    public sealed class UnitDamaged : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        /// <summary>Кто нанёс урон; UnitId.None — без источника (например, пустая колода).</summary>
+        public UnitId SourceId { get; }
+        public int Amount { get; }
+        public int HpAfter { get; }
+
+        public UnitDamaged(UnitId unitId, UnitId sourceId, int amount, int hpAfter)
+        {
+            UnitId = unitId;
+            SourceId = sourceId;
+            Amount = amount;
+            HpAfter = hpAfter;
+        }
+
+        public override string ToString() => $"UnitDamaged {UnitId} -{Amount} (hp {HpAfter}) from {SourceId}";
+    }
+
+    public sealed class UnitHealed : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        public UnitId SourceId { get; }
+        /// <summary>Сколько HP реально восстановлено (0, если HP уже было полным).</summary>
+        public int Amount { get; }
+        public int HpAfter { get; }
+
+        public UnitHealed(UnitId unitId, UnitId sourceId, int amount, int hpAfter)
+        {
+            UnitId = unitId;
+            SourceId = sourceId;
+            Amount = amount;
+            HpAfter = hpAfter;
+        }
+
+        public override string ToString() => $"UnitHealed {UnitId} +{Amount} (hp {HpAfter})";
+    }
+
+    public sealed class UnitDied : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        public PlayerId Owner { get; }
+        public GridPos Position { get; }
+        public bool WasGeneral { get; }
+
+        public UnitDied(UnitId unitId, PlayerId owner, GridPos position, bool wasGeneral)
+        {
+            UnitId = unitId;
+            Owner = owner;
+            Position = position;
+            WasGeneral = wasGeneral;
+        }
+
+        public override string ToString() => $"UnitDied {UnitId} [{Owner}] at {Position}";
+    }
+
+    /// <summary>Матч окончен. Winner == null — ничья.</summary>
+    public sealed class GameOver : IGameEvent
+    {
+        public PlayerId? Winner { get; }
+
+        public GameOver(PlayerId? winner) => Winner = winner;
+
+        public override string ToString() => Winner.HasValue ? $"GameOver winner {Winner}" : "GameOver draw";
+    }
+
+    public sealed class TurnStarted : IGameEvent
+    {
+        public PlayerId Player { get; }
+        public int TurnNumber { get; }
+
+        public TurnStarted(PlayerId player, int turnNumber)
+        {
+            Player = player;
+            TurnNumber = turnNumber;
+        }
+
+        public override string ToString() => $"TurnStarted #{TurnNumber} {Player}";
+    }
+
+    public sealed class TurnEnded : IGameEvent
+    {
+        public PlayerId Player { get; }
+
+        public TurnEnded(PlayerId player) => Player = player;
+
+        public override string ToString() => $"TurnEnded {Player}";
+    }
+
+    public sealed class ManaChanged : IGameEvent
+    {
+        public PlayerId Player { get; }
+        public int Mana { get; }
+        public int MaxMana { get; }
+
+        public ManaChanged(PlayerId player, int mana, int maxMana)
+        {
+            Player = player;
+            Mana = mana;
+            MaxMana = maxMana;
+        }
+
+        public override string ToString() => $"ManaChanged {Player} {Mana}/{MaxMana}";
+    }
+}
