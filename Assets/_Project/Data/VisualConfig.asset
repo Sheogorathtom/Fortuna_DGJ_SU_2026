@@ -15,10 +15,21 @@ MonoBehaviour:
   TileA: {fileID: 919132149155446097, guid: 18f25d906449aa247a3cbba557b048da, type: 3}
   TileB: {fileID: 919132149155446097, guid: 7cb1e038a176f4c45a86f2afae9cd096, type: 3}
   CellSize: 1
-  HighlightMove: {r: 1, g: 1, b: 1, a: 0.35}
-  HighlightAttack: {r: 1, g: 0.25, b: 0.2, a: 0.45}
-  HighlightSummon: {r: 0.3, g: 0.8, b: 1, a: 0.35}
+  CellTintA: {r: 1, g: 1, b: 1, a: 0.12}
+  CellTintB: {r: 0, g: 0, b: 0, a: 0.08}
+  CellInset: 0.93
+  HighlightMove: {r: 0.2, g: 0.55, b: 1, a: 0.55}
+  HighlightAttack: {r: 1, g: 0.2, b: 0.15, a: 0.6}
+  HighlightSummon: {r: 0.65, g: 0.3, b: 1, a: 0.5}
   HighlightSelected: {r: 1, g: 0.85, b: 0.2, a: 0.5}
+  HighlightTarget: {r: 0.25, g: 0.9, b: 0.35, a: 0.55}
+  HighlightHover: {r: 1, g: 1, b: 1, a: 0.3}
+  CardUnitColor: {r: 0.2, g: 0.3, b: 0.45, a: 1}
+  CardSpellColor: {r: 0.4, g: 0.22, b: 0.45, a: 1}
+  CardSelectedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  ManaColor: {r: 0.2, g: 0.5, b: 0.95, a: 1}
+  EndTurnColor: {r: 0.9, g: 0.6, b: 0.15, a: 1}
+  SecondaryButtonColor: {r: 0.3, g: 0.35, b: 0.45, a: 1}
   Units:
   - DefinitionId: general
     LeftModel: {fileID: 919132149155446097, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}

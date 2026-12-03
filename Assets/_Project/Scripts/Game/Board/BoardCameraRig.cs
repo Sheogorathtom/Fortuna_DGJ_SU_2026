@@ -11,9 +11,9 @@ namespace Fortuna.Game.Board
     {
         [Range(20f, 90f)] public float Pitch = 45f;
         [Tooltip("Запас вокруг доски (1 = впритык).")]
-        [Min(1f)] public float Margin = 1.25f;
+        [Min(1f)] public float Margin = 1.35f;
         [Tooltip("Сдвиг точки взгляда (в клетках) — освобождает место под HUD.")]
-        public Vector3 TargetOffset = new Vector3(0f, 0.3f, -0.6f);
+        public Vector3 TargetOffset = new Vector3(0f, 0.3f, -1.8f);
 
         private BoardView _board;
         private Camera _camera;

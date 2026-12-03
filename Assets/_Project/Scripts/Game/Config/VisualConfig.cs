@@ -22,10 +22,20 @@ namespace Fortuna.Game.Config
         [Range(0.5f, 1f)] public float CellInset = 0.93f;
 
         [Header("Подсветка клеток")]
-        public Color HighlightMove = new Color(1f, 1f, 1f, 0.35f);
-        public Color HighlightAttack = new Color(1f, 0.25f, 0.2f, 0.45f);
-        public Color HighlightSummon = new Color(0.3f, 0.8f, 1f, 0.35f);
+        public Color HighlightMove = new Color(0.2f, 0.55f, 1f, 0.55f);
+        public Color HighlightAttack = new Color(1f, 0.2f, 0.15f, 0.6f);
+        public Color HighlightSummon = new Color(0.65f, 0.3f, 1f, 0.5f);
         public Color HighlightSelected = new Color(1f, 0.85f, 0.2f, 0.5f);
+        public Color HighlightTarget = new Color(0.25f, 0.9f, 0.35f, 0.55f);
+        public Color HighlightHover = new Color(1f, 1f, 1f, 0.3f);
+
+        [Header("Рука и кнопки")]
+        public Color CardUnitColor = new Color(0.2f, 0.3f, 0.45f);
+        public Color CardSpellColor = new Color(0.4f, 0.22f, 0.45f);
+        public Color CardSelectedColor = new Color(1f, 0.85f, 0.2f);
+        public Color ManaColor = new Color(0.2f, 0.5f, 0.95f);
+        public Color EndTurnColor = new Color(0.9f, 0.6f, 0.15f);
+        public Color SecondaryButtonColor = new Color(0.3f, 0.35f, 0.45f);
 
         [Header("Юниты (DefinitionId → модель по сторонам)")]
         public List<UnitVisual> Units = new List<UnitVisual>();

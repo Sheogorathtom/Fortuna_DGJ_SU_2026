@@ -60,12 +60,13 @@ namespace Fortuna.Game.UI
             _banner.fontStyle = FontStyles.Bold;
             _banner.alpha = 0f;
 
-            _log = CreateText("Log", new Vector2(0, 0), new Vector2(40, 40), new Vector2(700, 260), 24, TextAlignmentOptions.BottomLeft);
+            // Низ экрана занят рукой и кнопками — лог слева над рукой, подсказка по управлению сверху.
+            _log = CreateText("Log", new Vector2(0, 0), new Vector2(40, 330), new Vector2(560, 260), 22, TextAlignmentOptions.BottomLeft);
             _log.rectTransform.pivot = new Vector2(0, 0);
-            _log.color = new Color(1f, 1f, 1f, 0.8f);
+            _log.color = new Color(1f, 1f, 1f, 0.75f);
 
-            _help = CreateText("Help", new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(1400, 40), 24, TextAlignmentOptions.Bottom);
-            _help.rectTransform.pivot = new Vector2(0.5f, 0);
+            _help = CreateText("Help", new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(1300, 40), 22, TextAlignmentOptions.Top);
+            _help.rectTransform.pivot = new Vector2(0.5f, 1);
             _help.color = new Color(1f, 1f, 1f, 0.6f);
             _help.text = helpText;
         }

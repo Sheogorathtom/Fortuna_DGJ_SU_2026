@@ -1,6 +1,10 @@
 # Reference screenshots and sketches: local only, never commit
 /docs/references/
 
+# Editor screenshots captured by Unity MCP during checks
+/Assets/Screenshots/
+/Assets/Screenshots.meta
+
 # This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore

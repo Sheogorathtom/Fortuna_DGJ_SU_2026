@@ -1,4 +1,5 @@
 using System.Linq;
+using Fortuna.Core;
 using Fortuna.Core.Commands;
 using Fortuna.Core.Engine;
 using UnityEngine;
@@ -8,9 +9,9 @@ using UnityEngine.SceneManagement;
 namespace Fortuna.Game.Debugging
 {
     /// <summary>
-    /// Отладка этапа 4: случайные разрешённые действия за текущую сторону.
-    /// Пробел — одно действие, Enter — автоигра «бот против бота», R — новая партия.
-    /// Заменится вводом игрока (этап 5) и настоящим ботом (этап 6).
+    /// Отладка: случайные разрешённые действия за текущую сторону.
+    /// Пробел — одно действие, Enter — автоигра за обе стороны, R — новая партия.
+    /// Пока нет настоящего бота (этап 6), по умолчанию играет случайно за сторону бота.
     /// </summary>
     [RequireComponent(typeof(BattleController))]
     public sealed class DebugAutoPlayer : MonoBehaviour
@@ -18,6 +19,10 @@ namespace Fortuna.Game.Debugging
         [Range(0f, 1f)] [SerializeField] private float _endTurnChance = 0.15f;
         [SerializeField] private float _autoDelay = 0.2f;
         [SerializeField] private bool _autoPlayOnStart;
+        [Tooltip("Временная замена бота: случайные действия за эту сторону в её ход.")]
+        [SerializeField] private bool _playBotSide = true;
+        [SerializeField] private PlayerId _botSide = PlayerId.Right;
+        [SerializeField] private float _botDelay = 0.6f;
 
         private BattleController _battle;
         private System.Random _random;
@@ -41,10 +46,12 @@ namespace Fortuna.Game.Debugging
                 if (keyboard.spaceKey.wasPressedThisFrame) TryStep();
             }
 
-            if (_auto)
+            bool botTurn = _playBotSide && _battle.Engine != null && _battle.Engine.State.CurrentPlayer == _botSide;
+            if (_auto || botTurn)
             {
+                if (_battle.IsBusy) return;
                 _cooldown -= Time.deltaTime;
-                if (_cooldown <= 0f && TryStep()) _cooldown = _autoDelay;
+                if (_cooldown <= 0f && TryStep()) _cooldown = _auto ? _autoDelay : _botDelay;
             }
         }
 

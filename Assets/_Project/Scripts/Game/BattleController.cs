@@ -1,3 +1,4 @@
+using System;
 using Fortuna.Core;
 using Fortuna.Core.Commands;
 using Fortuna.Core.Engine;
@@ -20,11 +21,17 @@ namespace Fortuna.Game
         [SerializeField] private BoardCameraRig _cameraRig;
         [Tooltip("0 — случайная партия; любое другое число повторяет одну и ту же раздачу.")]
         [SerializeField] private int _seed;
-        [TextArea] [SerializeField] private string _helpText = "Пробел — случайное действие   ·   Enter — автоигра   ·   R — новая партия";
+        [TextArea] [SerializeField] private string _helpText = "ЛКМ — выбрать / действие   ·   ПКМ, Esc — отмена   ·   R — новая партия";
 
         public GameEngine Engine { get; private set; }
         public EventPlayer Events { get; private set; }
         public PresentationContext Presentation { get; private set; }
+
+        /// <summary>
+        /// Сцена собрана, но события старта матча ещё не проиграны: здесь подключаются
+        /// дополнительные модули (ввод игрока, рука). Подписываться — в Awake.
+        /// </summary>
+        public event Action<BattleController> Initialized;
 
         /// <summary>Идут анимации — новые команды лучше не отправлять.</summary>
         public bool IsBusy => Events != null && Events.IsBusy;
@@ -52,6 +59,7 @@ namespace Fortuna.Game
             Events = GetComponent<EventPlayer>();
             new UnitPresenters(Presentation).Install(Events);
             new HudPresenters(Presentation).Install(Events);
+            Initialized?.Invoke(this);
 
             Events.Enqueue(Engine.StartMatch());
         }

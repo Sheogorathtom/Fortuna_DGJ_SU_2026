@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 53193369}
   - component: {fileID: 53193368}
   - component: {fileID: 53193367}
+  - component: {fileID: 53193371}
   m_Layer: 0
   m_Name: Battle
   m_TagString: Untagged
@@ -153,6 +154,9 @@ MonoBehaviour:
   _endTurnChance: 0.15
   _autoDelay: 0.2
   _autoPlayOnStart: 0
+  _playBotSide: 1
+  _botSide: 1
+  _botDelay: 0.6
 --- !u!114 &53193368
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -168,9 +172,11 @@ MonoBehaviour:
   _visualConfig: {fileID: 11400000, guid: f93b53109cc5c4944b96c397e219f851, type: 2}
   _cameraRig: {fileID: 755232231}
   _seed: 0
-  _helpText: "\u041F\u0440\u043E\u0431\u0435\u043B \u2014 \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u043E\u0435
-    \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435   \xB7   Enter \u2014 \u0430\u0432\u0442\u043E\u0438\u0433\u0440\u0430  
-    \xB7   R \u2014 \u043D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+  _helpText: "\u041B\u041A\u041C \u2014 \u0432\u044B\u0431\u0440\u0430\u0442\u044C
+    / \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435   \xB7   \u041F\u041A\u041C,
+    Esc \u2014 \u043E\u0442\u043C\u0435\u043D\u0430   \xB7   \u041F\u0440\u043E\u0431\u0435\u043B/Enter
+    \u2014 \u043E\u0442\u043B\u0430\u0434\u043A\u0430   \xB7   R \u2014 \u043D\u043E\u0432\u0430\u044F
+    \u043F\u0430\u0440\u0442\u0438\u044F"
 --- !u!114 &53193369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -198,6 +204,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &53193371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53193366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a723405852ca64644aa2ac7ce6c8f56a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Input.PlayerInputController
+  _side: 0
+  _camera: {fileID: 755232233}
 --- !u!1 &481507574
 GameObject:
   m_ObjectHideFlags: 0
@@ -357,8 +377,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Board.BoardCameraRig
   Pitch: 45
-  Margin: 1.25
-  TargetOffset: {x: 0, y: 0.3, z: -0.6}
+  Margin: 1.35
+  TargetOffset: {x: 0, y: 0.3, z: -1.8}
 --- !u!81 &755232232
 AudioListener:
   m_ObjectHideFlags: 0
