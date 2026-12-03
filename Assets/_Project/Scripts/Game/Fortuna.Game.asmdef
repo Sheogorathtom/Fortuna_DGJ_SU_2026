@@ -3,6 +3,7 @@
     "rootNamespace": "Fortuna.Game",
     "references": [
         "Fortuna.Core",
+        "Fortuna.AI",
         "Unity.TextMeshPro",
         "Unity.InputSystem"
     ],

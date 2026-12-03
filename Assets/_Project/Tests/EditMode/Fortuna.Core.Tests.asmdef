@@ -3,6 +3,7 @@
     "rootNamespace": "Fortuna.Core.Tests",
     "references": [
         "Fortuna.Core",
+        "Fortuna.AI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

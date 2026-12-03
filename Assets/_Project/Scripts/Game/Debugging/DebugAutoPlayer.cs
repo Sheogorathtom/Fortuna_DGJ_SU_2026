@@ -2,6 +2,7 @@ using System.Linq;
 using Fortuna.Core;
 using Fortuna.Core.Commands;
 using Fortuna.Core.Engine;
+using Fortuna.Game.Bot;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -9,9 +10,8 @@ using UnityEngine.SceneManagement;
 namespace Fortuna.Game.Debugging
 {
     /// <summary>
-    /// Отладка: случайные разрешённые действия за текущую сторону.
-    /// Пробел — одно действие, Enter — автоигра за обе стороны, R — новая партия.
-    /// Пока нет настоящего бота (этап 6), по умолчанию играет случайно за сторону бота.
+    /// Отладка: случайные разрешённые действия за сторону игрока (сторону бота ведёт BotController).
+    /// Пробел — одно действие, Enter — автоигра, R — новая партия.
     /// </summary>
     [RequireComponent(typeof(BattleController))]
     public sealed class DebugAutoPlayer : MonoBehaviour
@@ -19,12 +19,9 @@ namespace Fortuna.Game.Debugging
         [Range(0f, 1f)] [SerializeField] private float _endTurnChance = 0.15f;
         [SerializeField] private float _autoDelay = 0.2f;
         [SerializeField] private bool _autoPlayOnStart;
-        [Tooltip("Временная замена бота: случайные действия за эту сторону в её ход.")]
-        [SerializeField] private bool _playBotSide = true;
-        [SerializeField] private PlayerId _botSide = PlayerId.Right;
-        [SerializeField] private float _botDelay = 0.6f;
 
         private BattleController _battle;
+        private BotController _bot;
         private System.Random _random;
         private bool _auto;
         private float _cooldown;
@@ -32,6 +29,7 @@ namespace Fortuna.Game.Debugging
         private void Awake()
         {
             _battle = GetComponent<BattleController>();
+            _bot = GetComponent<BotController>();
             _random = new System.Random();
             _auto = _autoPlayOnStart;
         }
@@ -46,18 +44,17 @@ namespace Fortuna.Game.Debugging
                 if (keyboard.spaceKey.wasPressedThisFrame) TryStep();
             }
 
-            bool botTurn = _playBotSide && _battle.Engine != null && _battle.Engine.State.CurrentPlayer == _botSide;
-            if (_auto || botTurn)
+            if (_auto && !_battle.IsBusy)
             {
-                if (_battle.IsBusy) return;
                 _cooldown -= Time.deltaTime;
-                if (_cooldown <= 0f && TryStep()) _cooldown = _auto ? _autoDelay : _botDelay;
+                if (_cooldown <= 0f && TryStep()) _cooldown = _autoDelay;
             }
         }
 
         private bool TryStep()
         {
             if (_battle.Engine == null || _battle.IsBusy || _battle.Engine.State.IsOver) return false;
+            if (_bot != null && _bot.isActiveAndEnabled && _battle.Engine.State.CurrentPlayer == _bot.Side) return false;
 
             var actions = LegalActions.Enumerate(_battle.Engine);
             if (actions.Count == 0) return false;

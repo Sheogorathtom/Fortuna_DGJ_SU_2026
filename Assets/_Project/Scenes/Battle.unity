@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 53193368}
   - component: {fileID: 53193367}
   - component: {fileID: 53193371}
+  - component: {fileID: 53193372}
   m_Layer: 0
   m_Name: Battle
   m_TagString: Untagged
@@ -154,9 +155,6 @@ MonoBehaviour:
   _endTurnChance: 0.15
   _autoDelay: 0.2
   _autoPlayOnStart: 0
-  _playBotSide: 1
-  _botSide: 1
-  _botDelay: 0.6
 --- !u!114 &53193368
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -218,6 +216,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Input.PlayerInputController
   _side: 0
   _camera: {fileID: 755232233}
+--- !u!114 &53193372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53193366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b207ec00d0a75174387a5db279026796, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Bot.BotController
+  _side: 1
+  _actionDelay: 0.6
+  _weights:
+    Win: 100000
+    Draw: -20000
+    GeneralHp: 3
+    UnitAttack: 1.5
+    UnitHp: 1
+    UnitPresence: 2
+    DistanceToEnemyGeneral: 0.3
+    ThreatOnGeneral: 0.5
 --- !u!1 &481507574
 GameObject:
   m_ObjectHideFlags: 0
