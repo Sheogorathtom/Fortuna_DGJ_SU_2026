@@ -38,9 +38,9 @@ IBotStrategy ──┘                                                        �
 Сборки (asmdef):
 | Сборка | Папка | Ссылки | Содержимое |
 |---|---|---|---|
-| `Fortuna.Core` | `Assets/_Project/Scripts/Core` | — (`noEngineReferences: true`) | State, Commands, Rules, Effects, Events, Cards (POCO) |
+| `Fortuna.Core` | `Assets/_Project/Scripts/Core` | — (`noEngineReferences: true`) | State, Commands, Rules, Effects, Events, Cards, Interaction (логика выбора/кликов игрока) (POCO) |
 | `Fortuna.AI` | `Assets/_Project/Scripts/AI` | Core (noEngineReferences) | `IBotStrategy` |
-| `Fortuna.Game` | `Assets/_Project/Scripts/Game` | Core, AI, Unity | View, Input, `CardDefinition` ScriptableObject → POCO |
+| `Fortuna.Game` | `Assets/_Project/Scripts/Game` | Core, AI, Unity | View, Input (мышь → `TurnInteraction`), UI, `CardDefinition` ScriptableObject → POCO |
 | `Fortuna.Core.Tests` | `Assets/_Project/Tests/EditMode` | Core, AI, NUnit | EditMode-тесты |
 
 Принципы:
