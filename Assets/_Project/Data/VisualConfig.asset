@@ -24,6 +24,7 @@ MonoBehaviour:
   HighlightSelected: {r: 1, g: 0.85, b: 0.2, a: 0.5}
   HighlightTarget: {r: 0.25, g: 0.9, b: 0.35, a: 0.55}
   HighlightHover: {r: 1, g: 1, b: 1, a: 0.3}
+  HighlightPath: {r: 1, g: 0.85, b: 0.2, a: 0.55}
   CardUnitColor: {r: 0.2, g: 0.3, b: 0.45, a: 1}
   CardSpellColor: {r: 0.4, g: 0.22, b: 0.45, a: 1}
   CardSelectedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
@@ -36,12 +37,12 @@ MonoBehaviour:
     RightModel: {fileID: 919132149155446097, guid: 73f501ca325166d43a64911994f3d306, type: 3}
     Scale: 1.25
   - DefinitionId: minion
-    LeftModel: {fileID: 919132149155446097, guid: fc9de9bf4e24e924899f116bb606b936, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 574f3ea985bd4c04a822c1e33beb15ea, type: 3}
+    LeftModel: {fileID: 919132149155446097, guid: aa9d9b025f36d6847afc57d1f3fc386a, type: 3}
+    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
     Scale: 1
   - DefinitionId: healer
-    LeftModel: {fileID: 919132149155446097, guid: 4dd4a2b412a0f7e489e85c2f8528fc88, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
+    LeftModel: {fileID: 919132149155446097, guid: e89031be2c57de24ea88c667a58645f1, type: 3}
+    RightModel: {fileID: 919132149155446097, guid: 7fa22ad3902f9884586d4fe819df9d56, type: 3}
     Scale: 1
   FallbackModel: {fileID: 919132149155446097, guid: ad9a2b0b4df93764c80e0e4c114eb16f, type: 3}
   LeftColor: {r: 0.25, g: 0.55, b: 1, a: 1}

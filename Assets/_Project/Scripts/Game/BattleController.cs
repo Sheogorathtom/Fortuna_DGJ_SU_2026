@@ -4,9 +4,11 @@ using Fortuna.Core.Commands;
 using Fortuna.Core.Engine;
 using Fortuna.Game.Board;
 using Fortuna.Game.Config;
+using Fortuna.Game.Data;
 using Fortuna.Game.Presentation;
 using Fortuna.Game.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Fortuna.Game
 {
@@ -18,6 +20,8 @@ namespace Fortuna.Game
     public sealed class BattleController : MonoBehaviour
     {
         [SerializeField] private VisualConfig _visualConfig;
+        [Tooltip("Правила и колода. Пусто — значения по умолчанию из GameRules.")]
+        [SerializeField] private RulesAsset _rules;
         [SerializeField] private BoardCameraRig _cameraRig;
         [Tooltip("0 — случайная партия; любое другое число повторяет одну и ту же раздачу.")]
         [SerializeField] private int _seed;
@@ -45,7 +49,7 @@ namespace Fortuna.Game
                 return;
             }
 
-            var rules = new GameRules();
+            var rules = _rules != null ? _rules.ToRules() : new GameRules();
             Engine = GameEngine.CreateNew(rules, _seed == 0 ? (int?)null : _seed);
 
             var board = new GameObject("Board").AddComponent<BoardView>();
@@ -63,6 +67,9 @@ namespace Fortuna.Game
 
             Events.Enqueue(Engine.StartMatch());
         }
+
+        /// <summary>Новая партия: перезагрузка сцены боя.</summary>
+        public void Restart() => SceneManager.LoadScene(gameObject.scene.buildIndex);
 
         /// <summary>Выполнить команду в ядре и отправить её события в очередь анимаций.</summary>
         public CommandResult Execute(ICommand command)

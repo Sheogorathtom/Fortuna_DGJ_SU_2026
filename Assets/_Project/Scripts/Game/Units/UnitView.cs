@@ -22,6 +22,8 @@ namespace Fortuna.Game.Units
         private TextMeshPro _attackText;
         private TextMeshPro _hpText;
         private Camera _camera;
+        private Renderer _ring;
+        private bool _exhausted;
 
         public UnitId Id { get; private set; }
         public PlayerId Owner { get; private set; }
@@ -67,6 +69,7 @@ namespace Fortuna.Game.Units
             var ring = MaterialFactory.Primitive(PrimitiveType.Cylinder, "SideRing", transform, MaterialFactory.Lit(config.SideColor(Owner)));
             ring.transform.localPosition = Vector3.up * 0.01f;
             ring.transform.localScale = new Vector3(0.75f, 0.01f, 0.75f) * config.CellSize;
+            _ring = ring.GetComponent<Renderer>();
 
             CreateBadges(spawned.Attack, spawned.Hp);
         }
@@ -109,6 +112,15 @@ namespace Fortuna.Game.Units
         }
 
         public void SetHp(int hp) => _hpText.text = hp.ToString();
+
+        /// <summary>Юнит уже сделал всё, что мог в этот ход: кольцо тускнеет.</summary>
+        public void SetExhausted(bool exhausted)
+        {
+            if (_exhausted == exhausted || _ring == null) return;
+            _exhausted = exhausted;
+            var color = _config.SideColor(Owner);
+            _ring.sharedMaterial = MaterialFactory.Lit(exhausted ? Color.Lerp(color, Color.gray, 0.75f) * 0.6f : color);
+        }
 
         private void LateUpdate()
         {

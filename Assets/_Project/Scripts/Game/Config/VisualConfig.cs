@@ -28,6 +28,7 @@ namespace Fortuna.Game.Config
         public Color HighlightSelected = new Color(1f, 0.85f, 0.2f, 0.5f);
         public Color HighlightTarget = new Color(0.25f, 0.9f, 0.35f, 0.55f);
         public Color HighlightHover = new Color(1f, 1f, 1f, 0.3f);
+        public Color HighlightPath = new Color(1f, 0.85f, 0.2f, 0.55f);
 
         [Header("Рука и кнопки")]
         public Color CardUnitColor = new Color(0.2f, 0.3f, 0.45f);

@@ -227,6 +227,18 @@ namespace Fortuna.Core.Interaction
             return result;
         }
 
+        /// <summary>
+        /// Путь, по которому выбранный юнит пойдёт в клетку (для превью при наведении).
+        /// Пусто, если юнит не выбран или клетка недостижима.
+        /// </summary>
+        public IReadOnlyList<GridPos> GetPathPreview(GameEngine engine, GridPos cell)
+        {
+            if (!CanAct(engine) || Mode != InteractionMode.UnitSelected) return new GridPos[0];
+            if (!engine.State.TryGetUnit(SelectedUnit, out var unit) || !unit.CanMove) return new GridPos[0];
+            var path = MovementRules.FindPath(engine.State, engine.Rules, unit, cell);
+            return path != null ? path.Steps : (IReadOnlyList<GridPos>)new GridPos[0];
+        }
+
         // ---------- Внутреннее ----------
 
         private void SelectUnit(Unit unit)

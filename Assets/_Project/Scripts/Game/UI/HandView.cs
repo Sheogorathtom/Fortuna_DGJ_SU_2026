@@ -65,14 +65,18 @@ namespace Fortuna.Game.UI
 
         /// <param name="isPlayable">Можно ли сыграть карту сейчас (хватает маны).</param>
         /// <param name="interactable">Можно ли вообще кликать (свой ход, анимации закончились).</param>
-        public void Refresh(Func<CardInstanceId, bool> isPlayable, CardInstanceId selected, bool interactable)
+        /// <param name="dimAll">Затемнить всю руку (партия окончена).</param>
+        public void Refresh(Func<CardInstanceId, bool> isPlayable, CardInstanceId selected, bool interactable, bool dimAll = false)
         {
             foreach (var slot in _slots)
             {
                 bool playable = isPlayable(slot.Id);
                 bool isSelected = slot.Id == selected;
                 slot.Button.interactable = interactable;
-                slot.Background.color = CardColor(slot.Definition) * (playable || !interactable ? 1f : 0.55f);
+                bool dim = dimAll || (interactable && !playable);
+                var color = CardColor(slot.Definition) * (dim ? 0.55f : 1f);
+                color.a = 1f;
+                slot.Background.color = color;
                 slot.Outline.enabled = isSelected;
             }
             Layout(selected);

@@ -47,6 +47,20 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
+        public void PathPreview_EndsAtHoveredCell_AndIsEmptyForUnreachable()
+        {
+            _input.ClickCell(_engine, _general.Position);
+
+            var path = _input.GetPathPreview(_engine, P(2, 2));
+            Assert.IsNotEmpty(path);
+            Assert.AreEqual(P(2, 2), path[path.Count - 1]);
+            Assert.IsEmpty(_input.GetPathPreview(_engine, P(8, 0)));
+
+            _input.Cancel();
+            Assert.IsEmpty(_input.GetPathPreview(_engine, P(2, 2)), "No unit selected — no preview.");
+        }
+
+        [Test]
         public void ClickAdjacentEnemy_ReturnsAttack()
         {
             var enemy = _engine.Spawn(PlayerId.Right, 1, 2);

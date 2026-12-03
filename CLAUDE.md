@@ -49,6 +49,7 @@ IBotStrategy ──┘                                                        �
 - Эффекты карт — `IEffect` (Damage, Heal, AreaDamage). Новая карта = данные, новый эффект = один класс.
 - `GameState.Clone()` должен быть глубоким — бот симулирует на копии.
 - Случайность только через инжектируемый `IRandom` (детерминированные тесты).
+- Данные — ассеты в `Assets/_Project/Data`: `Rules.asset` (`RulesAsset` → `GameRules`), `Cards/*.asset` (`CardAsset` → `CardDefinition`), `VisualConfig.asset` (модели, цвета, тайминги). Новая карта = новый ассет и строка в колоде `Rules`; новый эффект = класс `IEffect` + значение `EffectKind`.
 - Координаты: `GridPos(Col, Row)`, доска 9 колонок × 5 рядов, (0,0) — левый нижний угол. Игрок слева (col 0), бот справа (col 8), генералы в ряду 2.
 
 ## Ассеты (`Assets/Assets`, Kenney, CC0) — использовать FBX

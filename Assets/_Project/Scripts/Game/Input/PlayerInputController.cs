@@ -4,6 +4,7 @@ using System.Linq;
 using Fortuna.Core;
 using Fortuna.Core.Cards;
 using Fortuna.Core.Commands;
+using Fortuna.Core.Events;
 using Fortuna.Core.Interaction;
 using Fortuna.Game.Config;
 using Fortuna.Game.UI;
@@ -29,6 +30,8 @@ namespace Fortuna.Game.Input
         private TurnInteraction _interaction;
         private HandView _hand;
         private ActionPanel _actions;
+        private UnitTooltip _tooltip;
+        private GameOverPanel _gameOver;
         private VisualConfig _config;
         private GridPos? _hover;
         private bool _lastCanAct;
@@ -65,6 +68,11 @@ namespace Fortuna.Game.Input
             _actions.ReplaceClicked += () => Submit(_interaction.Replace(battle.Engine));
             _actions.SkipTargetClicked += () => Submit(_interaction.SkipTarget(battle.Engine));
 
+            _tooltip = UnitTooltip.Create(canvas, _config, battle.Engine.Rules);
+            _gameOver = GameOverPanel.Create(canvas, _config);
+            _gameOver.RestartClicked += battle.Restart;
+            battle.Events.On<GameOver>(e => _gameOver.Show(e.Winner, _side, battle.Engine.State.TurnNumber));
+
             battle.Events.Idle += () => _dirty = true;
         }
 
@@ -80,6 +88,16 @@ namespace Fortuna.Game.Input
 
             if (canAct) HandleInput(hover);
             if (_dirty) Redraw(canAct);
+            UpdateTooltip(hover);
+        }
+
+        /// <summary>Подсказка показывается, только когда анимации доиграли (иначе состояние ядра опережает картинку).</summary>
+        private void UpdateTooltip(GridPos? hover)
+        {
+            var state = _battle.Engine.State;
+            var unit = hover.HasValue && !_battle.IsBusy && !state.IsOver ? state.GetUnitAt(hover.Value) : null;
+            if (unit == null || Mouse.current == null) { _tooltip.Hide(); return; }
+            _tooltip.Show(unit, state, Mouse.current.position.ReadValue());
         }
 
         private bool CanAct => !_battle.IsBusy && _interaction.CanAct(_battle.Engine);
@@ -119,15 +137,30 @@ namespace Fortuna.Game.Input
                 if (_hover.HasValue) board.Highlight(new[] { _hover.Value }, _config.HighlightHover);
                 foreach (var group in _interaction.GetHighlights(engine).GroupBy(h => h.Kind))
                     board.Highlight(group.Select(h => h.Cell), HighlightColor(group.Key));
+                if (_hover.HasValue) board.Highlight(_interaction.GetPathPreview(engine, _hover.Value), _config.HighlightPath);
             }
+            UpdateExhausted(canAct);
 
             var player = engine.State.GetPlayer(_side);
-            _hand.Refresh(id => IsAffordable(player, id), canAct ? _interaction.SelectedCard : CardInstanceId.None, canAct);
+            _hand.Refresh(id => IsAffordable(player, id), canAct ? _interaction.SelectedCard : CardInstanceId.None, canAct,
+                dimAll: engine.State.IsOver);
             _actions.Refresh(
                 canEndTurn: canAct,
                 canReplace: canAct && _interaction.CanReplace(engine),
                 canSkipTarget: canAct && _interaction.CanSkipTarget(engine),
                 prompt: Prompt(canAct));
+        }
+
+        /// <summary>В свой ход тускнеют кольца своих юнитов, которые уже сделали всё возможное.</summary>
+        private void UpdateExhausted(bool canAct)
+        {
+            var state = _battle.Engine.State;
+            foreach (var pair in _battle.Presentation.Units)
+            {
+                bool exhausted = canAct && state.TryGetUnit(pair.Key, out var unit) && unit.Owner == _side
+                                 && !unit.CanMove && !unit.CanAttack;
+                pair.Value.SetExhausted(exhausted);
+            }
         }
 
         private static bool IsAffordable(PlayerState player, CardInstanceId id)

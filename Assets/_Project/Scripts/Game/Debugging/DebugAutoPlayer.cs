@@ -5,7 +5,6 @@ using Fortuna.Core.Engine;
 using Fortuna.Game.Bot;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace Fortuna.Game.Debugging
 {
@@ -39,7 +38,7 @@ namespace Fortuna.Game.Debugging
             var keyboard = Keyboard.current;
             if (keyboard != null)
             {
-                if (keyboard.rKey.wasPressedThisFrame) { SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); return; }
+                if (keyboard.rKey.wasPressedThisFrame) { _battle.Restart(); return; }
                 if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) _auto = !_auto;
                 if (keyboard.spaceKey.wasPressedThisFrame) TryStep();
             }

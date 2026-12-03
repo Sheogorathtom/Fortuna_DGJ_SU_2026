@@ -67,8 +67,7 @@ namespace Fortuna.Game.Presentation
             var text = e.Winner.HasValue ? $"Победа: {_ctx.Config.SideName(e.Winner.Value)}" : "Ничья";
             var color = e.Winner.HasValue ? _ctx.Config.SideColor(e.Winner.Value) : Color.white;
             _ctx.Hud.Log(text);
-            _ctx.Hud.ShowPersistentBanner(text, color);
-            yield break;
+            yield return _ctx.Hud.ShowBanner(text, color, _ctx.Config.BannerSeconds);
         }
     }
 }
