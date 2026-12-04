@@ -44,6 +44,8 @@ namespace Fortuna.Game
         public GameEngine Engine => Match?.Battle;
         public EventPlayer Events { get; private set; }
         public PresentationContext Presentation { get; private set; }
+        /// <summary>Показ разыгранной карты крупным планом (итерация 2, §2.3).</summary>
+        public CardShowcasePresenter Showcase { get; private set; }
 
         /// <summary>
         /// Сцена собрана, но события старта боя ещё не проиграны: здесь подключаются
@@ -108,6 +110,8 @@ namespace Fortuna.Game
             Presentation = new PresentationContext(_visualConfig, rules, board, hud, unitsRoot);
 
             Events = GetComponent<EventPlayer>();
+            Showcase = new CardShowcasePresenter(Presentation);
+            Showcase.Install(Events);
             new UnitPresenters(Presentation).Install(Events);
             new HudPresenters(Presentation).Install(Events);
             if (rules.TurnLimit > 0) Events.On<TurnStarted>(e => hud.SetRoundInfo(RoundInfo(match, e.TurnNumber)));

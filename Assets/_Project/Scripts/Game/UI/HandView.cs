@@ -30,7 +30,7 @@ namespace Fortuna.Game.UI
             public Outline Outline;
         }
 
-        private static readonly Vector2 CardSize = new Vector2(170, 236);
+        private static readonly Vector2 CardSize = CardFace.Size;
         private const float Spacing = 14f;
         private const float SelectedLift = 28f;
 
@@ -69,7 +69,8 @@ namespace Fortuna.Game.UI
         public void Install(EventPlayer player)
         {
             player.On<CardDealt>(e => { if (e.Player == _side) Add(e.CardId, e.DefinitionId, _slots.Count); });
-            player.On<CardPlayed>(e => { if (e.Player == _side) Remove(e.CardId); });
+            // Первым: карта уходит из руки до показа крупным планом (§2.3), а не после него.
+            player.On<CardPlayed>(e => { if (e.Player == _side) Remove(e.CardId); }, first: true);
         }
 
         /// <param name="isPlayable">Можно ли сыграть карту сейчас (хватает маны).</param>
@@ -90,13 +91,11 @@ namespace Fortuna.Game.UI
         private void Add(CardInstanceId id, string definitionId, int index)
         {
             if (!_rules.Cards.TryGet(definitionId, out var definition)) return;
-            var ink = _config.PaperInkColor;
-
-            var root = UiFactory.Rect($"Card {definition.Id}{id}", _row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, CardSize);
-            var frame = root.gameObject.AddComponent<Image>();
-            frame.color = Color.Lerp(ink, _config.PaperColor, 0.4f);
-            var background = UiFactory.Panel("Paper", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, CardSize - new Vector2(10, 10), Paper(false));
-            background.raycastTarget = false;
+            var face = CardFace.Build(_row, $"Card {definition.Id}{id}", definition, _config, _side);
+            var root = face.Root;
+            var frame = face.Frame;
+            var background = face.Background;
+            background.color = Paper(false);
 
             var outline = root.gameObject.AddComponent<Outline>();
             outline.effectColor = _config.CardSelectedColor;
@@ -111,78 +110,9 @@ namespace Fortuna.Game.UI
                 button.onClick.AddListener(() => CardClicked?.Invoke(id));
             }
 
-            var cost = UiFactory.Panel("Cost", root, new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(24, -24), new Vector2(48, 48), _config.CostBadgeColor);
-            cost.raycastTarget = false;
-            var costText = UiFactory.FillText("Value", cost.transform, 32, TextAlignmentOptions.Center, 0f);
-            costText.text = definition.ManaCost.ToString();
-            costText.fontStyle = FontStyles.Bold;
-            costText.outlineWidth = 0f;
-
-            var title = InkText(root, "Name", definition.DisplayName, new Vector2(0.5f, 1f), new Vector2(20, -26), new Vector2(116, 40), 24, true);
-            title.fontSizeMin = 13;
-
-            if (definition.Kind == CardKind.Unit)
-            {
-                var kind = UiFactory.Panel("UnitStripe", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(150, 60), WithAlpha(_config.SideColor(_side), 0.35f));
-                kind.raycastTarget = false;
-                InkText(kind.transform, "Kind", "Юнит", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 50), 26, true);
-            }
-            else
-            {
-                AreaDiagram(root, definition);
-            }
-
-            InkText(root, "Description", CardText.Describe(definition), new Vector2(0.5f, 0.5f), new Vector2(0, -44), new Vector2(156, 70), 18, false);
-            InkText(root, "Stats", definition.Kind == CardKind.Unit ? $"АТК {definition.UnitStats.Attack}  |  HP {definition.UnitStats.MaxHp}" : "Способность",
-                new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(156, 30), 20, true);
-
             var slot = new CardSlot { Id = id, Definition = definition, Root = root, Button = button, Background = background, Outline = outline };
             _slots.Insert(Mathf.Clamp(index, 0, _slots.Count), slot);
             Layout(CardInstanceId.None);
-        }
-
-        /// <summary>Схема области способности на поле 5×5 — та же, что на карте аукциона.</summary>
-        private void AreaDiagram(RectTransform root, CardData card)
-        {
-            if (card.Area == null) return;
-            const int n = 5;
-            const float cell = 13f;
-            var board = new Fortuna.Core.Board(n, n);
-            var cells = card.Area.GetCells(board, new GridPos(n / 2, n / 2), 0).ToList();
-            var hit = AreaColor(card);
-            var empty = Color.Lerp(_config.PaperColor, _config.PaperInkColor, 0.25f);
-            foreach (var pos in board.AllCells())
-            {
-                var position = new Vector2((pos.Col - (n - 1) * 0.5f) * cell, 30 + (pos.Row - (n - 1) * 0.5f) * cell);
-                var image = UiFactory.Panel($"Cell {pos.Col},{pos.Row}", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, Vector2.one * (cell - 2f),
-                    cells.Contains(pos) ? hit : empty);
-                image.raycastTarget = false;
-            }
-        }
-
-        private Color AreaColor(CardData card)
-        {
-            switch (card.Effects.FirstOrDefault())
-            {
-                case DamageEffect _: return WithAlpha(_config.DamageTextColor * 0.85f, 1f);
-                case HealEffect _: return WithAlpha(_config.HealTextColor * 0.7f, 1f);
-                case StunEffect _: return WithAlpha(_config.StunColor * 0.85f, 1f);
-                case AttackBuffEffect _: return WithAlpha(_config.AttackBadgeColor * 0.85f, 1f);
-                default: return WithAlpha(_config.HighlightArea, 1f);
-            }
-        }
-
-        private TextMeshProUGUI InkText(Transform parent, string name, string value, Vector2 anchor, Vector2 position, Vector2 size, float fontSize, bool bold)
-        {
-            var text = UiFactory.Text(name, parent, anchor, position, size, fontSize, TextAlignmentOptions.Center);
-            text.text = value;
-            text.color = _config.PaperInkColor;
-            text.outlineWidth = 0f;
-            text.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 11;
-            text.fontSizeMax = fontSize;
-            return text;
         }
 
         private void Remove(CardInstanceId id)

@@ -25,16 +25,19 @@ namespace Fortuna.Game.Presentation
         public event Action Idle;
 
         /// <summary>Подписать обработчик-корутину на тип события.</summary>
-        public void On<T>(Func<T, IEnumerator> handler) where T : IGameEvent
+        /// <param name="first">Поставить перед уже подписанными (обработчики одного события идут по очереди).</param>
+        public void On<T>(Func<T, IEnumerator> handler, bool first = false) where T : IGameEvent
         {
             if (!_handlers.TryGetValue(typeof(T), out var list))
                 _handlers[typeof(T)] = list = new List<Func<IGameEvent, IEnumerator>>();
-            list.Add(e => handler((T)e));
+            Func<IGameEvent, IEnumerator> wrapped = e => handler((T)e);
+            if (first) list.Insert(0, wrapped);
+            else list.Add(wrapped);
         }
 
         /// <summary>Подписать мгновенный обработчик (без ожидания).</summary>
-        public void On<T>(Action<T> handler) where T : IGameEvent =>
-            On<T>(e => { handler(e); return null; });
+        public void On<T>(Action<T> handler, bool first = false) where T : IGameEvent =>
+            On<T>(e => { handler(e); return null; }, first);
 
         public void Enqueue(IEnumerable<IGameEvent> events)
         {

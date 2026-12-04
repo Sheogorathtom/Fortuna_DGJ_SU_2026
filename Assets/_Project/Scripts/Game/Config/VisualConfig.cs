@@ -47,6 +47,16 @@ namespace Fortuna.Game.Config
         [Tooltip("Толщина контура в долях клетки.")]
         [Range(0.01f, 0.2f)] public float OutlineWidth = 0.05f;
 
+        [Header("Показ разыгранной карты (итерация 2, §2.3)")]
+        [Tooltip("Сколько карта держится крупным планом перед эффектом (сек). Клик или клавиша — пропустить.")]
+        [Range(0f, 5f)] public float CardShowcaseSeconds = 1.5f;
+        [Tooltip("Подлёт и уход карты (сек).")]
+        [Range(0.05f, 1f)] public float CardShowcaseFlySeconds = 0.3f;
+        [Tooltip("Во сколько раз карта крупнее карты в руке.")]
+        [Range(1f, 4f)] public float CardShowcaseScale = 2.2f;
+        [Tooltip("Затемнение экрана под картой.")]
+        public Color CardShowcaseBackdrop = new Color(0f, 0f, 0f, 0.45f);
+
         [Header("Стрелка пути")]
         public Color ArrowColor = new Color(1f, 1f, 1f, 0.95f);
         [Tooltip("Толщина линии в долях клетки.")]

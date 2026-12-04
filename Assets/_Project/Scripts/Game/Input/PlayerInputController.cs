@@ -57,6 +57,7 @@ namespace Fortuna.Game.Input
 
             _config = battle.Presentation.Config;
             _interaction = new TurnInteraction(_side);
+            battle.Showcase.BottomSide = _side;
             var canvas = battle.Presentation.Hud.transform;
 
             _hand = HandView.Create(canvas, _config, battle.Engine.Rules, _side);
