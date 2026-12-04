@@ -73,6 +73,30 @@ namespace Fortuna.Game.Config
         [Min(0f)] public float BannerSeconds = 0.8f;
         [Min(0f)] public float PauseBetweenActions = 0.15f;
 
+        [Header("Аукцион: стол и карты")]
+        public Color TableColor = new Color(0.2f, 0.12f, 0.07f);
+        public Color TableFeltColor = new Color(0.13f, 0.08f, 0.05f);
+        public Color PaperColor = new Color(0.85f, 0.72f, 0.5f);
+        public Color PaperInkColor = new Color(0.2f, 0.11f, 0.05f);
+        public Color CostBadgeColor = new Color(0.45f, 0.33f, 0.45f);
+        public Color CardBackColor = new Color(0.24f, 0.11f, 0.07f);
+        public Color CardBackOrnamentColor = new Color(0.85f, 0.6f, 0.25f);
+        public Color CandleColor = new Color(0.92f, 0.85f, 0.65f);
+        public Color CandleLightColor = new Color(1f, 0.68f, 0.32f);
+        [Tooltip("Модель монеты (kenney_mini-dungeon/coin). Пусто — плоский цилиндр.")]
+        public GameObject CoinModel;
+        [Min(0.01f)] public float CoinScale = 0.6f;
+        [Tooltip("Декор вокруг стола: модели из паков, позиция в координатах стола.")]
+        public List<DecorItem> AuctionDecor = new List<DecorItem>();
+        [Tooltip("Свечи на столе (позиции в координатах стола).")]
+        public List<Vector3> CandlePositions = new List<Vector3>();
+
+        [Header("Аукцион: тайминги (сек)")]
+        [Min(0f)] public float ShuffleSeconds = 1.8f;
+        [Min(0.01f)] public float CardMoveSeconds = 0.45f;
+        [Min(0.01f)] public float CoinFlySeconds = 0.3f;
+        [Min(0f)] public float AuctionPauseSeconds = 0.35f;
+
         public Color SideColor(PlayerId side) => side == PlayerId.Left ? LeftColor : RightColor;
         public string SideName(PlayerId side) => side == PlayerId.Left ? LeftName : RightName;
 
@@ -90,6 +114,15 @@ namespace Fortuna.Game.Config
             var model = side == PlayerId.Left ? visual.LeftModel : visual.RightModel;
             return model != null ? model : visual.LeftModel != null ? visual.LeftModel : FallbackModel;
         }
+    }
+
+    [Serializable]
+    public sealed class DecorItem
+    {
+        public GameObject Model;
+        public Vector3 Position;
+        public float RotationY;
+        [Min(0.01f)] public float Scale = 1f;
     }
 
     [Serializable]
