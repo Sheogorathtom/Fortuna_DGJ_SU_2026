@@ -26,6 +26,13 @@ namespace Fortuna.Core.Commands
         TargetRequired,
         InvalidTarget,
         InvalidVariant,
+
+        // Аукцион
+        AuctionOver,
+        InvalidBid,
+        BidTooLow,
+        NotEnoughCoins,
+        OpeningBidRequired,
     }
 
     public readonly struct ValidationResult
