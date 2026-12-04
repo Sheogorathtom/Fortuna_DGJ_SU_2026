@@ -43,18 +43,20 @@ namespace Fortuna.Game.Auction
 
         public Vector3 LotWorldPosition => transform.TransformPoint(LotPosition);
 
-        public static AuctionTableView Create(VisualConfig config, CardCatalog catalog)
+        /// <param name="withTable">Своя столешница, свечи и декор (отдельная сцена). В сцене матча стол общий.</param>
+        public static AuctionTableView Create(VisualConfig config, CardCatalog catalog, Transform parent = null, bool withTable = true)
         {
             var view = new GameObject("AuctionTable").AddComponent<AuctionTableView>();
+            if (parent != null) view.transform.SetParent(parent, false);
             view._config = config;
             view._catalog = catalog;
-            view.Build();
+            view.Build(withTable);
             return view;
         }
 
-        private void Build()
+        private void Build(bool withTable)
         {
-            TableProps.Tabletop(transform, Vector3.zero, TableSize, _config);
+            if (withTable) TableProps.Tabletop(transform, Vector3.zero, TableSize, _config);
 
             foreach (var side in new[] { PlayerId.Left, PlayerId.Right })
             {
@@ -73,6 +75,7 @@ namespace Fortuna.Game.Auction
             _deckCounter = Label("DeckCounter", DeckPosition + new Vector3(0f, 0.01f, -1.3f), new Vector2(2.4f, 0.5f), 3.2f);
             _deckCounter.text = "";
 
+            if (!withTable) return;
             BuildCandles();
             BuildDecor();
         }
@@ -259,8 +262,10 @@ namespace Fortuna.Game.Auction
             new Vector3(8.4f, 0f, 3.2f), new Vector3(8.6f, 0f, 2.5f), new Vector3(8.4f, 0f, -3.6f),
         };
 
-        private void BuildCandles() =>
-            TableProps.Candles(transform, _config.CandlePositions.Count > 0 ? (IReadOnlyList<Vector3>)_config.CandlePositions : DefaultCandles, _config);
+        private void BuildCandles() => TableProps.Candles(transform, CandlePositions(_config), _config);
+
+        public static IReadOnlyList<Vector3> CandlePositions(VisualConfig config) =>
+            config.CandlePositions.Count > 0 ? (IReadOnlyList<Vector3>)config.CandlePositions : DefaultCandles;
 
         private void BuildDecor() => TableProps.Decor(transform, _config.AuctionDecor, Vector3.zero);
 

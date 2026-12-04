@@ -100,7 +100,7 @@ namespace Fortuna.Game.Auction
             PlaceButton = BarButton(bar.transform, "› Поставить ‹", ref x, 360, new Color(0.95f, 0.62f, 0.2f), 42);
             _placeLabel = PlaceButton.GetComponentInChildren<TextMeshProUGUI>();
 
-            var roundPanel = Paper("Round", bottom, new Vector2(0, 10), new Vector2(520, 44), 0.85f);
+            var roundPanel = Paper("Round", bottom, new Vector2(0, 10), new Vector2(760, 44), 0.85f);
             _round = Ink(roundPanel.transform, "", 26, false);
 
             BuildSummary();
@@ -108,8 +108,9 @@ namespace Fortuna.Game.Auction
 
         // ---------- Значения ----------
 
-        public void SetRound(int round, int attempt) =>
-            _round.text = attempt > 1 ? $"Раунд {round} (переигровка {attempt - 1}).  Фаза аукциона" : $"Раунд {round}.  Фаза аукциона";
+        public void SetRound(int round, int attempt, int leftWins, int rightWins) =>
+            _round.text = (attempt > 1 ? $"Раунд {round} (переигровка {attempt - 1})" : $"Раунд {round}")
+                          + $"  ·  Счёт {leftWins} : {rightWins}  ·  Фаза аукциона";
 
         public void SetCoins(PlayerId side, int coins) => _plates[side].Coins.text = $"Монеты   <color=#8b1a10><b>{coins}</b></color>";
 

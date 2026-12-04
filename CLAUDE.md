@@ -62,7 +62,7 @@ Assets/
   Assets/                   — паки Kenney (CC0), использовать только Models/FBX format
   _Project/
     Data/                   — MatchConfig, Cards/ (CardDefinition-ассеты), AbilityPool, VisualConfig
-    Scenes/                 — Auction.unity и Battle.unity (до этапа 8 раздельно; затем одна сцена матча)
+    Scenes/                 — Match.unity (основная: аукцион → бой на одной сцене); Auction.unity и Battle.unity — отладка фаз по отдельности
     Scripts/Core|AI|Game    — сборки выше
     Tests/EditMode/         — тесты ядра и бота
 ```

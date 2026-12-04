@@ -32,7 +32,8 @@ namespace Fortuna.Game.Auction
 
         public void Install(EventPlayer player)
         {
-            player.On<RoundStarted>(e => Hud.SetRound(e.RoundNumber, e.Attempt));
+            player.On<RoundStarted>(e => Hud.SetRound(e.RoundNumber, e.Attempt,
+                _controller.Match.State.WinsOf(PlayerId.Left), _controller.Match.State.WinsOf(PlayerId.Right)));
             player.On<AuctionStarted>(OnStarted);
             player.On<LotOpened>(OnLotOpened);
             player.On<BidPlaced>(OnBid);
@@ -125,8 +126,16 @@ namespace Fortuna.Game.Auction
                 var names = engine.CardsOf(side).Select(CardName);
                 text.AppendLine($"<b>{_config.SideName(side)}</b>: {string.Join(", ", names)}\n");
             }
-            text.AppendLine("<size=26>Бой по этим рукам — после подключения сцены боя (этап 8).</size>");
-            Hud.ShowSummary(text.ToString(), "Новый аукцион");
+            if (_controller.Standalone)
+            {
+                text.AppendLine("<size=26>Отдельная сцена аукциона: бой — в сцене матча (Match.unity).</size>");
+                Hud.ShowSummary(text.ToString(), "Новый аукцион");
+            }
+            else
+            {
+                text.AppendLine("<size=26>Остаток монет сгорел. Дальше — бой этими картами.</size>");
+                Hud.ShowSummary(text.ToString(), "К бою");
+            }
         }
 
         private string CardName(string id) => _controller.Catalog.TryGet(id, out var card) ? card.DisplayName : id;

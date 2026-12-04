@@ -69,9 +69,12 @@ namespace Fortuna.Game.Input
             _actions.RotateClicked += Rotate;
 
             _tooltip = UnitTooltip.Create(canvas, _config, battle.Engine.Rules);
-            _gameOver = GameOverPanel.Create(canvas, _config);
-            _gameOver.RestartClicked += battle.Restart;
-            battle.Events.On<GameOver>(e => _gameOver.Show(e.Winner, _side, battle.Engine.State.TurnNumber));
+            if (battle.Standalone) // в сцене матча итог раунда показывает MatchController
+            {
+                _gameOver = GameOverPanel.Create(canvas, _config);
+                _gameOver.RestartClicked += battle.Restart;
+                battle.Events.On<GameOver>(e => _gameOver.Show(e.Winner, _side, battle.Engine.State.TurnNumber));
+            }
 
             battle.Events.Idle += () => _dirty = true;
         }
@@ -197,7 +200,7 @@ namespace Fortuna.Game.Input
         private string Prompt(bool canAct)
         {
             var state = _battle.Engine.State;
-            if (state.IsOver) return "Партия окончена — R для новой";
+            if (state.IsOver) return _battle.Standalone ? "Партия окончена — R для новой" : "Бой окончен";
             if (!canAct) return state.CurrentPlayer == _side ? "" : "Ход противника…";
 
             switch (_interaction.Mode)

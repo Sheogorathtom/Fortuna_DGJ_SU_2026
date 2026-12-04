@@ -29,6 +29,7 @@ namespace Fortuna.Game.UI
         private TextMeshProUGUI _banner;
         private TextMeshProUGUI _log;
         private TextMeshProUGUI _help;
+        private TextMeshProUGUI _round;
 
         public static BattleHud Create(VisualConfig config, GameRules rules, string helpText)
         {
@@ -126,6 +127,23 @@ namespace Fortuna.Game.UI
         }
 
         // ---------- API для презентеров ----------
+
+        /// <summary>Номер раунда и счёт матча (слева внизу).</summary>
+        public void SetRoundInfo(string text)
+        {
+            if (_round == null)
+            {
+                var plate = UiFactory.Panel("Round", transform, Vector2.zero, Vector2.zero, new Vector2(28, 24), new Vector2(280, 76), _config.PaperColor);
+                plate.raycastTarget = false;
+                _round = UiFactory.FillText("Text", plate.transform, 24, TextAlignmentOptions.Center, 6f);
+                _round.color = _config.PaperInkColor;
+                _round.outlineWidth = 0f;
+                _round.enableAutoSizing = true;
+                _round.fontSizeMin = 14;
+                _round.fontSizeMax = 24;
+            }
+            _round.text = text;
+        }
 
         public void SetGeneralHp(PlayerId side, int hp) => _panels[side].Hp.text = $"Генерал  {hp} HP";
 

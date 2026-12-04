@@ -35,6 +35,8 @@ namespace Fortuna.Game
         [SerializeField] private int _seed;
         [Tooltip("Стол под доской: запас вокруг доски в клетках.")]
         [SerializeField] private Vector2 _tableMargin = new Vector2(2.2f, 1.8f);
+        [Tooltip("Отдельная сцена боя: сама проводит аукцион ботами и показывает итог. В сцене матча выключено.")]
+        [SerializeField] private bool _standalone = true;
         [TextArea] [SerializeField] private string _helpText = "ЛКМ — выбрать / действие   ·   ПКМ, Esc — отмена   ·   Q — повернуть   ·   R — новая партия";
 
         public MatchConfig Config => _config;
@@ -49,11 +51,27 @@ namespace Fortuna.Game
         /// </summary>
         public event Action<BattleController> Initialized;
 
-        /// <summary>Идут анимации — новые команды лучше не отправлять.</summary>
-        public bool IsBusy => Events != null && Events.IsBusy;
+        public bool Standalone => _standalone;
+
+        /// <summary>Ввод заблокирован извне (переход между фазами): игрок и бот ждут.</summary>
+        public bool Locked { get; set; }
+
+        /// <summary>Идут анимации или переход — новые команды ждут.</summary>
+        public bool IsBusy => Locked || (Events != null && Events.IsBusy);
+
+        /// <summary>Настройка из MatchController (сразу после AddComponent, до Start).</summary>
+        public void Configure(VisualConfig visual, MatchConfig config, BoardCameraRig cameraRig, string helpText)
+        {
+            _visualConfig = visual;
+            _config = config;
+            _cameraRig = cameraRig;
+            _helpText = helpText;
+            _standalone = false;
+        }
 
         private void Start()
         {
+            if (!_standalone) return;
             if (_visualConfig == null)
             {
                 Debug.LogError("BattleController: VisualConfig is not assigned.", this);
@@ -75,13 +93,20 @@ namespace Fortuna.Game
             Match = match;
             var rules = match.Rules.Battle;
 
+            // Всё созданное — дочернее: в сцене матча раунд сносится целиком, а сдвиг корня «катит» доску по столу.
             var board = new GameObject("Board").AddComponent<BoardView>();
+            board.transform.SetParent(transform, false);
             board.Build(rules.BoardWidth, rules.BoardHeight, _visualConfig);
-            BuildTable(board);
+            if (_standalone) BuildTable(board);
             if (_cameraRig != null) _cameraRig.Bind(board);
 
             var hud = BattleHud.Create(_visualConfig, rules, _helpText);
+            hud.transform.SetParent(transform, false);
+            hud.SetRoundInfo(match.State.Attempt > 1
+                ? $"Раунд {match.State.RoundNumber} (переигровка {match.State.Attempt - 1})  ·  Счёт {match.State.WinsOf(PlayerId.Left)} : {match.State.WinsOf(PlayerId.Right)}"
+                : $"Раунд {match.State.RoundNumber}  ·  Счёт {match.State.WinsOf(PlayerId.Left)} : {match.State.WinsOf(PlayerId.Right)}");
             var unitsRoot = new GameObject("Units").transform;
+            unitsRoot.SetParent(transform, false);
             Presentation = new PresentationContext(_visualConfig, rules, board, hud, unitsRoot);
 
             Events = GetComponent<EventPlayer>();
@@ -115,6 +140,7 @@ namespace Fortuna.Game
         private void BuildTable(BoardView board)
         {
             var root = new GameObject("Table").transform;
+            root.SetParent(transform, false);
             root.position = board.Center;
             var size = board.WorldSize + _tableMargin * 2f * board.CellSize;
             TableProps.Tabletop(root, Vector3.down * 0.05f, size, _visualConfig);
