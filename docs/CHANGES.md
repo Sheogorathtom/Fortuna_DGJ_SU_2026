@@ -27,8 +27,8 @@
 | Хилер | 2 маны, цель по желанию, любой юнит | 4 маны, цель **обязательна**, только свой юнит/генерал | `TargetRequirement` (+ фильтр «свои»), данные карты |
 | Цели и эффекты карт | `TargetRequirement` + эффекты на юнита или «всем» | `IAreaShape` (точка, горизонталь, вертикаль, диагональ на выбор, 3×3, всё поле) + `IEffect` по клеткам области | `Core/Effects/*`, новое `Core/Shapes/*`, `PlayCardCommand`, `TargetingRules`, `LegalActions`, `TurnInteraction` |
 | Команда розыгрыша | `PlayCard(card, placement, targetUnit)` | `PlayCard(card, клетка призыва?, клетка цели?, вариант формы)` | `PlayCardCommand.cs` |
-| Карточный POCO | `Core.Cards.CardDefinition` | переименовать в `CardData`, чтобы имя `CardDefinition` занял ассет из GDD | `Core/Cards/*`, всё, что ссылается |
-| Конфиги в Inspector | `RulesAsset`, `CardAsset` | `MatchConfig` (мана, монеты, лимит карт, режим аукциона), `CardDefinition` (цена, атака, HP, эффект, форма), пул способностей | `Game/Data/*`, `Data/*.asset` |
+| Карточный POCO ✅ | `Core.Cards.CardDefinition` | переименован в `CardData`, имя `CardDefinition` занял ассет из GDD | `Core/Cards/*`, всё, что ссылается |
+| Конфиги в Inspector ✅ | `RulesAsset`, `CardAsset` | `MatchConfig` (мана, монеты, лимит карт, режим аукциона), `CardDefinition` (цена, атака, HP, эффект, форма), пул способностей | `Game/Data/*`, `Data/*.asset` |
 | Бой ↔ матч | один бой, «Заново» перезагружает сцену | бой — часть раунда; итог боя уходит в `MatchState` | `BattleController`, `GameOverPanel` |
 | Модели бота | орк / зомби / пришелец | скелеты (нет в ассетах — см. §5) | `VisualConfig.asset` |
 | Рука соперника | скрыта (только счётчик) | карты соперника видны | `HandView`, `BattleHud` |

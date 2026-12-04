@@ -11,10 +11,10 @@ namespace Fortuna.Game.UI
     /// </summary>
     public static class CardText
     {
-        public static string Stats(CardDefinition card) =>
+        public static string Stats(CardData card) =>
             card.Kind == CardKind.Unit ? $"ATK {card.UnitStats.Attack}   HP {card.UnitStats.MaxHp}" : "Способность";
 
-        public static string Describe(CardDefinition card)
+        public static string Describe(CardData card)
         {
             var lines = new List<string>();
             foreach (var effect in card.Effects)
@@ -24,7 +24,7 @@ namespace Fortuna.Game.UI
             return string.Join("\n", lines);
         }
 
-        private static string DescribeEffect(IEffect effect, CardDefinition card)
+        private static string DescribeEffect(IEffect effect, CardData card)
         {
             string area = AreaName(card);
             switch (effect)
@@ -39,7 +39,7 @@ namespace Fortuna.Game.UI
             }
         }
 
-        private static string AreaName(CardDefinition card)
+        private static string AreaName(CardData card)
         {
             switch (card.Area)
             {

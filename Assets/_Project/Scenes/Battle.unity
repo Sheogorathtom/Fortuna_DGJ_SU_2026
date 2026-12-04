@@ -168,7 +168,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.BattleController
   _visualConfig: {fileID: 11400000, guid: f93b53109cc5c4944b96c397e219f851, type: 2}
-  _rules: {fileID: 11400000, guid: 577885f65ef7771439b6cb8ae7a2df57, type: 2}
+  _config: {fileID: 11400000, guid: 577885f65ef7771439b6cb8ae7a2df57, type: 2}
   _cameraRig: {fileID: 755232231}
   _seed: 0
   _helpText: "\u041B\u041A\u041C \u2014 \u0432\u044B\u0431\u0440\u0430\u0442\u044C

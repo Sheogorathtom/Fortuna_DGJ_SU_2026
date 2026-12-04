@@ -50,6 +50,7 @@ MatchState ──> AuctionState ──> GameState (бой)
 | `Fortuna.AI` | `Assets/_Project/Scripts/AI` | Core (`noEngineReferences`) | `IBotStrategy`, `GreedyBot`, оценка позиции, оценка ставок |
 | `Fortuna.Game` | `Assets/_Project/Scripts/Game` | Core, AI, TMP, InputSystem | View, ввод, UI, ScriptableObject-конфиги → POCO |
 | `Fortuna.Core.Tests` | `Assets/_Project/Tests/EditMode` | Core, AI, NUnit | EditMode-тесты |
+| `Fortuna.Game.Tests` | `Assets/_Project/Tests/EditMode/Game` | Core, AI, Game, NUnit | конфиги-ассеты → POCO ядра |
 
 ## Структура папок
 ```
@@ -60,7 +61,7 @@ docs/references/            — референсы (локально, не в gi
 Assets/
   Assets/                   — паки Kenney (CC0), использовать только Models/FBX format
   _Project/
-    Data/                   — MatchConfig, CardDefinition-ассеты, пул способностей, VisualConfig
+    Data/                   — MatchConfig, Cards/ (CardDefinition-ассеты), AbilityPool, VisualConfig
     Scenes/                 — сцена матча (аукцион и бой на одной сцене)
     Scripts/Core|AI|Game    — сборки выше
     Tests/EditMode/         — тесты ядра и бота

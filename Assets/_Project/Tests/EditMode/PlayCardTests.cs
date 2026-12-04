@@ -246,7 +246,7 @@ namespace Fortuna.Core.Tests
         public void NewCard_FromExistingShapesAndEffects_NeedsNoCode()
         {
             // «Огненная стена»: 3 маны, 1 урона по всему ряду — только данные.
-            var wall = CardDefinition.CreateSpell("fire-wall", "Огненная стена", 3,
+            var wall = CardData.CreateSpell("fire-wall", "Огненная стена", 3,
                 TargetRequirement.AnyCell, new Shapes.RowShape(), new Effects.DamageEffect(1));
             var cards = DefaultCards.CreateCatalog().All.Append(wall);
             var engine = StartLeftFirst(new GameRules { Cards = new CardCatalog(cards) });

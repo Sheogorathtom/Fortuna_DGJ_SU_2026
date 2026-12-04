@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c660951d40e48446858a545ad9bee21, type: 3}
   m_Name: HealBoard
-  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardAsset
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: heal-board
   DisplayName: "\u0425\u0438\u043B: \u0432\u0441\u0451 \u043F\u043E\u043B\u0435"
   ManaCost: 4

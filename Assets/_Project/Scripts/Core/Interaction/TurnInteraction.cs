@@ -301,10 +301,10 @@ namespace Fortuna.Core.Interaction
             else Mode = InteractionMode.CardTarget;
         }
 
-        private CardDefinition SelectedDefinition(GameEngine engine) =>
+        private CardData SelectedDefinition(GameEngine engine) =>
             engine.State.GetPlayer(Side).FindInHand(SelectedCard)?.Definition;
 
-        private ICommand BuildCardCommand(CardDefinition definition, GridPos target) =>
+        private ICommand BuildCardCommand(CardData definition, GridPos target) =>
             definition.Kind == CardKind.Unit
                 ? PlayCardCommand.Summon(Side, SelectedCard, PendingPlacement.Value, target)
                 : PlayCardCommand.Cast(Side, SelectedCard, target, Variant);

@@ -3,7 +3,7 @@ using System;
 namespace Fortuna.Core
 {
     /// <summary>
-    /// Неизменяемый «шаблон» юнита: базовые цифры. Позже собирается из CardDefinition (ScriptableObject).
+    /// Неизменяемый «шаблон» юнита: базовые цифры. Позже собирается из CardData (ScriptableObject).
     /// DefinitionId нужен View, чтобы выбрать модель ("general", "minion", "healer").
     /// </summary>
     public sealed class UnitStats

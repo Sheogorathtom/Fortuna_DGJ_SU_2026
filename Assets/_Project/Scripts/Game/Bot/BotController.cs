@@ -15,7 +15,6 @@ namespace Fortuna.Game.Bot
         [SerializeField] private PlayerId _side = PlayerId.Right;
         [Tooltip("Пауза перед каждым действием бота (сек).")]
         [Min(0f)] [SerializeField] private float _actionDelay = 0.6f;
-        [SerializeField] private BotWeights _weights = new BotWeights();
 
         private BattleController _battle;
         private IBotStrategy _strategy;
@@ -26,7 +25,8 @@ namespace Fortuna.Game.Bot
         private void Awake()
         {
             _battle = GetComponent<BattleController>();
-            _strategy = new GreedyBot(_weights);
+            var config = _battle.Config;
+            _strategy = new GreedyBot(config != null ? config.BattleBot : new BotWeights()); // веса — в MatchConfig
         }
 
         private void Update()

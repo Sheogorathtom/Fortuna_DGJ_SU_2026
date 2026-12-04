@@ -1,5 +1,7 @@
 using System;
+using Fortuna.AI;
 using Fortuna.Core;
+using Fortuna.Core.Auction;
 using Fortuna.Core.Commands;
 using Fortuna.Core.Engine;
 using Fortuna.Game.Board;
@@ -9,6 +11,7 @@ using Fortuna.Game.Presentation;
 using Fortuna.Game.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 namespace Fortuna.Game
 {
@@ -20,17 +23,17 @@ namespace Fortuna.Game
     public sealed class BattleController : MonoBehaviour
     {
         [SerializeField] private VisualConfig _visualConfig;
-        [Tooltip("Правила и колода. Пусто — значения по умолчанию из GameRules.")]
-        [SerializeField] private RulesAsset _rules;
+        [Tooltip("Все числа матча. Пусто — значения по умолчанию ядра.")]
+        [FormerlySerializedAs("_rules")]
+        [SerializeField] private MatchConfig _config;
         [Tooltip("Кто ходит первым (по GDD это задаёт раунд матча: 1 — игрок, 2 — бот, 3 — игрок).")]
         [SerializeField] private PlayerId _firstPlayer = PlayerId.Left;
-        [Tooltip("Размер отладочной руки, пока руки не приходят из аукциона.")]
-        [Min(0)] [SerializeField] private int _debugHandSize = 7;
         [SerializeField] private BoardCameraRig _cameraRig;
         [Tooltip("0 — случайная партия; любое другое число повторяет одну и ту же раздачу.")]
         [SerializeField] private int _seed;
         [TextArea] [SerializeField] private string _helpText = "ЛКМ — выбрать / действие   ·   ПКМ, Esc — отмена   ·   R — новая партия";
 
+        public MatchConfig Config => _config;
         public GameEngine Engine { get; private set; }
         public EventPlayer Events { get; private set; }
         public PresentationContext Presentation { get; private set; }
@@ -53,7 +56,8 @@ namespace Fortuna.Game
                 return;
             }
 
-            var rules = _rules != null ? _rules.ToRules() : new GameRules();
+            var match = _config != null ? _config.ToMatchRules() : new Fortuna.Core.Match.MatchRules();
+            var rules = match.Battle;
             Engine = GameEngine.CreateNew(rules, _seed == 0 ? (int?)null : _seed);
 
             var board = new GameObject("Board").AddComponent<BoardView>();
@@ -69,17 +73,23 @@ namespace Fortuna.Game
             new HudPresenters(Presentation).Install(Events);
             Initialized?.Invoke(this);
 
-            Events.Enqueue(Engine.StartBattle(CreateDebugSetup(rules)));
+            Events.Enqueue(Engine.StartBattle(CreateDebugSetup(match)));
         }
 
-        /// <summary>Временные руки по 7 карт: из пула RulesAsset или примерная рука ядра. Уйдёт, когда появится аукцион.</summary>
-        private BattleSetup CreateDebugSetup(GameRules rules)
+        /// <summary>
+        /// Временные руки, пока бой не встроен в матч (этап 8): аукцион с теми же правилами,
+        /// за обе стороны торгуется бот аукциона.
+        /// </summary>
+        private BattleSetup CreateDebugSetup(Fortuna.Core.Match.MatchRules match)
         {
-            if (_rules == null)
-                return new BattleSetup(_firstPlayer, Fortuna.Core.Cards.DefaultCards.CreateSampleHand(), Fortuna.Core.Cards.DefaultCards.CreateSampleHand());
+            int? seed = _seed == 0 ? (int?)null : _seed;
+            var auction = AuctionEngine.CreateNew(match.Auction, seed);
+            var bidder = new ValueAuctionBidder(match.Battle.Cards, _config != null ? _config.AuctionBot : null);
+            auction.Start(_firstPlayer);
+            for (int i = 0; i < 1000 && !auction.State.IsOver; i++)
+                auction.Execute(bidder.ChooseAction(auction, auction.State.ToAct));
 
-            var random = _seed == 0 ? new System.Random() : new System.Random(_seed);
-            return new BattleSetup(_firstPlayer, _rules.CreateDebugHand(random, _debugHandSize), _rules.CreateDebugHand(random, _debugHandSize));
+            return new BattleSetup(_firstPlayer, auction.CardsOf(PlayerId.Left), auction.CardsOf(PlayerId.Right));
         }
 
         /// <summary>Новая партия: перезагрузка сцены боя.</summary>

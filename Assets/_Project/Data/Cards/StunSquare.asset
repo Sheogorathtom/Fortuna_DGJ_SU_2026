@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c660951d40e48446858a545ad9bee21, type: 3}
   m_Name: StunSquare
-  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardAsset
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: stun-square
   DisplayName: "\u0421\u0442\u0430\u043D: 3\xD73"
   ManaCost: 4

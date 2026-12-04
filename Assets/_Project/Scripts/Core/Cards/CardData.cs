@@ -17,9 +17,9 @@ namespace Fortuna.Core.Cards
     /// Неизменяемое описание карты: цена, тип, юнит (для карт юнитов), цель, форма области и эффекты.
     /// Эффекты применяются к клеткам, которые вернула форма от якоря:
     /// якорь — выбранная цель, а если цели нет — клетка призыва (у способностей без цели форма якорь не использует).
-    /// Новая карта из готовых форм и эффектов — это новый CardDefinition, без кода.
+    /// Новая карта из готовых форм и эффектов — это новый CardData, без кода.
     /// </summary>
-    public sealed class CardDefinition
+    public sealed class CardData
     {
         public string Id { get; }
         public string DisplayName { get; }
@@ -39,7 +39,7 @@ namespace Fortuna.Core.Cards
         /// <summary>Сколько вариантов формы можно выбрать (диагональ — 2).</summary>
         public int VariantCount => Area?.VariantCount ?? 1;
 
-        private CardDefinition(string id, string displayName, int manaCost, CardKind kind, UnitStats unitStats,
+        private CardData(string id, string displayName, int manaCost, CardKind kind, UnitStats unitStats,
             TargetRequirement target, IAreaShape area, IReadOnlyList<IEffect> effects)
         {
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("Card id is required.", nameof(id));
@@ -64,13 +64,13 @@ namespace Fortuna.Core.Cards
         }
 
         /// <param name="onSummonTarget">Цель эффектов при призыве (Хилер — свой юнит); None — область от клетки призыва.</param>
-        public static CardDefinition CreateUnit(string id, string displayName, int manaCost, UnitStats stats,
+        public static CardData CreateUnit(string id, string displayName, int manaCost, UnitStats stats,
             TargetRequirement onSummonTarget = null, IAreaShape area = null, params IEffect[] onSummonEffects) =>
-            new CardDefinition(id, displayName, manaCost, CardKind.Unit, stats, onSummonTarget ?? TargetRequirement.None, area, onSummonEffects);
+            new CardData(id, displayName, manaCost, CardKind.Unit, stats, onSummonTarget ?? TargetRequirement.None, area, onSummonEffects);
 
-        public static CardDefinition CreateSpell(string id, string displayName, int manaCost,
+        public static CardData CreateSpell(string id, string displayName, int manaCost,
             TargetRequirement target, IAreaShape area, params IEffect[] effects) =>
-            new CardDefinition(id, displayName, manaCost, CardKind.Spell, null, target ?? TargetRequirement.None, area, effects);
+            new CardData(id, displayName, manaCost, CardKind.Spell, null, target ?? TargetRequirement.None, area, effects);
 
         public override string ToString() => $"{Id} ({ManaCost})";
     }

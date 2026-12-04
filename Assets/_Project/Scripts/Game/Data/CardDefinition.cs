@@ -9,12 +9,12 @@ using UnityEngine;
 namespace Fortuna.Game.Data
 {
     /// <summary>
-    /// Карта как ассет: правится в инспекторе, при старте боя превращается в CardDefinition (POCO ядра).
-    /// Новая карта из готовых форм и эффектов = новый ассет (Create → Fortuna → Card), без кода.
-    /// На этапе 5 станет CardDefinition-ассетом из GDD; поля останутся те же.
+    /// Карта (GDD: CardDefinition): цена, атака, HP, форма, эффекты — всё в инспекторе.
+    /// При старте матча превращается в CardData (POCO ядра). Новая карта из готовых форм и эффектов =
+    /// новый ассет (Create → Fortuna → Card), без кода.
     /// </summary>
     [CreateAssetMenu(fileName = "Card", menuName = "Fortuna/Card")]
-    public sealed class CardAsset : ScriptableObject
+    public sealed class CardDefinition : ScriptableObject
     {
         [Tooltip("Уникальный id. По нему VisualConfig подбирает модель юнита.")]
         public string Id = "new-card";
@@ -36,14 +36,14 @@ namespace Fortuna.Game.Data
         [Header("Эффекты (при розыгрыше / при призыве)")]
         public List<EffectEntry> Effects = new List<EffectEntry>();
 
-        public CardDefinition ToDefinition()
+        public CardData ToData()
         {
             var target = TargetRequirement.Of(Target);
             var area = ShapeFactory.Create(Shape);
             var effects = Effects.ConvertAll(e => e.ToEffect()).ToArray();
             return Kind == CardKind.Unit
-                ? CardDefinition.CreateUnit(Id, DisplayName, ManaCost, new UnitStats(Id, MaxHp, Attack, MoveRange), target, area, effects)
-                : CardDefinition.CreateSpell(Id, DisplayName, ManaCost, target, area, effects);
+                ? CardData.CreateUnit(Id, DisplayName, ManaCost, new UnitStats(Id, MaxHp, Attack, MoveRange), target, area, effects)
+                : CardData.CreateSpell(Id, DisplayName, ManaCost, target, area, effects);
         }
     }
 

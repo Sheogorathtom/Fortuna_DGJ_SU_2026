@@ -20,7 +20,7 @@ namespace Fortuna.Core.Rules
             return ValidationResult.Ok;
         }
 
-        public static ValidationResult ValidateVariant(CardDefinition definition, int variant) =>
+        public static ValidationResult ValidateVariant(CardData definition, int variant) =>
             variant >= 0 && variant < definition.VariantCount
                 ? ValidationResult.Ok
                 : ValidationResult.Fail(RuleViolation.InvalidVariant, $"{definition.Id} has {definition.VariantCount} variant(s), got {variant}.");
@@ -39,7 +39,7 @@ namespace Fortuna.Core.Rules
         /// Клетки области эффектов карты. Якорь — цель, а без цели — клетка призыва;
         /// у формы без якоря (всё поле) он не нужен.
         /// </summary>
-        public static List<GridPos> GetArea(Board board, CardDefinition definition, GridPos? placement, GridPos? target, int variant)
+        public static List<GridPos> GetArea(Board board, CardData definition, GridPos? placement, GridPos? target, int variant)
         {
             var area = definition.Area;
             if (area == null) return new List<GridPos>();

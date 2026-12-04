@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e737354cb7c46adb0461b19c13ba9d8, type: 3}
+  m_Name: AbilityPool
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.AbilityPool
+  Abilities:
+  - {fileID: 11400000, guid: f22182cbcb9236f4e84795753369b594, type: 2}
+  - {fileID: 11400000, guid: 9b77512491f04d241a64df303dfeafc9, type: 2}
+  - {fileID: 11400000, guid: 094bc78e282476146b270b3c9056240d, type: 2}
+  - {fileID: 11400000, guid: ae086324241cf624c8c9284a43ebaec5, type: 2}
+  - {fileID: 11400000, guid: 31963a1a096b0a948b02d0a7e8c61a75, type: 2}
+  - {fileID: 11400000, guid: 5f4258b5cb920f94c9ab809f99772136, type: 2}
+  - {fileID: 11400000, guid: 0bd8ab96118d371419072a95c9c6055f, type: 2}
+  - {fileID: 11400000, guid: a0aa5510b14786446a27dc6a51bd2a9a, type: 2}
+  - {fileID: 11400000, guid: af1abaa8d17571c459ea9a89a98d2559, type: 2}

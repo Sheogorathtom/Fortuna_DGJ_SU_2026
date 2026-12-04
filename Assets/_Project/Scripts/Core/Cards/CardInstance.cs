@@ -25,9 +25,9 @@ namespace Fortuna.Core.Cards
     public sealed class CardInstance
     {
         public CardInstanceId Id { get; }
-        public CardDefinition Definition { get; }
+        public CardData Definition { get; }
 
-        internal CardInstance(CardInstanceId id, CardDefinition definition)
+        internal CardInstance(CardInstanceId id, CardData definition)
         {
             Id = id;
             Definition = definition ?? throw new ArgumentNullException(nameof(definition));

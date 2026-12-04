@@ -20,7 +20,7 @@ namespace Fortuna.Game.UI
         private sealed class CardSlot
         {
             public CardInstanceId Id;
-            public CardDefinition Definition;
+            public CardData Definition;
             public RectTransform Root;
             public Button Button;
             public Image Background;
@@ -137,7 +137,7 @@ namespace Fortuna.Game.UI
             }
         }
 
-        private Color CardColor(CardDefinition definition)
+        private Color CardColor(CardData definition)
         {
             var color = definition.Kind == CardKind.Unit ? _config.CardUnitColor : _config.CardSpellColor;
             return new Color(color.r, color.g, color.b, 1f);

@@ -51,7 +51,7 @@ namespace Fortuna.Core
             Random = random;
         }
 
-        internal Cards.CardInstance CreateCard(Cards.CardDefinition definition) =>
+        internal Cards.CardInstance CreateCard(Cards.CardData definition) =>
             new Cards.CardInstance(new Cards.CardInstanceId(++_lastCardId), definition);
 
         public PlayerState GetPlayer(PlayerId id) => _players[(int)id];
