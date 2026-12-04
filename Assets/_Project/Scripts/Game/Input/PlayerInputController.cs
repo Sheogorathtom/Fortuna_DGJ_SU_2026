@@ -143,17 +143,19 @@ namespace Fortuna.Game.Input
             var board = _battle.Presentation.Board;
             board.ClearHighlights();
 
-            if (canAct)
+            if (canAct) _interaction.Sync(engine);
+            if (!_battle.IsBusy && !engine.State.IsOver)
             {
-                _interaction.Sync(engine);
-                if (_hover.HasValue) board.Highlight(new[] { _hover.Value }, _config.HighlightHover);
-                foreach (var group in _interaction.GetHighlights(engine).GroupBy(h => h.Kind))
-                    board.Highlight(group.Select(h => h.Cell), HighlightColor(group.Key));
-                if (_hover.HasValue)
-                {
-                    board.Highlight(_interaction.GetPathPreview(engine, _hover.Value), _config.HighlightPath);
-                    board.Highlight(_interaction.GetAreaPreview(engine, _hover.Value), _config.HighlightArea);
-                }
+                if (canAct && _hover.HasValue) board.Highlight(new[] { _hover.Value }, _config.HighlightHover);
+
+                // Ходы юнита (§2.1): наведение — свой белым, враг красным, в любой ход; клик по своему закрепляет.
+                var preview = _interaction.GetMovePreview(engine, _hover);
+                if (!preview.IsNone && preview.Cells.Count > 0)
+                    board.ShowRegion(preview.Cells.Concat(new[] { preview.Origin }),
+                        preview.IsOwn ? _config.RegionOwnFill : _config.RegionEnemyFill,
+                        preview.IsOwn ? _config.RegionOwnOutline : _config.RegionEnemyOutline);
+
+                if (canAct) DrawSelection(engine, board, preview);
             }
             UpdateExhausted(canAct);
 
@@ -164,6 +166,26 @@ namespace Fortuna.Game.Input
                 canEndTurn: canAct,
                 canRotate: canAct && _interaction.CanCycleVariant(engine),
                 prompt: Prompt(canAct));
+        }
+
+        /// <summary>
+        /// Выбор в свой ход: клетка выбранного, цели атаки, жёлтые области призыва и цели способности,
+        /// превью области под мышью и стрелка пути (§2.2) к достижимой клетке.
+        /// </summary>
+        private void DrawSelection(Core.Engine.GameEngine engine, Board.BoardView board, MovePreview preview)
+        {
+            var highlights = _interaction.GetHighlights(engine);
+            var targeting = highlights.Where(h => h.Kind == HighlightKind.Summon || h.Kind == HighlightKind.Target).Select(h => h.Cell).ToList();
+            board.ShowRegion(targeting, _config.RegionTargetFill, _config.RegionTargetOutline);
+            board.ShowRegion(highlights.Where(h => h.Kind == HighlightKind.Area).Select(h => h.Cell),
+                _config.RegionAreaFill, _config.RegionTargetOutline);
+            board.Highlight(highlights.Where(h => h.Kind == HighlightKind.Selected).Select(h => h.Cell), _config.HighlightSelected);
+            board.Highlight(highlights.Where(h => h.Kind == HighlightKind.Attack).Select(h => h.Cell), _config.HighlightAttack);
+
+            if (!_hover.HasValue) return;
+            board.ShowRegion(_interaction.GetAreaPreview(engine, _hover.Value), _config.RegionAreaFill, _config.RegionTargetOutline);
+            if (preview.IsPinned)
+                board.ShowArrow(preview.Origin, _interaction.GetPathPreview(engine, _hover.Value), _config.ArrowColor);
         }
 
         /// <summary>В свой ход тускнеют кольца своих юнитов, которые уже сделали всё возможное.</summary>
@@ -182,19 +204,6 @@ namespace Fortuna.Game.Input
         {
             var card = player.FindInHand(id);
             return card != null && player.CanAfford(card.Definition.ManaCost);
-        }
-
-        private Color HighlightColor(HighlightKind kind)
-        {
-            switch (kind)
-            {
-                case HighlightKind.Selected: return _config.HighlightSelected;
-                case HighlightKind.Move: return _config.HighlightMove;
-                case HighlightKind.Attack: return _config.HighlightAttack;
-                case HighlightKind.Summon: return _config.HighlightSummon;
-                case HighlightKind.Area: return _config.HighlightArea;
-                default: return _config.HighlightTarget;
-            }
         }
 
         private string Prompt(bool canAct)

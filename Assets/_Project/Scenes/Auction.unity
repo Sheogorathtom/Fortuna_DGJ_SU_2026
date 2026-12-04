@@ -229,7 +229,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509c105a6b5d87e4a97582ae632adcad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Auction.AuctionCameraRig
-  Pitch: 80
+  Pitch: 90
   FitWidth: 22.5
   Target: {x: 0, y: 0, z: -0.5}
 --- !u!114 &679321425

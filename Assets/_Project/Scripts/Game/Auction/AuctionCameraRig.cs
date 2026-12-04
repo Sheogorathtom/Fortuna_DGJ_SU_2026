@@ -10,7 +10,7 @@ namespace Fortuna.Game.Auction
     public sealed class AuctionCameraRig : MonoBehaviour
     {
         [Tooltip("90 — строго сверху вниз; немного меньше — видны фигурки на картах.")]
-        [Range(45f, 90f)] public float Pitch = 80f;
+        [Range(45f, 90f)] public float Pitch = 90f;
         [Tooltip("Ширина стола, которая должна влезть в кадр (единицы мира).")]
         [Min(1f)] public float FitWidth = 22.5f;
         [Tooltip("Точка взгляда на столе: Z сдвигает стол между верхними плашками и нижней панелью.")]

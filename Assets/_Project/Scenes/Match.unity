@@ -408,7 +408,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 752307fc21d638b4a8bd2ed72bb6bd58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Board.BoardCameraRig
-  Pitch: 55
+  Pitch: 45
   Margin: 1.5
   TargetOffset: {x: 0, y: 0.3, z: -1.15}
 --- !u!114 &705916751
@@ -423,7 +423,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509c105a6b5d87e4a97582ae632adcad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Auction.AuctionCameraRig
-  Pitch: 80
+  Pitch: 90
   FitWidth: 22.5
   Target: {x: 0, y: 0, z: -0.5}
 --- !u!114 &705916752
@@ -520,6 +520,7 @@ MonoBehaviour:
   _seed: 0
   _humanSide: 0
   _slideSeconds: 1.1
+  _hudFadeSeconds: 0.35
   _slideDistance: 24
   _resultDelay: 0.8
   _battleHelp: "\u041B\u041A\u041C \u2014 \u0432\u044B\u0431\u0440\u0430\u0442\u044C

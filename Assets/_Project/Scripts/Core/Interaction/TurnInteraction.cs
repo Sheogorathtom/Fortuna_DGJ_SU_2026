@@ -46,6 +46,29 @@ namespace Fortuna.Core.Interaction
         }
     }
 
+    /// <summary>Чьи ходы подсветить: юнит, его клетка, свой ли он, закреплён ли кликом, клетки движения.</summary>
+    public readonly struct MovePreview
+    {
+        public static readonly MovePreview None = new MovePreview(UnitId.None, default, false, false, new GridPos[0]);
+
+        public readonly UnitId Unit;
+        public readonly GridPos Origin;
+        public readonly bool IsOwn;
+        public readonly bool IsPinned;
+        public readonly IReadOnlyList<GridPos> Cells;
+
+        public bool IsNone => Unit.IsNone;
+
+        public MovePreview(UnitId unit, GridPos origin, bool isOwn, bool isPinned, IReadOnlyList<GridPos> cells)
+        {
+            Unit = unit;
+            Origin = origin;
+            IsOwn = isOwn;
+            IsPinned = isPinned;
+            Cells = cells;
+        }
+    }
+
     /// <summary>
     /// Логика ввода игрока без Unity: «что выбрано» и «во что превращается клик».
     /// View передаёт сюда клики по клеткам/картам/кнопкам и получает назад команду (или null),
@@ -232,6 +255,41 @@ namespace Fortuna.Core.Interaction
                     break;
             }
             return result;
+        }
+
+        /// <summary>
+        /// Подсветка ходов (итерация 2, §2.1–2.2): чьи ходы показывать сейчас.
+        /// Выбранный свой юнит закрепляет свою подсветку; иначе — юнит под мышью, свой или враг, в любой ход.
+        /// Пока выбрана карта, ходы не показываются (идёт выбор клетки — жёлтая подсветка).
+        /// </summary>
+        public MovePreview GetMovePreview(GameEngine engine, GridPos? hover)
+        {
+            var state = engine.State;
+            if (state.IsOver || state.TurnNumber == 0) return MovePreview.None;
+
+            if (CanAct(engine))
+            {
+                if (Mode == InteractionMode.UnitSelected && state.TryGetUnit(SelectedUnit, out var selected))
+                    return new MovePreview(selected.Id, selected.Position, true, true, GetUnitMoves(engine, selected));
+                if (Mode != InteractionMode.Idle && Mode != InteractionMode.CardUnaffordable) return MovePreview.None;
+            }
+
+            var unit = hover.HasValue ? state.GetUnitAt(hover.Value) : null;
+            if (unit == null || !unit.IsAlive) return MovePreview.None;
+            return new MovePreview(unit.Id, unit.Position, unit.Owner == Side, false, GetUnitMoves(engine, unit));
+        }
+
+        /// <summary>
+        /// Куда юнит может пойти. Свой в свой ход — что он может прямо сейчас (походил, атаковал,
+        /// только что призван — ничего). Враг (и свой в ход соперника) — что сможет в свой ход:
+        /// отметки этого хода не учитываются. Оглушённый — ничего.
+        /// </summary>
+        public IReadOnlyList<GridPos> GetUnitMoves(GameEngine engine, Unit unit)
+        {
+            if (unit == null || !unit.IsAlive || unit.IsStunned) return new GridPos[0];
+            bool now = unit.Owner == Side && CanAct(engine);
+            if (now && !unit.CanMove) return new GridPos[0];
+            return MovementRules.GetReachableCells(engine.State, engine.Rules, unit).Keys.ToList();
         }
 
         /// <summary>

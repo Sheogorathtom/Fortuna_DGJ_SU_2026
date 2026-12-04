@@ -3,13 +3,13 @@ using UnityEngine;
 namespace Fortuna.Game.Board
 {
     /// <summary>
-    /// Неподвижная перспективная камера под углом сверху (55° по умолчанию: чуть круче 45°, по уточнению пользователя).
+    /// Неподвижная перспективная камера под углом сверху (45° по умолчанию, итерация 2).
     /// Сама подбирает дистанцию так, чтобы доска влезла при любом соотношении сторон экрана.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class BoardCameraRig : MonoBehaviour
     {
-        [Range(20f, 90f)] public float Pitch = 55f;
+        [Range(20f, 90f)] public float Pitch = 45f;
         [Tooltip("Запас вокруг доски (1 = впритык).")]
         [Min(1f)] public float Margin = 1.35f;
         [Tooltip("Сдвиг точки взгляда (в клетках) — освобождает место под HUD.")]

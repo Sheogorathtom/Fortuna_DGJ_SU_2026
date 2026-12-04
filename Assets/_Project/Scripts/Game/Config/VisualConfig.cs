@@ -32,6 +32,28 @@ namespace Fortuna.Game.Config
         [Tooltip("Область эффекта карты: превью при наведении и вспышка при розыгрыше.")]
         public Color HighlightArea = new Color(1f, 0.45f, 0.1f, 0.6f);
 
+        [Header("Области ходов и выбора (итерация 2): заливка + общий контур")]
+        [Tooltip("Ходы своего юнита — белый.")]
+        public Color RegionOwnFill = new Color(1f, 1f, 1f, 0.28f);
+        public Color RegionOwnOutline = new Color(1f, 1f, 1f, 0.95f);
+        [Tooltip("Ходы вражеского юнита — красный.")]
+        public Color RegionEnemyFill = new Color(1f, 0.18f, 0.12f, 0.3f);
+        public Color RegionEnemyOutline = new Color(1f, 0.25f, 0.2f, 0.95f);
+        [Tooltip("Выбор клетки призыва или цели способности — жёлтый.")]
+        public Color RegionTargetFill = new Color(1f, 0.85f, 0.15f, 0.3f);
+        public Color RegionTargetOutline = new Color(1f, 0.85f, 0.15f, 0.95f);
+        [Tooltip("Клетки, куда попадёт способность (превью при наведении) — насыщенный жёлтый.")]
+        public Color RegionAreaFill = new Color(1f, 0.75f, 0.05f, 0.55f);
+        [Tooltip("Толщина контура в долях клетки.")]
+        [Range(0.01f, 0.2f)] public float OutlineWidth = 0.05f;
+
+        [Header("Стрелка пути")]
+        public Color ArrowColor = new Color(1f, 1f, 1f, 0.95f);
+        [Tooltip("Толщина линии в долях клетки.")]
+        [Range(0.02f, 0.5f)] public float ArrowWidth = 0.14f;
+        [Tooltip("Ширина и длина наконечника в долях клетки.")]
+        [Range(0.1f, 1f)] public float ArrowHeadSize = 0.4f;
+
         [Header("Рука и кнопки")]
         public Color CardUnitColor = new Color(0.2f, 0.3f, 0.45f);
         public Color CardSpellColor = new Color(0.4f, 0.22f, 0.45f);
