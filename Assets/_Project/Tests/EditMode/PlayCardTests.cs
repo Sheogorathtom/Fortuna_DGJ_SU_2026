@@ -101,7 +101,7 @@ namespace Fortuna.Core.Tests
         public void CardNotInHand_OrNotYourTurn_IsRejected()
         {
             var engine = Setup();
-            var enemyCard = engine.GiveCard(PlayerId.Right, CardIds.Strike);
+            var enemyCard = engine.GiveCard(PlayerId.Right, CardIds.FireballPoint);
             engine.Execute(PlayCardCommand.Cast(PlayerId.Left, enemyCard.Id)).AssertRejected(RuleViolation.CardNotInHand);
             engine.Execute(PlayCardCommand.Cast(PlayerId.Right, enemyCard.Id)).AssertRejected(RuleViolation.NotYourTurn);
         }
@@ -117,7 +117,7 @@ namespace Fortuna.Core.Tests
         // ---------- Хилер ----------
 
         [Test]
-        public void Healer_HealsTarget_By2()
+        public void Healer_HealsFriendlyTarget_By2()
         {
             var engine = Setup();
             var general = engine.State.GetGeneral(PlayerId.Left);
@@ -128,7 +128,7 @@ namespace Fortuna.Core.Tests
 
             result.AssertAccepted();
             Assert.AreEqual(22, general.Hp);
-            Assert.AreEqual(4, engine.State.GetPlayer(PlayerId.Left).Mana);
+            Assert.AreEqual(2, engine.State.GetPlayer(PlayerId.Left).Mana, "Хилер стоит 4.");
             var healed = result.Events.OfType<UnitHealed>().Single();
             Assert.AreEqual(engine.State.GetUnitAt(P(1, 2)).Id, healed.SourceId, "Источник лечения — призванный хилер.");
         }
@@ -148,147 +148,114 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void Healer_CanBeSummonedWithoutTarget()
+        public void Healer_RequiresTarget()
         {
             var engine = Setup();
             var card = engine.GiveCard(PlayerId.Left, CardIds.Healer);
-            var result = engine.Summon(PlayerId.Left, card, 1, 2);
-            result.AssertAccepted();
-            Assert.IsEmpty(result.Events.OfType<UnitHealed>());
+            engine.Summon(PlayerId.Left, card, 1, 2).AssertRejected(RuleViolation.TargetRequired);
+            Assert.IsTrue(engine.State.Board.IsEmpty(P(1, 2)));
         }
 
         [Test]
-        public void Healer_CanTargetFullHpUnit_AndEnemy()
+        public void Healer_CanTargetFullHpFriendly()
+        {
+            var engine = Setup();
+            var full = engine.State.GetGeneral(PlayerId.Left);
+            var result = engine.Summon(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Healer), 1, 2, full);
+            result.AssertAccepted();
+            Assert.AreEqual(25, full.Hp);
+            Assert.AreEqual(0, result.Events.OfType<UnitHealed>().Single().Amount);
+        }
+
+        [Test]
+        public void Healer_CannotTargetEnemy_OrEmptyCell_OrOutsideBoard()
         {
             var engine = Setup();
             var enemy = engine.Spawn(PlayerId.Right, 6, 2);
             enemy.Hp = 1;
-            var full = engine.State.GetGeneral(PlayerId.Left);
-
-            engine.Summon(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Healer), 1, 2, full).AssertAccepted();
-            Assert.AreEqual(25, full.Hp);
-
-            engine.Summon(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Healer), 1, 1, enemy).AssertAccepted();
-            Assert.AreEqual(3, enemy.Hp, "Можно вылечить врага.");
-        }
-
-        [Test]
-        public void Healer_UnknownTarget_IsRejected()
-        {
-            var engine = Setup();
             var card = engine.GiveCard(PlayerId.Left, CardIds.Healer);
-            engine.Execute(PlayCardCommand.Summon(PlayerId.Left, card.Id, P(1, 2), new UnitId(999)))
-                  .AssertRejected(RuleViolation.TargetNotFound);
-            Assert.IsTrue(engine.State.Board.IsEmpty(P(1, 2)));
-        }
 
-        // ---------- Удар ----------
-
-        [Test]
-        public void Strike_Deals2_ToAnyMinion_IncludingOwn()
-        {
-            var engine = Setup();
-            var enemy = engine.Spawn(PlayerId.Right, 6, 2, Healer);
-            var mine = engine.Spawn(PlayerId.Left, 3, 3, Healer);
-
-            engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Strike), enemy).AssertAccepted();
-            engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Strike), mine).AssertAccepted();
-
+            engine.Summon(PlayerId.Left, card, 1, 2, enemy).AssertRejected(RuleViolation.InvalidTarget);
+            engine.Execute(PlayCardCommand.Summon(PlayerId.Left, card.Id, P(1, 2), P(5, 0))).AssertRejected(RuleViolation.InvalidTarget);
+            engine.Execute(PlayCardCommand.Summon(PlayerId.Left, card.Id, P(1, 2), P(-1, 0))).AssertRejected(RuleViolation.InvalidTarget);
             Assert.AreEqual(1, enemy.Hp);
-            Assert.AreEqual(1, mine.Hp);
-            Assert.AreEqual(4, engine.State.GetPlayer(PlayerId.Left).Mana);
         }
 
-        [Test]
-        public void Strike_KillsWoundedUnit()
-        {
-            var engine = Setup();
-            var enemy = engine.Spawn(PlayerId.Right, 6, 2);
-            enemy.Hp = 2;
-            var result = engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Strike), enemy);
-            Assert.AreEqual(1, result.Events.OfType<UnitDied>().Count());
-            Assert.IsTrue(engine.State.Board.IsEmpty(P(6, 2)));
-        }
+        // ---------- Маг ----------
 
         [Test]
-        public void Strike_CannotTargetGeneral()
+        public void Mage_SummonsFourMinions_AroundItself_ThatActImmediately()
         {
             var engine = Setup();
-            var enemyGeneral = engine.State.GetGeneral(PlayerId.Right);
-            var card = engine.GiveCard(PlayerId.Left, CardIds.Strike);
-            engine.Cast(PlayerId.Left, card, enemyGeneral).AssertRejected(RuleViolation.InvalidTarget);
-            Assert.AreEqual(6, engine.State.GetPlayer(PlayerId.Left).Mana, "Мана не тратится на отклонённую карту.");
-        }
+            engine.Spawn(PlayerId.Left, 2, 1);
+            var card = engine.GiveCard(PlayerId.Left, CardIds.Mage);
 
-        [Test]
-        public void Strike_RequiresTarget()
-        {
-            var engine = Setup();
-            var card = engine.GiveCard(PlayerId.Left, CardIds.Strike);
-            engine.Cast(PlayerId.Left, card).AssertRejected(RuleViolation.TargetRequired);
-        }
-
-        [Test]
-        public void StrikeTargets_AreAllNonGeneralUnits()
-        {
-            var engine = Setup();
-            var a = engine.Spawn(PlayerId.Right, 6, 2);
-            var b = engine.Spawn(PlayerId.Left, 3, 3);
-            var strike = engine.Rules.Cards.Get(CardIds.Strike);
-            CollectionAssert.AreEquivalent(new[] { a, b }, TargetingRules.GetValidTargets(engine.State, strike.Target));
-        }
-
-        // ---------- Взрыв ----------
-
-        [Test]
-        public void Blast_Damages_EveryUnit_IncludingOwnGeneral()
-        {
-            var engine = Setup();
-            var mine = engine.Spawn(PlayerId.Left, 3, 3, Healer);   // 3 hp
-            var enemy = engine.Spawn(PlayerId.Right, 6, 2, Healer); // 3 hp
-            var weak = engine.Spawn(PlayerId.Right, 6, 3, Healer);
-            weak.Hp = 2;
-
-            var result = engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Blast));
+            var result = engine.Summon(PlayerId.Left, card, 3, 2);
 
             result.AssertAccepted();
-            Assert.AreEqual(23, engine.State.GetGeneral(PlayerId.Left).Hp);
-            Assert.AreEqual(23, engine.State.GetGeneral(PlayerId.Right).Hp);
-            Assert.AreEqual(1, mine.Hp);
-            Assert.AreEqual(1, enemy.Hp);
-            Assert.IsFalse(engine.State.TryGetUnit(weak.Id, out _));
-            Assert.AreEqual(4, engine.State.GetPlayer(PlayerId.Left).Mana);
+            Assert.AreEqual(1, engine.State.GetPlayer(PlayerId.Left).Mana, "Маг стоит 5.");
+            var mage = engine.State.GetUnitAt(P(3, 2));
+            Assert.AreEqual(CardIds.Mage, mage.DefinitionId);
+            Assert.IsTrue(mage.IsSummoningSick, "Сам маг действует со следующего хода.");
+
+            var minionCells = new[] { P(3, 3), P(3, 1), P(2, 2), P(4, 2) };
+            foreach (var cell in minionCells)
+            {
+                var minion = engine.State.GetUnitAt(cell);
+                Assert.IsNotNull(minion, $"Нет миньона в {cell}.");
+                Assert.AreEqual(CardIds.MageMinion, minion.DefinitionId);
+                Assert.AreEqual(PlayerId.Left, minion.Owner);
+                Assert.AreEqual(1, minion.Attack);
+                Assert.AreEqual(1, minion.Hp);
+                Assert.IsTrue(minion.CanMove && minion.CanAttack, "Миньоны мага действуют сразу.");
+            }
+            Assert.AreEqual(5, result.Events.OfType<UnitSpawned>().Count());
         }
 
         [Test]
-        public void Blast_KillingBothGenerals_IsDraw()
+        public void Mage_SkipsOccupiedCells_AndCellsBeyondEdge()
         {
             var engine = Setup();
-            engine.State.GetGeneral(PlayerId.Left).Hp = 2;
-            engine.State.GetGeneral(PlayerId.Right).Hp = 2;
+            engine.Spawn(PlayerId.Right, 1, 3);
+            var card = engine.GiveCard(PlayerId.Left, CardIds.Mage);
 
-            var result = engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Blast));
+            // (0,3): сверху (0,4) свободна, снизу — генерал (0,2), слева — край, справа — враг (1,3).
+            var result = engine.Summon(PlayerId.Left, card, 0, 3);
 
-            Assert.IsTrue(engine.State.IsDraw);
-            Assert.IsInstanceOf<GameOver>(result.Events.Last());
+            result.AssertAccepted();
+            var minions = engine.State.Units.Where(u => u.DefinitionId == CardIds.MageMinion).Select(u => u.Position).ToList();
+            CollectionAssert.AreEquivalent(new[] { P(0, 4) }, minions);
+        }
+
+        [Test]
+        public void MageMinion_CanMoveAndAttack_RightAway()
+        {
+            var engine = Setup();
+            engine.Spawn(PlayerId.Left, 2, 1);
+            var enemy = engine.Spawn(PlayerId.Right, 5, 2);
+            engine.Summon(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.Mage), 3, 2).AssertAccepted();
+
+            var minion = engine.State.GetUnitAt(P(4, 2));
+            engine.Attack(minion, enemy).AssertAccepted();
+            Assert.AreEqual(2, enemy.Hp);
         }
 
         // ---------- Расширяемость ----------
 
         [Test]
-        public void NewCard_FromExistingEffects_NeedsNoCode()
+        public void NewCard_FromExistingShapesAndEffects_NeedsNoCode()
         {
-            // «Огненный шар»: 3 маны, 4 урона любой цели, включая генерала — только данные.
-            var fireball = CardDefinition.CreateSpell("fireball", "Огненный шар", 3,
-                TargetRequirement.Required(TargetFilter.AnyUnit), new Effects.DamageEffect(4));
-            var cards = DefaultCards.CreateCatalog().All.Append(fireball);
+            // «Огненная стена»: 3 маны, 1 урона по всему ряду — только данные.
+            var wall = CardDefinition.CreateSpell("fire-wall", "Огненная стена", 3,
+                TargetRequirement.AnyCell, new Shapes.RowShape(), new Effects.DamageEffect(1));
+            var cards = DefaultCards.CreateCatalog().All.Append(wall);
             var engine = StartLeftFirst(new GameRules { Cards = new CardCatalog(cards) });
             engine.SetMana(PlayerId.Left, 6);
 
-            engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, "fireball"), engine.State.GetGeneral(PlayerId.Right))
-                  .AssertAccepted();
+            engine.CastNew(PlayerId.Left, "fire-wall", 4, 2).AssertAccepted();
 
-            Assert.AreEqual(21, engine.State.GetGeneral(PlayerId.Right).Hp);
+            Assert.AreEqual(24, engine.State.GetGeneral(PlayerId.Left).Hp);
+            Assert.AreEqual(24, engine.State.GetGeneral(PlayerId.Right).Hp);
         }
     }
 }

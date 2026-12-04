@@ -72,7 +72,7 @@ namespace Fortuna.Core.Events
     public sealed class UnitDamaged : IGameEvent
     {
         public UnitId UnitId { get; }
-        /// <summary>Кто нанёс урон; UnitId.None — без источника (например, пустая колода).</summary>
+        /// <summary>Кто нанёс урон; UnitId.None — способность без юнита-источника.</summary>
         public UnitId SourceId { get; }
         public int Amount { get; }
         public int HpAfter { get; }
@@ -105,6 +105,33 @@ namespace Fortuna.Core.Events
         }
 
         public override string ToString() => $"UnitHealed {UnitId} +{Amount} (hp {HpAfter})";
+    }
+
+    /// <summary>Юнит оглушён на Turns своих ходов (включая текущий, если оглушён в свой ход).</summary>
+    public sealed class UnitStunned : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        public UnitId SourceId { get; }
+        public int Turns { get; }
+
+        public UnitStunned(UnitId unitId, UnitId sourceId, int turns)
+        {
+            UnitId = unitId;
+            SourceId = sourceId;
+            Turns = turns;
+        }
+
+        public override string ToString() => $"UnitStunned {UnitId} for {Turns}";
+    }
+
+    /// <summary>Стан снят (в конце хода владельца).</summary>
+    public sealed class UnitStunEnded : IGameEvent
+    {
+        public UnitId UnitId { get; }
+
+        public UnitStunEnded(UnitId unitId) => UnitId = unitId;
+
+        public override string ToString() => $"UnitStunEnded {UnitId}";
     }
 
     public sealed class UnitDied : IGameEvent

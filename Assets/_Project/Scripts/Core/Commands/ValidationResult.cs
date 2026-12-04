@@ -10,6 +10,7 @@ namespace Fortuna.Core.Commands
         UnitNotFound,
         NotYourUnit,
         UnitIsSummoningSick,
+        UnitIsStunned,
         UnitAlreadyMoved,
         UnitAlreadyAttacked,
         OutOfBoard,
@@ -24,6 +25,7 @@ namespace Fortuna.Core.Commands
         InvalidSummonCell,
         TargetRequired,
         InvalidTarget,
+        InvalidVariant,
     }
 
     public readonly struct ValidationResult

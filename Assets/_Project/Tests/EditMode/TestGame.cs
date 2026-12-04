@@ -49,10 +49,19 @@ namespace Fortuna.Core.Tests
             engine.State.GetPlayer(player).RefillMana(mana);
 
         public static CommandResult Summon(this GameEngine engine, PlayerId player, CardInstance card, int col, int row, Unit target = null) =>
-            engine.Execute(PlayCardCommand.Summon(player, card.Id, P(col, row), target?.Id ?? UnitId.None));
+            engine.Execute(PlayCardCommand.Summon(player, card.Id, P(col, row), target?.Position));
 
-        public static CommandResult Cast(this GameEngine engine, PlayerId player, CardInstance card, Unit target = null) =>
-            engine.Execute(PlayCardCommand.Cast(player, card.Id, target?.Id ?? UnitId.None));
+        /// <summary>Способность без цели (Хил: всё поле).</summary>
+        public static CommandResult Cast(this GameEngine engine, PlayerId player, CardInstance card) =>
+            engine.Execute(PlayCardCommand.Cast(player, card.Id));
+
+        /// <summary>Способность по клетке (col,row) с вариантом формы.</summary>
+        public static CommandResult Cast(this GameEngine engine, PlayerId player, CardInstance card, int col, int row, int variant = 0) =>
+            engine.Execute(PlayCardCommand.Cast(player, card.Id, P(col, row), variant));
+
+        /// <summary>Выдать карту и сразу сыграть её по клетке — для коротких сценариев способностей.</summary>
+        public static CommandResult CastNew(this GameEngine engine, PlayerId player, string cardId, int col, int row, int variant = 0) =>
+            engine.Cast(player, engine.GiveCard(player, cardId), col, row, variant);
 
         public static CommandResult EndTurn(this GameEngine engine) =>
             engine.Execute(new EndTurnCommand(engine.State.CurrentPlayer));

@@ -7,8 +7,9 @@ using Fortuna.Core.Rules;
 namespace Fortuna.Core.Commands
 {
     /// <summary>
-    /// Сыграть карту из руки. Карта юнита: призыв в Placement, затем эффекты при призыве (хилер лечит Target).
-    /// Способность: эффекты на Target (Удар) или без цели (Взрыв). Мана общая для обоих типов.
+    /// Сыграть карту из руки. Карта юнита: призыв в Placement, затем эффекты при призыве.
+    /// Способность: эффекты на область формы от выбранной клетки Target (вариант формы — Variant).
+    /// Мана общая для обоих типов.
     /// </summary>
     public sealed class PlayCardCommand : ICommand
     {
@@ -16,35 +17,41 @@ namespace Fortuna.Core.Commands
         public CardInstanceId CardId { get; }
         /// <summary>Клетка призыва (только для карт юнитов).</summary>
         public GridPos? Placement { get; }
-        /// <summary>Цель эффекта; UnitId.None — без цели.</summary>
-        public UnitId TargetId { get; }
+        /// <summary>Выбранная цель-клетка; null — без цели.</summary>
+        public GridPos? Target { get; }
+        /// <summary>Вариант формы (0 — по умолчанию; у диагонали 0 = «/», 1 = «\»).</summary>
+        public int Variant { get; }
 
-        public PlayCardCommand(PlayerId issuer, CardInstanceId cardId, GridPos? placement, UnitId targetId)
+        public PlayCardCommand(PlayerId issuer, CardInstanceId cardId, GridPos? placement, GridPos? target, int variant = 0)
         {
             Issuer = issuer;
             CardId = cardId;
             Placement = placement;
-            TargetId = targetId;
+            Target = target;
+            Variant = variant;
         }
 
-        public static PlayCardCommand Summon(PlayerId issuer, CardInstanceId cardId, GridPos cell, UnitId target = default) =>
+        public static PlayCardCommand Summon(PlayerId issuer, CardInstanceId cardId, GridPos cell, GridPos? target = null) =>
             new PlayCardCommand(issuer, cardId, cell, target);
 
-        public static PlayCardCommand Cast(PlayerId issuer, CardInstanceId cardId, UnitId target = default) =>
-            new PlayCardCommand(issuer, cardId, null, target);
+        public static PlayCardCommand Cast(PlayerId issuer, CardInstanceId cardId, GridPos? target = null, int variant = 0) =>
+            new PlayCardCommand(issuer, cardId, null, target, variant);
 
-        public ValidationResult Validate(GameContext context) => Validate(context, out _, out _);
+        public ValidationResult Validate(GameContext context) => Validate(context, out _);
 
         public void Execute(GameContext context)
         {
-            Validate(context, out var card, out var target);
+            Validate(context, out var card);
             var state = context.State;
             var player = state.GetPlayer(Issuer);
             var definition = card.Definition;
+            var target = definition.Target.IsRequired ? Target : null;
+            var area = TargetingRules.GetArea(state.Board, definition, Placement, target, Variant);
 
             player.TrySpendMana(definition.ManaCost);
             player.HandCards.Remove(card);
-            context.Emit(new CardPlayed(Issuer, card.Id, definition.Id, definition.ManaCost, Placement, target?.Id ?? UnitId.None));
+            context.Emit(new CardPlayed(Issuer, card.Id, definition.Id, definition.ManaCost,
+                definition.Kind == CardKind.Unit ? Placement : null, target, Variant, area));
             context.Emit(new ManaChanged(Issuer, player.Mana, player.MaxMana));
 
             var sourceId = UnitId.None;
@@ -55,15 +62,14 @@ namespace Fortuna.Core.Commands
                 sourceId = unit.Id;
             }
 
-            var effectContext = new EffectContext(context, Issuer, sourceId, target);
+            var effectContext = new EffectContext(context, Issuer, sourceId, area);
             foreach (var effect in definition.Effects)
                 effect.Apply(effectContext);
         }
 
-        private ValidationResult Validate(GameContext context, out CardInstance card, out Unit target)
+        private ValidationResult Validate(GameContext context, out CardInstance card)
         {
             card = null;
-            target = null;
 
             var result = CommandGuards.IsIssuersTurn(context, Issuer);
             if (!result.IsValid) return result;
@@ -82,7 +88,10 @@ namespace Fortuna.Core.Commands
                 if (!result.IsValid) return result;
             }
 
-            return TargetingRules.Validate(context.State, definition.Target, TargetId, out target);
+            result = TargetingRules.ValidateTarget(context.State, Issuer, definition.Target, Target);
+            if (!result.IsValid) return result;
+
+            return TargetingRules.ValidateVariant(definition, Variant);
         }
 
         private ValidationResult ValidatePlacement(GameContext context)

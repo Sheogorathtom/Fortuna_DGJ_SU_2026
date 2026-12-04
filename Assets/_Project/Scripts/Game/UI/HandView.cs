@@ -96,9 +96,12 @@ namespace Fortuna.Game.UI
             costText.text = definition.ManaCost.ToString();
             costText.fontStyle = FontStyles.Bold;
 
-            var title = UiFactory.Text("Name", root, new Vector2(0.5f, 1f), new Vector2(0, -62), new Vector2(160, 40), 28, TextAlignmentOptions.Center);
+            var title = UiFactory.Text("Name", root, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(160, 44), 28, TextAlignmentOptions.Center);
             title.text = definition.DisplayName;
             title.fontStyle = FontStyles.Bold;
+            title.enableAutoSizing = true; // «Фаербол: вертикаль» и т. п. ужимаются, а не налезают на цену
+            title.fontSizeMin = 16;
+            title.fontSizeMax = 28;
 
             var description = UiFactory.Text("Description", root, new Vector2(0.5f, 0.5f), new Vector2(0, -12), new Vector2(156, 90), 20, TextAlignmentOptions.Center);
             description.text = CardText.Describe(definition);

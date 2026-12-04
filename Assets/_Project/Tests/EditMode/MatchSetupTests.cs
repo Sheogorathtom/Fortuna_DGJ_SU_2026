@@ -56,8 +56,8 @@ namespace Fortuna.Core.Tests
         [Test]
         public void Hands_ComeFromSetup_AllCardsAvailableAtStart()
         {
-            var left = new[] { CardIds.Minion, CardIds.Healer, CardIds.Strike, CardIds.Blast, CardIds.Minion, CardIds.Healer, CardIds.Strike };
-            var right = new[] { CardIds.Blast, CardIds.Blast, CardIds.Minion, CardIds.Minion, CardIds.Minion, CardIds.Healer, CardIds.Strike };
+            var left = new[] { CardIds.Minion, CardIds.Healer, CardIds.Mage, CardIds.FireballPoint, CardIds.Minion, CardIds.StunRow, CardIds.HealBoard };
+            var right = new[] { CardIds.HealPoint, CardIds.StunSquare, CardIds.Minion, CardIds.Minion, CardIds.Mage, CardIds.Healer, CardIds.FireballColumn };
             var engine = GameEngine.CreateNew(new GameRules(), Seed);
             engine.StartBattle(new BattleSetup(PlayerId.Left, left, right));
 

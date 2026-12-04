@@ -14,13 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardAsset
   Id: healer
   DisplayName: "\u0425\u0438\u043B\u0435\u0440"
-  ManaCost: 2
+  ManaCost: 4
   Kind: 0
   MaxHp: 3
   Attack: 2
   MoveRange: 2
-  TargetMode: 1
-  TargetFilter: 0
+  Target: 2
+  Shape: 1
   Effects:
   - Kind: 1
     Amount: 2
+    SummonId: mage-minion
+    SummonHp: 1
+    SummonAttack: 1
+    SummonMoveRange: 2
+    SummonActsImmediately: 1

@@ -398,7 +398,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 752307fc21d638b4a8bd2ed72bb6bd58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Board.BoardCameraRig
-  Pitch: 45
+  Pitch: 55
   Margin: 1.35
   TargetOffset: {x: 0, y: 0.3, z: -1.8}
 --- !u!81 &755232232

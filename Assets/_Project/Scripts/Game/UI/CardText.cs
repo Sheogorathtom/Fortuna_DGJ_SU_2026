@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using Fortuna.Core.Cards;
 using Fortuna.Core.Effects;
+using Fortuna.Core.Shapes;
 
 namespace Fortuna.Game.UI
 {
     /// <summary>
-    /// Текст карты собирается из её данных (статы, эффекты, цель), а не пишется вручную,
-    /// поэтому новая карта из готовых эффектов сразу получает описание. Новый эффект — новая ветка здесь.
+    /// Текст карты собирается из её данных (статы, цель, форма, эффекты), а не пишется вручную,
+    /// поэтому новая карта из готовых частей сразу получает описание. Новый эффект или форма — новая ветка здесь.
     /// </summary>
     public static class CardText
     {
@@ -17,29 +18,39 @@ namespace Fortuna.Game.UI
         {
             var lines = new List<string>();
             foreach (var effect in card.Effects)
-                lines.Add(DescribeEffect(effect, card.Target));
+                lines.Add(DescribeEffect(effect, card));
 
             if (card.Kind == CardKind.Unit && lines.Count == 0) lines.Add($"Ход {card.UnitStats.MoveRange}");
             return string.Join("\n", lines);
         }
 
-        private static string DescribeEffect(IEffect effect, TargetRequirement target)
+        private static string DescribeEffect(IEffect effect, CardDefinition card)
         {
+            string area = AreaName(card);
             switch (effect)
             {
-                case DamageEffect damage: return $"{damage.Amount} урона {TargetName(target)}";
-                case HealEffect heal: return $"Лечит {heal.Amount} {TargetName(target)}" + (target.Mode == TargetMode.Optional ? " (по желанию)" : "");
-                case AreaDamageEffect area: return $"{area.Amount} урона всем юнитам";
+                case DamageEffect damage: return $"{damage.Amount} урона: {area}";
+                case HealEffect heal: return card.Target.Kind == TargetKind.FriendlyUnit
+                    ? $"При призыве лечит {heal.Amount} своему юниту"
+                    : $"Лечит {heal.Amount}: {area}";
+                case StunEffect _: return $"Оглушение: {area}";
+                case SummonEffect summon: return $"Призывает до 4 миньонов {summon.Stats.Attack}/{summon.Stats.MaxHp} вокруг";
                 default: return effect.GetType().Name;
             }
         }
 
-        private static string TargetName(TargetRequirement target)
+        private static string AreaName(CardDefinition card)
         {
-            switch (target.Filter)
+            switch (card.Area)
             {
-                case TargetFilter.NonGeneralUnit: return "юниту (не генералу)";
-                default: return "любому юниту";
+                case PointShape _: return "клетка";
+                case RowShape _: return "весь ряд";
+                case ColumnShape _: return "весь столбец";
+                case DiagonalShape _: return "диагональ";
+                case SquareShape square: return square.Radius == 1 ? "3×3" : $"{square.Radius * 2 + 1}×{square.Radius * 2 + 1}";
+                case WholeBoardShape _: return "всё поле";
+                case CrossShape _: return "крест";
+                default: return "область";
             }
         }
     }

@@ -29,6 +29,8 @@ namespace Fortuna.Game.Config
         public Color HighlightTarget = new Color(0.25f, 0.9f, 0.35f, 0.55f);
         public Color HighlightHover = new Color(1f, 1f, 1f, 0.3f);
         public Color HighlightPath = new Color(1f, 0.85f, 0.2f, 0.55f);
+        [Tooltip("Область эффекта карты: превью при наведении и вспышка при розыгрыше.")]
+        public Color HighlightArea = new Color(1f, 0.45f, 0.1f, 0.6f);
 
         [Header("Рука и кнопки")]
         public Color CardUnitColor = new Color(0.2f, 0.3f, 0.45f);
@@ -60,6 +62,7 @@ namespace Fortuna.Game.Config
         public Color HpBadgeColor = new Color(1f, 0.3f, 0.3f);
         public Color DamageTextColor = new Color(1f, 0.35f, 0.3f);
         public Color HealTextColor = new Color(0.4f, 1f, 0.5f);
+        public Color StunColor = new Color(1f, 0.9f, 0.3f);
 
         [Header("Тайминги (сек)")]
         [Min(0.01f)] public float MoveSecondsPerCell = 0.28f;

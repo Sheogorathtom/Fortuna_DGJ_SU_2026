@@ -39,7 +39,7 @@ namespace Fortuna.Core.Engine
                 var definition = card.Definition;
                 if (!player.CanAfford(definition.ManaCost)) continue;
 
-                var targets = TargetOptions(state, definition.Target);
+                var targets = TargetOptions(state, me, definition.Target);
                 if (definition.Kind == CardKind.Unit)
                 {
                     foreach (var cell in SummonRules.GetSummonCells(state, me))
@@ -49,7 +49,8 @@ namespace Fortuna.Core.Engine
                 else
                 {
                     foreach (var target in targets)
-                        result.Add(PlayCardCommand.Cast(me, card.Id, target));
+                    for (int variant = 0; variant < definition.VariantCount; variant++)
+                        result.Add(PlayCardCommand.Cast(me, card.Id, target, variant));
                 }
             }
 
@@ -58,14 +59,11 @@ namespace Fortuna.Core.Engine
             return result.Where(command => engine.Validate(command).IsValid).ToList();
         }
 
-        /// <summary>Варианты цели: «без цели» (если разрешено) и все подходящие юниты.</summary>
-        private static List<UnitId> TargetOptions(GameState state, TargetRequirement requirement)
+        /// <summary>Варианты цели: все подходящие клетки или единственный вариант «без цели».</summary>
+        private static List<GridPos?> TargetOptions(GameState state, PlayerId caster, TargetRequirement requirement)
         {
-            var options = new List<UnitId>();
-            if (requirement.Mode != TargetMode.Required) options.Add(UnitId.None);
-            if (requirement.Mode != TargetMode.None)
-                options.AddRange(TargetingRules.GetValidTargets(state, requirement).Select(u => u.Id));
-            return options;
+            if (!requirement.IsRequired) return new List<GridPos?> { null };
+            return TargetingRules.GetValidTargetCells(state, caster, requirement).Select(c => (GridPos?)c).ToList();
         }
     }
 }

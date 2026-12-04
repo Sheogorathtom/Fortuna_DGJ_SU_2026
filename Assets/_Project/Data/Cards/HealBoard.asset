@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c660951d40e48446858a545ad9bee21, type: 3}
+  m_Name: HealBoard
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardAsset
+  Id: heal-board
+  DisplayName: "\u0425\u0438\u043B: \u0432\u0441\u0451 \u043F\u043E\u043B\u0435"
+  ManaCost: 4
+  Kind: 1
+  MaxHp: 3
+  Attack: 2
+  MoveRange: 2
+  Target: 0
+  Shape: 6
+  Effects:
+  - Kind: 1
+    Amount: 2
+    SummonId: mage-minion
+    SummonHp: 1
+    SummonAttack: 1
+    SummonMoveRange: 2
+    SummonActsImmediately: 1

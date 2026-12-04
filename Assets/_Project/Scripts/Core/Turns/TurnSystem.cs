@@ -6,7 +6,7 @@ using Fortuna.Core.Rules;
 
 namespace Fortuna.Core.Turns
 {
-    /// <summary>Шаг, выполняемый в начале хода игрока (мана, сброс юнитов, позже — стан).</summary>
+    /// <summary>Шаг, выполняемый в начале хода игрока (мана, сброс юнитов).</summary>
     public interface ITurnStartHook
     {
         void OnTurnStart(GameContext context, PlayerId player);
@@ -33,10 +33,10 @@ namespace Fortuna.Core.Turns
             _endHooks = new List<ITurnEndHook>(endHooks ?? throw new ArgumentNullException(nameof(endHooks)));
         }
 
-        /// <summary>Стандартный набор хуков по GDD: сброс юнитов и мана. Добора нет.</summary>
+        /// <summary>Стандартный набор хуков по GDD: сброс юнитов и мана в начале хода, снятие стана в конце. Добора нет.</summary>
         public static TurnSystem CreateDefault() => new TurnSystem(
             new ITurnStartHook[] { new RefreshUnitsHook(), new ManaRefillHook() },
-            new ITurnEndHook[0]);
+            new ITurnEndHook[] { new StunExpiryHook() });
 
         public void StartTurn(GameContext context, PlayerId player)
         {

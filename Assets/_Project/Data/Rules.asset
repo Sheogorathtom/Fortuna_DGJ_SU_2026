@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.RulesAsset
   BoardWidth: 9
   BoardHeight: 5
-  FirstPlayer: 1
   FirstPlayerStartingMana: 2
   SecondPlayerStartingMana: 3
   ManaGrowthPerTurn: 1
@@ -28,17 +27,28 @@ MonoBehaviour:
   GeneralMoveRange: 3
   LeftGeneralStart: {x: 0, y: 2}
   RightGeneralStart: {x: 8, y: 2}
-  Deck:
+  CardPool:
   - Card: {fileID: 11400000, guid: ccef20898629d0649aad070d951c35a7, type: 2}
-    Count: 8
+    Count: 2
   - Card: {fileID: 11400000, guid: d2da8402a1516de439664bf1def3d7e7, type: 2}
-    Count: 5
-  - Card: {fileID: 11400000, guid: 409736b320a556647a1dab7b2a6ade6b, type: 2}
-    Count: 4
-  - Card: {fileID: 11400000, guid: 53b962ed19672ce469faa10693844977, type: 2}
-    Count: 3
-  StartingHandSize: 5
-  MaxHandSize: 6
-  CardsDrawnPerTurn: 1
-  ReplacesPerTurn: 1
-  EmptyDeckDamage: 2
+    Count: 2
+  - Card: {fileID: 11400000, guid: 86fb3595eedcd2640a8af929dbd3b5a3, type: 2}
+    Count: 2
+  - Card: {fileID: 11400000, guid: f22182cbcb9236f4e84795753369b594, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: 9b77512491f04d241a64df303dfeafc9, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: 094bc78e282476146b270b3c9056240d, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: ae086324241cf624c8c9284a43ebaec5, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: 31963a1a096b0a948b02d0a7e8c61a75, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: 5f4258b5cb920f94c9ab809f99772136, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: 0bd8ab96118d371419072a95c9c6055f, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: a0aa5510b14786446a27dc6a51bd2a9a, type: 2}
+    Count: 1
+  - Card: {fileID: 11400000, guid: af1abaa8d17571c459ea9a89a98d2559, type: 2}
+    Count: 1

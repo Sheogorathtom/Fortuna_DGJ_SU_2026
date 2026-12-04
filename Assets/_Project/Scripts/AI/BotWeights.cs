@@ -28,6 +28,9 @@ namespace Fortuna.AI
         /// </summary>
         public double GeneralDistanceToEnemyGeneral = 0.1;
 
+        /// <summary>Штраф за каждый пропускаемый из-за стана ход, на единицу ATK оглушённого.</summary>
+        public double StunnedAttackPerTurn = 0.75;
+
         /// <summary>За каждую единицу ATK, которая может дотянуться до вражеского генерала на следующем ходу.</summary>
         public double ThreatOnGeneral = 0.5;
     }

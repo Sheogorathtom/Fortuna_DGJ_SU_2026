@@ -30,6 +30,8 @@ namespace Fortuna.Core.Commands
             if (!result.IsValid) return result;
 
             if (attacker.IsSummoningSick) return ValidationResult.Fail(RuleViolation.UnitIsSummoningSick);
+
+            if (attacker.IsStunned) return ValidationResult.Fail(RuleViolation.UnitIsStunned);
             if (attacker.HasAttacked) return ValidationResult.Fail(RuleViolation.UnitAlreadyAttacked);
 
             if (!context.State.TryGetUnit(TargetId, out var target))

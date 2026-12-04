@@ -43,6 +43,8 @@ namespace Fortuna.Core.Commands
             if (!result.IsValid) return result;
 
             if (unit.IsSummoningSick) return ValidationResult.Fail(RuleViolation.UnitIsSummoningSick);
+
+            if (unit.IsStunned) return ValidationResult.Fail(RuleViolation.UnitIsStunned);
             if (unit.HasAttacked) return ValidationResult.Fail(RuleViolation.UnitAlreadyAttacked, "A unit cannot move after attacking.");
             if (unit.HasMoved) return ValidationResult.Fail(RuleViolation.UnitAlreadyMoved);
 

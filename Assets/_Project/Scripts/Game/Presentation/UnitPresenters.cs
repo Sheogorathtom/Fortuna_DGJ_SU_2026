@@ -22,6 +22,28 @@ namespace Fortuna.Game.Presentation
             player.On<UnitDamaged>(OnDamaged);
             player.On<UnitHealed>(OnHealed);
             player.On<UnitDied>(OnDied);
+            player.On<UnitStunned>(OnStunned);
+            player.On<UnitStunEnded>(e => _ctx.FindUnit(e.UnitId)?.SetStunned(false));
+            player.On<CardPlayed>(OnCardArea);
+        }
+
+        /// <summary>Вспышка области эффекта карты перед самими эффектами.</summary>
+        private IEnumerator OnCardArea(CardPlayed e)
+        {
+            if (e.Area == null || e.Area.Count == 0) yield break;
+            _ctx.Board.Highlight(e.Area, _ctx.Config.HighlightArea);
+            yield return new WaitForSeconds(_ctx.Config.HitSeconds * 2f);
+            _ctx.Board.ClearHighlights();
+        }
+
+        private IEnumerator OnStunned(UnitStunned e)
+        {
+            var view = _ctx.FindUnit(e.UnitId);
+            if (view == null) yield break;
+
+            view.SetStunned(true);
+            FloatingText.Spawn("Стан", _ctx.Config.StunColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
+            yield return new WaitForSeconds(_ctx.Config.HitSeconds);
         }
 
         private IEnumerator OnSpawned(UnitSpawned e)

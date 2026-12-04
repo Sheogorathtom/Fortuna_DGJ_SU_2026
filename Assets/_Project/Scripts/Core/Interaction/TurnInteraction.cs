@@ -15,9 +15,9 @@ namespace Fortuna.Core.Interaction
         UnitSelected,
         /// <summary>Выбрана карта юнита: выбрать клетку призыва.</summary>
         CardPlacement,
-        /// <summary>Выбрать цель карты (после клетки призыва, если она нужна).</summary>
+        /// <summary>Выбрать цель карты: клетку способности или своего юнита для Хилера (после клетки призыва).</summary>
         CardTarget,
-        /// <summary>Способность без цели (Взрыв): подтвердить кликом.</summary>
+        /// <summary>Способность без цели (Хил по всему полю): подтвердить кликом.</summary>
         CardConfirm,
         /// <summary>Карта выбрана, но на неё не хватает маны (только подсветка в руке).</summary>
         CardUnaffordable,
@@ -30,6 +30,8 @@ namespace Fortuna.Core.Interaction
         Attack,
         Summon,
         Target,
+        /// <summary>Клетки, куда попадёт эффект карты.</summary>
+        Area,
     }
 
     public readonly struct CellHighlight
@@ -58,6 +60,8 @@ namespace Fortuna.Core.Interaction
         public CardInstanceId SelectedCard { get; private set; }
         /// <summary>Клетка призыва, выбранная до шага цели.</summary>
         public GridPos? PendingPlacement { get; private set; }
+        /// <summary>Выбранный вариант формы (диагональ «/» или «\»).</summary>
+        public int Variant { get; private set; }
 
         public TurnInteraction(PlayerId side) => Side = side;
 
@@ -65,9 +69,10 @@ namespace Fortuna.Core.Interaction
         public bool CanAct(GameEngine engine) =>
             !engine.State.IsOver && engine.State.TurnNumber > 0 && engine.State.CurrentPlayer == Side;
 
-        /// <summary>На шаге цели можно сыграть карту без цели.</summary>
-        public bool CanSkipTarget(GameEngine engine) =>
-            Mode == InteractionMode.CardTarget && SelectedDefinition(engine)?.Target.Mode == TargetMode.Optional;
+        /// <summary>У выбранной карты несколько вариантов формы — можно переключать.</summary>
+        public bool CanCycleVariant(GameEngine engine) =>
+            (Mode == InteractionMode.CardTarget || Mode == InteractionMode.CardConfirm)
+            && (SelectedDefinition(engine)?.VariantCount ?? 1) > 1;
 
         public void Cancel()
         {
@@ -75,6 +80,7 @@ namespace Fortuna.Core.Interaction
             SelectedUnit = UnitId.None;
             SelectedCard = CardInstanceId.None;
             PendingPlacement = null;
+            Variant = 0;
         }
 
         /// <summary>
@@ -127,7 +133,7 @@ namespace Fortuna.Core.Interaction
                     }
 
                     var definition = SelectedDefinition(engine);
-                    if (definition.Target.Mode == TargetMode.None || !TargetingRules.GetValidTargets(state, definition.Target).Any())
+                    if (!definition.Target.IsRequired)
                         return Finish(PlayCardCommand.Summon(Side, SelectedCard, cell));
 
                     PendingPlacement = cell;
@@ -138,12 +144,12 @@ namespace Fortuna.Core.Interaction
                 case InteractionMode.CardTarget:
                 {
                     var definition = SelectedDefinition(engine);
-                    if (clicked == null || !definition.Target.Accepts(clicked)) return null; // ждём корректную цель или отмену
-                    return Finish(BuildCardCommand(definition, clicked.Id));
+                    if (!definition.Target.Accepts(state, Side, cell)) return null; // ждём корректную цель или отмену
+                    return Finish(BuildCardCommand(definition, cell));
                 }
 
                 case InteractionMode.CardConfirm:
-                    return Finish(PlayCardCommand.Cast(Side, SelectedCard));
+                    return Finish(PlayCardCommand.Cast(Side, SelectedCard, null, Variant));
 
                 default: // Idle, CardUnaffordable
                     Cancel();
@@ -158,7 +164,7 @@ namespace Fortuna.Core.Interaction
 
             if (cardId == SelectedCard)
             {
-                if (Mode == InteractionMode.CardConfirm) return Finish(PlayCardCommand.Cast(Side, SelectedCard));
+                if (Mode == InteractionMode.CardConfirm) return Finish(PlayCardCommand.Cast(Side, SelectedCard, null, Variant));
                 Cancel();
                 return null;
             }
@@ -168,9 +174,12 @@ namespace Fortuna.Core.Interaction
             return null;
         }
 
-        /// <summary>Сыграть карту без цели (только для необязательной цели).</summary>
-        public ICommand SkipTarget(GameEngine engine) =>
-            CanSkipTarget(engine) ? Finish(BuildCardCommand(SelectedDefinition(engine), UnitId.None)) : null;
+        /// <summary>Следующий вариант формы (повернуть диагональ).</summary>
+        public void CycleVariant(GameEngine engine)
+        {
+            if (!CanCycleVariant(engine)) return;
+            Variant = (Variant + 1) % SelectedDefinition(engine).VariantCount;
+        }
 
         public ICommand EndTurn(GameEngine engine)
         {
@@ -207,14 +216,19 @@ namespace Fortuna.Core.Interaction
                     break;
 
                 case InteractionMode.CardTarget:
+                {
                     if (PendingPlacement.HasValue) result.Add(new CellHighlight(PendingPlacement.Value, HighlightKind.Selected));
-                    foreach (var target in TargetingRules.GetValidTargets(state, SelectedDefinition(engine).Target))
-                        result.Add(new CellHighlight(target.Position, HighlightKind.Target));
+                    var requirement = SelectedDefinition(engine).Target;
+                    // Любая клетка годится — подсвечивать всю доску незачем, область покажет превью при наведении.
+                    if (requirement.Kind != TargetKind.Cell)
+                        foreach (var cell in TargetingRules.GetValidTargetCells(state, Side, requirement))
+                            result.Add(new CellHighlight(cell, HighlightKind.Target));
                     break;
+                }
 
                 case InteractionMode.CardConfirm:
-                    foreach (var unit in state.Units)
-                        result.Add(new CellHighlight(unit.Position, HighlightKind.Target));
+                    foreach (var cell in TargetingRules.GetArea(state.Board, SelectedDefinition(engine), null, null, Variant))
+                        result.Add(new CellHighlight(cell, HighlightKind.Area));
                     break;
             }
             return result;
@@ -230,6 +244,34 @@ namespace Fortuna.Core.Interaction
             if (!engine.State.TryGetUnit(SelectedUnit, out var unit) || !unit.CanMove) return new GridPos[0];
             var path = MovementRules.FindPath(engine.State, engine.Rules, unit, cell);
             return path != null ? path.Steps : (IReadOnlyList<GridPos>)new GridPos[0];
+        }
+
+        /// <summary>
+        /// Клетки, куда попадёт эффект выбранной карты, если кликнуть по hover (для превью при наведении).
+        /// Пусто, если клик по этой клетке карту не сыграет.
+        /// </summary>
+        public IReadOnlyList<GridPos> GetAreaPreview(GameEngine engine, GridPos hover)
+        {
+            if (!CanAct(engine) || SelectedCard.IsNone) return new GridPos[0];
+            var state = engine.State;
+            var definition = SelectedDefinition(engine);
+            if (definition == null) return new GridPos[0];
+
+            switch (Mode)
+            {
+                case InteractionMode.CardTarget:
+                    return definition.Target.Accepts(state, Side, hover)
+                        ? TargetingRules.GetArea(state.Board, definition, PendingPlacement, hover, Variant)
+                        : new List<GridPos>();
+                case InteractionMode.CardPlacement:
+                    return !definition.Target.IsRequired && SummonRules.IsValidSummonCell(state, Side, hover)
+                        ? TargetingRules.GetArea(state.Board, definition, hover, null, 0)
+                        : new List<GridPos>();
+                case InteractionMode.CardConfirm:
+                    return TargetingRules.GetArea(state.Board, definition, null, null, Variant);
+                default:
+                    return new GridPos[0];
+            }
         }
 
         // ---------- Внутреннее ----------
@@ -250,21 +292,22 @@ namespace Fortuna.Core.Interaction
             SelectedCard = cardId;
             SelectedUnit = UnitId.None;
             PendingPlacement = null;
+            if (Variant >= card.Definition.VariantCount) Variant = 0;
 
             var definition = card.Definition;
             if (!player.CanAfford(definition.ManaCost)) Mode = InteractionMode.CardUnaffordable;
             else if (definition.Kind == CardKind.Unit) Mode = InteractionMode.CardPlacement;
-            else if (definition.Target.Mode == TargetMode.None) Mode = InteractionMode.CardConfirm;
+            else if (!definition.Target.IsRequired) Mode = InteractionMode.CardConfirm;
             else Mode = InteractionMode.CardTarget;
         }
 
         private CardDefinition SelectedDefinition(GameEngine engine) =>
             engine.State.GetPlayer(Side).FindInHand(SelectedCard)?.Definition;
 
-        private ICommand BuildCardCommand(CardDefinition definition, UnitId target) =>
+        private ICommand BuildCardCommand(CardDefinition definition, GridPos target) =>
             definition.Kind == CardKind.Unit
                 ? PlayCardCommand.Summon(Side, SelectedCard, PendingPlacement.Value, target)
-                : PlayCardCommand.Cast(Side, SelectedCard, target);
+                : PlayCardCommand.Cast(Side, SelectedCard, target, Variant);
 
         private ICommand Finish(ICommand command)
         {

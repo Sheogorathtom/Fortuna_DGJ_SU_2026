@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fortuna.Core.Cards;
 
 namespace Fortuna.Core.Events
@@ -30,17 +31,24 @@ namespace Fortuna.Core.Events
         public int ManaCost { get; }
         /// <summary>Клетка призыва; null для способностей.</summary>
         public GridPos? Placement { get; }
-        /// <summary>Выбранная цель; UnitId.None — без цели.</summary>
-        public UnitId TargetId { get; }
+        /// <summary>Выбранная цель (клетка); null — карта без цели.</summary>
+        public GridPos? Target { get; }
+        /// <summary>Вариант формы (диагональ «/» или «\»).</summary>
+        public int Variant { get; }
+        /// <summary>Клетки области эффектов (для подсветки во View).</summary>
+        public IReadOnlyList<GridPos> Area { get; }
 
-        public CardPlayed(PlayerId player, CardInstanceId cardId, string definitionId, int manaCost, GridPos? placement, UnitId targetId)
+        public CardPlayed(PlayerId player, CardInstanceId cardId, string definitionId, int manaCost,
+            GridPos? placement, GridPos? target, int variant, IReadOnlyList<GridPos> area)
         {
             Player = player;
             CardId = cardId;
             DefinitionId = definitionId;
             ManaCost = manaCost;
             Placement = placement;
-            TargetId = targetId;
+            Target = target;
+            Variant = variant;
+            Area = area;
         }
 
         public override string ToString() => $"CardPlayed {Player} {DefinitionId}{CardId} cost {ManaCost}";
