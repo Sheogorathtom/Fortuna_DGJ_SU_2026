@@ -33,6 +33,9 @@ namespace Fortuna.Core.Commands
         BidTooLow,
         NotEnoughCoins,
         OpeningBidRequired,
+
+        // Матч
+        WrongPhase,
     }
 
     public readonly struct ValidationResult
