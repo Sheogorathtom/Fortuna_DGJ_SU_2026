@@ -20,6 +20,8 @@ namespace Fortuna.Game.Config
         public Color CellTintA = new Color(1f, 1f, 1f, 0.12f);
         public Color CellTintB = new Color(0f, 0f, 0f, 0.08f);
         [Range(0.5f, 1f)] public float CellInset = 0.93f;
+        [Tooltip("Тайловая текстура доски (2×2 плитки, шахматно). Пусто — только полупрозрачные заливки.")]
+        public Texture2D BoardTexture;
 
         [Header("Подсветка клеток")]
         public Color HighlightMove = new Color(0.2f, 0.55f, 1f, 0.55f);

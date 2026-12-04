@@ -18,6 +18,7 @@ MonoBehaviour:
   CellTintA: {r: 1, g: 1, b: 1, a: 0.12}
   CellTintB: {r: 0, g: 0, b: 0, a: 0.08}
   CellInset: 0.93
+  BoardTexture: {fileID: 2800000, guid: 3cb36129548934a4cbad2502f80a1688, type: 3}
   HighlightMove: {r: 0.2, g: 0.55, b: 1, a: 0.55}
   HighlightAttack: {r: 1, g: 0.2, b: 0.15, a: 0.6}
   HighlightSummon: {r: 0.65, g: 0.3, b: 1, a: 0.5}
@@ -26,6 +27,24 @@ MonoBehaviour:
   HighlightHover: {r: 1, g: 1, b: 1, a: 0.3}
   HighlightPath: {r: 1, g: 0.85, b: 0.2, a: 0.55}
   HighlightArea: {r: 1, g: 0.45, b: 0.1, a: 0.6}
+  RegionOwnFill: {r: 1, g: 1, b: 1, a: 0.28}
+  RegionOwnOutline: {r: 1, g: 1, b: 1, a: 0.95}
+  RegionEnemyFill: {r: 1, g: 0.18, b: 0.12, a: 0.3}
+  RegionEnemyOutline: {r: 1, g: 0.25, b: 0.2, a: 0.95}
+  RegionTargetFill: {r: 1, g: 0.85, b: 0.15, a: 0.3}
+  RegionTargetOutline: {r: 1, g: 0.85, b: 0.15, a: 0.95}
+  RegionAreaFill: {r: 1, g: 0.75, b: 0.05, a: 0.55}
+  OutlineWidth: 0.05
+  ShrinkWarningColor: {r: 1, g: 0.15, b: 0.1, a: 0.45}
+  DefaultAnimationSpeed: 1
+  SkipSpeed: 16
+  CardShowcaseSeconds: 1.5
+  CardShowcaseFlySeconds: 0.3
+  CardShowcaseScale: 2.2
+  CardShowcaseBackdrop: {r: 0, g: 0, b: 0, a: 0.45}
+  ArrowColor: {r: 1, g: 1, b: 1, a: 0.95}
+  ArrowWidth: 0.14
+  ArrowHeadSize: 0.4
   CardUnitColor: {r: 0.2, g: 0.3, b: 0.45, a: 1}
   CardSpellColor: {r: 0.4, g: 0.22, b: 0.45, a: 1}
   CardSelectedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
@@ -74,6 +93,12 @@ MonoBehaviour:
   Die: {fileID: -5455075036266976943, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
   AttackBadgeColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   HpBadgeColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  KillPauseSeconds: 0.3
+  StreakSeconds: 2.5
+  RoundResultDelay: 1.8
+  GameFeelVolume: 0.4
+  GameFeelMute: 0
+  GameFeelLowHp: 8
   DamageTextColor: {r: 1, g: 0.35, b: 0.3, a: 1}
   HealTextColor: {r: 0.4, g: 1, b: 0.5, a: 1}
   StunColor: {r: 1, g: 0.9, b: 0.3, a: 1}
