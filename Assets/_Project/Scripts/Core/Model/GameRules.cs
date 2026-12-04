@@ -15,10 +15,7 @@ namespace Fortuna.Core
         public int BoardWidth { get; set; } = 9;
         public int BoardHeight { get; set; } = 5;
 
-        // Порядок ходов. Предложение диздока: первым ходит бот (он справа).
-        public PlayerId FirstPlayer { get; set; } = PlayerId.Right;
-
-        // Мана
+        // Мана: первый игрок боя (см. BattleSetup.FirstPlayer) начинает с FirstPlayerStartingMana, второй — с SecondPlayerStartingMana.
         public int FirstPlayerStartingMana { get; set; } = 2;
         public int SecondPlayerStartingMana { get; set; } = 3;
         public int ManaGrowthPerTurn { get; set; } = 1;
@@ -39,22 +36,18 @@ namespace Fortuna.Core
         public GridPos LeftGeneralStart { get; set; } = new GridPos(0, 2);
         public GridPos RightGeneralStart { get; set; } = new GridPos(8, 2);
 
-        // Карты
-        public CardCatalog Cards { get; set; } = DefaultCards.CreateCatalog();
-        public IReadOnlyList<DeckEntry> DeckList { get; set; } = DefaultCards.CreateDeckList();
-        public int StartingHandSize { get; set; } = 5;
-        public int MaxHandSize { get; set; } = 6;
-        public int CardsDrawnPerTurn { get; set; } = 1;
-        public int ReplacesPerTurn { get; set; } = 1;
+        // Лимит ходов боя (общий счётчик обеих сторон). 0 — без лимита (по умолчанию).
+        // По лимиту бой заканчивается после последнего хода: побеждает генерал с большим HP, поровну — ничья.
+        public int TurnLimit { get; set; } = 0;
 
-        /// <summary>Урон генералу за каждую карту, которую нельзя взять из пустой колоды.</summary>
-        public int EmptyDeckDamage { get; set; } = 2;
+        // Карты, известные бою. Руки (по 7 карт из аукциона) приходят в BattleSetup; колоды и добора в бою нет.
+        public CardCatalog Cards { get; set; } = DefaultCards.CreateCatalog();
 
         public GridPos GetGeneralStart(PlayerId player) =>
             player == PlayerId.Left ? LeftGeneralStart : RightGeneralStart;
 
-        public int GetStartingMana(PlayerId player) =>
-            player == FirstPlayer ? FirstPlayerStartingMana : SecondPlayerStartingMana;
+        public int GetStartingMana(PlayerId player, PlayerId firstPlayer) =>
+            player == firstPlayer ? FirstPlayerStartingMana : SecondPlayerStartingMana;
 
         public int GetStepCost(GridPos direction) =>
             direction.IsDiagonalStep ? DiagonalStepCost : OrthogonalStepCost;
@@ -72,14 +65,9 @@ namespace Fortuna.Core
             var board = new Board(BoardWidth, BoardHeight);
             if (!board.IsInside(LeftGeneralStart) || !board.IsInside(RightGeneralStart))
                 throw new InvalidOperationException("General start cells must be on the board.");
-            if (Cards == null || DeckList == null) throw new InvalidOperationException("Cards and DeckList are required.");
-            foreach (var entry in DeckList)
-                if (!Cards.TryGet(entry.CardId, out _))
-                    throw new InvalidOperationException($"Deck card '{entry.CardId}' is missing from the catalog.");
-            if (StartingHandSize < 0 || StartingHandSize > MaxHandSize)
-                throw new InvalidOperationException("StartingHandSize must be within 0..MaxHandSize.");
-            if (CardsDrawnPerTurn < 0 || ReplacesPerTurn < 0 || EmptyDeckDamage < 0)
-                throw new InvalidOperationException("Card counters must be >= 0.");
+            if (Cards == null) throw new InvalidOperationException("Card catalog is required.");
+            if (ManaGrowthPerTurn < 0) throw new InvalidOperationException("ManaGrowthPerTurn must be >= 0.");
+            if (TurnLimit < 0) throw new InvalidOperationException("TurnLimit must be >= 0 (0 — no limit).");
         }
     }
 }

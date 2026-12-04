@@ -14,18 +14,19 @@ namespace Fortuna.Core.Tests
 
         public const int Seed = 12345;
 
-        public static GameEngine Start(GameRules rules = null, int seed = Seed)
+        /// <summary>Бой с примерными руками по 7 карт. По умолчанию первым ходит Right (как раунд 2 матча).</summary>
+        public static GameEngine Start(GameRules rules = null, int seed = Seed, PlayerId first = PlayerId.Right)
         {
             var engine = GameEngine.CreateNew(rules ?? new GameRules(), seed);
-            engine.StartMatch();
+            engine.StartBattle(Setup(first));
             return engine;
         }
 
-        /// <summary>Матч, в котором ходит Left (первым ходит Left, чтобы тесты движения были проще).</summary>
-        public static GameEngine StartLeftFirst()
-        {
-            return Start(new GameRules { FirstPlayer = PlayerId.Left });
-        }
+        public static BattleSetup Setup(PlayerId first) =>
+            new BattleSetup(first, DefaultCards.CreateSampleHand(), DefaultCards.CreateSampleHand());
+
+        /// <summary>Бой, в котором первым ходит Left (тестам движения так проще).</summary>
+        public static GameEngine StartLeftFirst(GameRules rules = null) => Start(rules, first: PlayerId.Left);
 
         public static Unit Spawn(this GameEngine engine, PlayerId owner, int col, int row, UnitStats stats = null, bool summoningSick = false) =>
             engine.State.SpawnUnit(owner, stats ?? Minion, new GridPos(col, row), summoningSick);
@@ -48,10 +49,19 @@ namespace Fortuna.Core.Tests
             engine.State.GetPlayer(player).RefillMana(mana);
 
         public static CommandResult Summon(this GameEngine engine, PlayerId player, CardInstance card, int col, int row, Unit target = null) =>
-            engine.Execute(PlayCardCommand.Summon(player, card.Id, P(col, row), target?.Id ?? UnitId.None));
+            engine.Execute(PlayCardCommand.Summon(player, card.Id, P(col, row), target?.Position));
 
-        public static CommandResult Cast(this GameEngine engine, PlayerId player, CardInstance card, Unit target = null) =>
-            engine.Execute(PlayCardCommand.Cast(player, card.Id, target?.Id ?? UnitId.None));
+        /// <summary>Способность без цели (Хил: всё поле).</summary>
+        public static CommandResult Cast(this GameEngine engine, PlayerId player, CardInstance card) =>
+            engine.Execute(PlayCardCommand.Cast(player, card.Id));
+
+        /// <summary>Способность по клетке (col,row) с вариантом формы.</summary>
+        public static CommandResult Cast(this GameEngine engine, PlayerId player, CardInstance card, int col, int row, int variant = 0) =>
+            engine.Execute(PlayCardCommand.Cast(player, card.Id, P(col, row), variant));
+
+        /// <summary>Выдать карту и сразу сыграть её по клетке — для коротких сценариев способностей.</summary>
+        public static CommandResult CastNew(this GameEngine engine, PlayerId player, string cardId, int col, int row, int variant = 0) =>
+            engine.Cast(player, engine.GiveCard(player, cardId), col, row, variant);
 
         public static CommandResult EndTurn(this GameEngine engine) =>
             engine.Execute(new EndTurnCommand(engine.State.CurrentPlayer));

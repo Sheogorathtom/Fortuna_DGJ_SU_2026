@@ -104,68 +104,99 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void HealerCard_PlacementThenTarget_OrSkip()
+        public void HealerCard_PlacementThenFriendlyTarget()
         {
             var card = _engine.GiveCard(PlayerId.Left, CardIds.Healer);
+            var enemy = _engine.Spawn(PlayerId.Right, 2, 2);
             _engine.SetMana(PlayerId.Left, 6);
 
             _input.ClickCard(_engine, card.Id);
             Assert.IsNull(_input.ClickCell(_engine, P(1, 2)));
             Assert.AreEqual(InteractionMode.CardTarget, _input.Mode);
-            Assert.IsTrue(_input.CanSkipTarget(_engine));
+            Assert.IsTrue(_input.GetHighlights(_engine).Any(h => h.Kind == HighlightKind.Target && h.Cell == _general.Position));
 
-            var command = (PlayCardCommand)_input.SkipTarget(_engine);
+            Assert.IsNull(_input.ClickCell(_engine, enemy.Position), "Врага лечить нельзя — ждём свою цель.");
+            Assert.IsNull(_input.ClickCell(_engine, P(4, 4)), "Пустая клетка не цель.");
+
+            var command = (PlayCardCommand)_input.ClickCell(_engine, _general.Position);
             Assert.AreEqual(P(1, 2), command.Placement);
-            Assert.IsTrue(command.TargetId.IsNone);
+            Assert.AreEqual(_general.Position, command.Target);
             _engine.Execute(command).AssertAccepted();
         }
 
         [Test]
-        public void HealerCard_TargetClick_BuildsSummonWithTarget()
+        public void MageCard_PlacementPreview_ShowsCross()
         {
-            var card = _engine.GiveCard(PlayerId.Left, CardIds.Healer);
+            var card = _engine.GiveCard(PlayerId.Left, CardIds.Mage);
             _engine.SetMana(PlayerId.Left, 6);
 
             _input.ClickCard(_engine, card.Id);
-            _input.ClickCell(_engine, P(1, 2));
-            var command = (PlayCardCommand)_input.ClickCell(_engine, _general.Position);
-
-            Assert.AreEqual(_general.Id, command.TargetId);
-            _engine.Execute(command).AssertAccepted();
+            CollectionAssert.AreEquivalent(new[] { P(1, 3), P(1, 1), P(0, 2), P(2, 2) }, _input.GetAreaPreview(_engine, P(1, 2)));
+            Assert.IsEmpty(_input.GetAreaPreview(_engine, P(5, 2)), "Туда призвать нельзя — превью нет.");
         }
 
         [Test]
-        public void StrikeCard_RequiresTarget_IgnoresGeneral()
+        public void CellAbility_AnyCellIsTarget_PreviewMatchesArea()
         {
-            var card = _engine.GiveCard(PlayerId.Left, CardIds.Strike);
-            var enemy = _engine.Spawn(PlayerId.Right, 5, 2);
+            var card = _engine.GiveCard(PlayerId.Left, CardIds.FireballSquare);
             _engine.SetMana(PlayerId.Left, 6);
 
             _input.ClickCard(_engine, card.Id);
             Assert.AreEqual(InteractionMode.CardTarget, _input.Mode);
-            Assert.IsFalse(_input.CanSkipTarget(_engine));
-            Assert.IsNull(_input.ClickCell(_engine, _general.Position), "Generals are not valid Strike targets.");
+            Assert.AreEqual(9, _input.GetAreaPreview(_engine, P(4, 2)).Count);
 
-            var command = (PlayCardCommand)_input.ClickCell(_engine, enemy.Position);
-            Assert.AreEqual(enemy.Id, command.TargetId);
+            var command = (PlayCardCommand)_input.ClickCell(_engine, P(4, 4));
+            Assert.AreEqual(P(4, 4), command.Target);
             _engine.Execute(command).AssertAccepted();
         }
 
         [Test]
-        public void BlastCard_ConfirmByClickingCardAgain()
+        public void DiagonalAbility_RotateChangesVariant_AndPreview()
         {
-            var card = _engine.GiveCard(PlayerId.Left, CardIds.Blast);
+            var card = _engine.GiveCard(PlayerId.Left, CardIds.HealDiagonal);
+            _engine.SetMana(PlayerId.Left, 6);
+
+            _input.ClickCard(_engine, card.Id);
+            Assert.IsTrue(_input.CanCycleVariant(_engine));
+            var first = _input.GetAreaPreview(_engine, P(4, 2)).ToList();
+
+            _input.CycleVariant(_engine);
+            Assert.AreEqual(1, _input.Variant);
+            var second = _input.GetAreaPreview(_engine, P(4, 2)).ToList();
+            CollectionAssert.AreNotEquivalent(first, second);
+
+            var command = (PlayCardCommand)_input.ClickCell(_engine, P(4, 2));
+            Assert.AreEqual(1, command.Variant);
+            _engine.Execute(command).AssertAccepted();
+
+            _input.CycleVariant(_engine);
+            Assert.AreEqual(0, _input.Variant, "Нечего поворачивать без выбранной карты.");
+        }
+
+        [Test]
+        public void PointAbility_CannotRotate()
+        {
+            var card = _engine.GiveCard(PlayerId.Left, CardIds.StunPoint);
+            _engine.SetMana(PlayerId.Left, 6);
+            _input.ClickCard(_engine, card.Id);
+            Assert.IsFalse(_input.CanCycleVariant(_engine));
+        }
+
+        [Test]
+        public void HealBoardCard_ConfirmByClickingCardAgain_HighlightsWholeBoard()
+        {
+            var card = _engine.GiveCard(PlayerId.Left, CardIds.HealBoard);
             _engine.SetMana(PlayerId.Left, 6);
 
             _input.ClickCard(_engine, card.Id);
             Assert.AreEqual(InteractionMode.CardConfirm, _input.Mode);
-            Assert.AreEqual(_engine.State.Units.Count(), _input.GetHighlights(_engine).Count);
+            Assert.AreEqual(45, _input.GetHighlights(_engine).Count(h => h.Kind == HighlightKind.Area));
 
             _engine.Execute(_input.ClickCard(_engine, card.Id)).AssertAccepted();
         }
 
         [Test]
-        public void UnaffordableCard_CanOnlyBeReplaced()
+        public void UnaffordableCard_IsSelected_WithoutHighlights()
         {
             var card = _engine.GiveCard(PlayerId.Left, CardIds.Minion);
             _engine.SetMana(PlayerId.Left, 0);
@@ -173,16 +204,13 @@ namespace Fortuna.Core.Tests
             _input.ClickCard(_engine, card.Id);
             Assert.AreEqual(InteractionMode.CardUnaffordable, _input.Mode);
             Assert.IsEmpty(_input.GetHighlights(_engine));
-            Assert.IsTrue(_input.CanReplace(_engine));
-
-            _engine.Execute(_input.Replace(_engine)).AssertAccepted();
-            Assert.IsFalse(_input.CanReplace(_engine));
+            Assert.IsNull(_input.ClickCell(_engine, P(1, 2)), "Нельзя призвать без маны.");
         }
 
         [Test]
         public void Sync_DropsCardThatLeftHand()
         {
-            var card = _engine.GiveCard(PlayerId.Left, CardIds.Blast);
+            var card = _engine.GiveCard(PlayerId.Left, CardIds.HealBoard);
             _engine.SetMana(PlayerId.Left, 6);
             _input.ClickCard(_engine, card.Id);
 

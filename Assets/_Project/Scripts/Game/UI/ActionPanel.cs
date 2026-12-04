@@ -6,17 +6,15 @@ using UnityEngine.UI;
 
 namespace Fortuna.Game.UI
 {
-    /// <summary>Кнопки хода («Дальше», «Заменить», «Без цели») и подсказка над рукой.</summary>
+    /// <summary>Кнопки хода («Дальше», «Повернуть» для диагонали) и подсказка над рукой.</summary>
     public sealed class ActionPanel : MonoBehaviour
     {
         private Button _endTurn;
-        private Button _replace;
-        private Button _skipTarget;
+        private Button _rotate;
         private TextMeshProUGUI _prompt;
 
         public event Action EndTurnClicked;
-        public event Action ReplaceClicked;
-        public event Action SkipTargetClicked;
+        public event Action RotateClicked;
 
         public static ActionPanel Create(Transform canvas, VisualConfig config)
         {
@@ -33,24 +31,20 @@ namespace Fortuna.Game.UI
             var bottomRight = new Vector2(1f, 0f);
             _endTurn = UiFactory.Button("End Turn", transform, bottomRight, bottomRight, new Vector2(-40, 40), new Vector2(260, 100),
                 config.EndTurnColor, "Дальше", 40);
-            _replace = UiFactory.Button("Replace", transform, bottomRight, bottomRight, new Vector2(-40, 160), new Vector2(260, 64),
-                config.SecondaryButtonColor, "Заменить карту", 28);
-            _skipTarget = UiFactory.Button("Skip Target", transform, bottomRight, bottomRight, new Vector2(-40, 236), new Vector2(260, 64),
-                config.SecondaryButtonColor, "Без цели", 28);
+            _rotate = UiFactory.Button("Rotate", transform, bottomRight, bottomRight, new Vector2(-40, 160), new Vector2(260, 64),
+                config.SecondaryButtonColor, "Повернуть (Q)", 28);
 
             _endTurn.onClick.AddListener(() => EndTurnClicked?.Invoke());
-            _replace.onClick.AddListener(() => ReplaceClicked?.Invoke());
-            _skipTarget.onClick.AddListener(() => SkipTargetClicked?.Invoke());
+            _rotate.onClick.AddListener(() => RotateClicked?.Invoke());
 
             _prompt = UiFactory.Text("Prompt", transform, new Vector2(0.5f, 0f), new Vector2(0, 300), new Vector2(1200, 50), 30, TextAlignmentOptions.Center);
             _prompt.color = new Color(1f, 1f, 1f, 0.9f);
         }
 
-        public void Refresh(bool canEndTurn, bool canReplace, bool canSkipTarget, string prompt)
+        public void Refresh(bool canEndTurn, bool canRotate, string prompt)
         {
             _endTurn.interactable = canEndTurn;
-            _replace.gameObject.SetActive(canReplace);
-            _skipTarget.gameObject.SetActive(canSkipTarget);
+            _rotate.gameObject.SetActive(canRotate);
             _prompt.text = prompt;
         }
     }

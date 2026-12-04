@@ -61,17 +61,20 @@ namespace Fortuna.Game.Input
 
             _hand = HandView.Create(canvas, _config, battle.Engine.Rules, _side);
             _hand.Install(battle.Events);
+            HandView.CreateOpponent(canvas, _config, battle.Engine.Rules, _side.Opponent()).Install(battle.Events);
             _hand.CardClicked += id => Submit(_interaction.ClickCard(battle.Engine, id));
 
             _actions = ActionPanel.Create(canvas, _config);
             _actions.EndTurnClicked += () => Submit(_interaction.EndTurn(battle.Engine));
-            _actions.ReplaceClicked += () => Submit(_interaction.Replace(battle.Engine));
-            _actions.SkipTargetClicked += () => Submit(_interaction.SkipTarget(battle.Engine));
+            _actions.RotateClicked += Rotate;
 
             _tooltip = UnitTooltip.Create(canvas, _config, battle.Engine.Rules);
-            _gameOver = GameOverPanel.Create(canvas, _config);
-            _gameOver.RestartClicked += battle.Restart;
-            battle.Events.On<GameOver>(e => _gameOver.Show(e.Winner, _side, battle.Engine.State.TurnNumber));
+            if (battle.Standalone) // в сцене матча итог раунда показывает MatchController
+            {
+                _gameOver = GameOverPanel.Create(canvas, _config);
+                _gameOver.RestartClicked += battle.Restart;
+                battle.Events.On<GameOver>(e => _gameOver.Show(e.Winner, _side, battle.Engine.State.TurnNumber));
+            }
 
             battle.Events.Idle += () => _dirty = true;
         }
@@ -111,8 +114,17 @@ namespace Fortuna.Game.Input
                           || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame);
             if (cancel) { _interaction.Cancel(); _dirty = true; return; }
 
+            if (keyboard != null && keyboard.qKey.wasPressedThisFrame) Rotate();
+
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && hover.HasValue && !IsPointerOverUi())
                 Submit(_interaction.ClickCell(_battle.Engine, hover.Value));
+        }
+
+        private void Rotate()
+        {
+            if (!CanAct) return;
+            _interaction.CycleVariant(_battle.Engine);
+            _dirty = true;
         }
 
         private void Submit(ICommand command)
@@ -137,7 +149,11 @@ namespace Fortuna.Game.Input
                 if (_hover.HasValue) board.Highlight(new[] { _hover.Value }, _config.HighlightHover);
                 foreach (var group in _interaction.GetHighlights(engine).GroupBy(h => h.Kind))
                     board.Highlight(group.Select(h => h.Cell), HighlightColor(group.Key));
-                if (_hover.HasValue) board.Highlight(_interaction.GetPathPreview(engine, _hover.Value), _config.HighlightPath);
+                if (_hover.HasValue)
+                {
+                    board.Highlight(_interaction.GetPathPreview(engine, _hover.Value), _config.HighlightPath);
+                    board.Highlight(_interaction.GetAreaPreview(engine, _hover.Value), _config.HighlightArea);
+                }
             }
             UpdateExhausted(canAct);
 
@@ -146,8 +162,7 @@ namespace Fortuna.Game.Input
                 dimAll: engine.State.IsOver);
             _actions.Refresh(
                 canEndTurn: canAct,
-                canReplace: canAct && _interaction.CanReplace(engine),
-                canSkipTarget: canAct && _interaction.CanSkipTarget(engine),
+                canRotate: canAct && _interaction.CanCycleVariant(engine),
                 prompt: Prompt(canAct));
         }
 
@@ -177,6 +192,7 @@ namespace Fortuna.Game.Input
                 case HighlightKind.Move: return _config.HighlightMove;
                 case HighlightKind.Attack: return _config.HighlightAttack;
                 case HighlightKind.Summon: return _config.HighlightSummon;
+                case HighlightKind.Area: return _config.HighlightArea;
                 default: return _config.HighlightTarget;
             }
         }
@@ -184,7 +200,7 @@ namespace Fortuna.Game.Input
         private string Prompt(bool canAct)
         {
             var state = _battle.Engine.State;
-            if (state.IsOver) return "Партия окончена — R для новой";
+            if (state.IsOver) return _battle.Standalone ? "Партия окончена — R для новой" : "Бой окончен";
             if (!canAct) return state.CurrentPlayer == _side ? "" : "Ход противника…";
 
             switch (_interaction.Mode)
@@ -192,9 +208,10 @@ namespace Fortuna.Game.Input
                 case InteractionMode.UnitSelected: return "Клетка — ход, враг рядом — атака";
                 case InteractionMode.CardPlacement: return "Выберите клетку для призыва (рядом со своими)";
                 case InteractionMode.CardTarget:
-                    return _interaction.CanSkipTarget(_battle.Engine) ? "Выберите цель или «Без цели»" : "Выберите цель";
+                    if (_interaction.PendingPlacement.HasValue) return "Выберите своего юнита для лечения";
+                    return _interaction.CanCycleVariant(_battle.Engine) ? "Выберите клетку · Q — повернуть диагональ" : "Выберите клетку";
                 case InteractionMode.CardConfirm: return "Клик по доске или по карте — применить";
-                case InteractionMode.CardUnaffordable: return "Не хватает маны — карту можно заменить";
+                case InteractionMode.CardUnaffordable: return "Не хватает маны на эту карту";
                 default: return "Выберите юнита или карту";
             }
         }

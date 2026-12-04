@@ -1,46 +1,54 @@
 namespace Fortuna.Core.Cards
 {
-    public enum TargetMode
+    public enum TargetKind
     {
-        /// <summary>Цели нет (Взрыв, обычный миньон).</summary>
+        /// <summary>Цель не выбирается: область от клетки призыва или всё поле (Миньон, Маг, Хил по всему полю).</summary>
         None,
-        /// <summary>Цель можно выбрать или пропустить (лечение хилера).</summary>
-        Optional,
-        /// <summary>Без цели карту не сыграть (Удар).</summary>
-        Required,
+        /// <summary>Любая клетка доски, не обязательно с юнитом (способности с формой).</summary>
+        Cell,
+        /// <summary>Свой юнит или генерал (лечение Хилера при призыве).</summary>
+        FriendlyUnit,
     }
 
-    public enum TargetFilter
-    {
-        AnyUnit,
-        NonGeneralUnit,
-    }
-
-    /// <summary>Какую цель принимает карта. Чистые данные: проверку делает TargetingRules.</summary>
+    /// <summary>
+    /// Что выбирает игрок при розыгрыше. Чистые данные + проверка одной клетки.
+    /// Если цель есть, она обязательна. Новый вид цели = значение enum и ветка в Accepts.
+    /// </summary>
     public sealed class TargetRequirement
     {
-        public static readonly TargetRequirement None = new TargetRequirement(TargetMode.None, TargetFilter.AnyUnit);
+        public static readonly TargetRequirement None = new TargetRequirement(TargetKind.None);
+        public static readonly TargetRequirement AnyCell = new TargetRequirement(TargetKind.Cell);
+        public static readonly TargetRequirement FriendlyUnit = new TargetRequirement(TargetKind.FriendlyUnit);
 
-        public TargetMode Mode { get; }
-        public TargetFilter Filter { get; }
+        public TargetKind Kind { get; }
+        public bool IsRequired => Kind != TargetKind.None;
 
-        public TargetRequirement(TargetMode mode, TargetFilter filter)
+        public TargetRequirement(TargetKind kind) => Kind = kind;
+
+        public static TargetRequirement Of(TargetKind kind)
         {
-            Mode = mode;
-            Filter = filter;
+            switch (kind)
+            {
+                case TargetKind.Cell: return AnyCell;
+                case TargetKind.FriendlyUnit: return FriendlyUnit;
+                default: return None;
+            }
         }
 
-        public static TargetRequirement Required(TargetFilter filter) => new TargetRequirement(TargetMode.Required, filter);
-        public static TargetRequirement Optional(TargetFilter filter) => new TargetRequirement(TargetMode.Optional, filter);
-
-        public bool Accepts(Unit unit)
+        public bool Accepts(GameState state, PlayerId caster, GridPos cell)
         {
-            if (unit == null || !unit.IsAlive) return false;
-            switch (Filter)
+            if (!state.Board.IsInside(cell)) return false;
+            switch (Kind)
             {
-                case TargetFilter.AnyUnit: return true;
-                case TargetFilter.NonGeneralUnit: return !unit.IsGeneral;
-                default: return false;
+                case TargetKind.Cell:
+                    return true;
+                case TargetKind.FriendlyUnit:
+                {
+                    var unit = state.GetUnitAt(cell);
+                    return unit != null && unit.IsAlive && unit.Owner == caster;
+                }
+                default:
+                    return false;
             }
         }
     }

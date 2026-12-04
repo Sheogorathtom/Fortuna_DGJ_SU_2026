@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05c37bf1b6f0845459fe000be3ab1c1a, type: 3}
+  m_Name: MatchConfig
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.MatchConfig
+  WinsNeeded: 2
+  Round1First: 0
+  AuctionMode: 0
+  StartingCoins: 20
+  CardsPerPlayer: 7
+  MinOpeningBid: 1
+  UnitsPerPlayer: 3
+  AbilitiesPerPlayer: 4
+  Units:
+  - {fileID: 11400000, guid: ccef20898629d0649aad070d951c35a7, type: 2}
+  - {fileID: 11400000, guid: d2da8402a1516de439664bf1def3d7e7, type: 2}
+  - {fileID: 11400000, guid: 86fb3595eedcd2640a8af929dbd3b5a3, type: 2}
+  CopiesPerUnit: 2
+  AbilityPool: {fileID: 11400000, guid: 5ec923612f1e48a99e083361ee220e9e, type: 2}
+  AbilitiesPerAuction: 8
+  BoardWidth: 9
+  BoardHeight: 5
+  FirstPlayerStartingMana: 2
+  SecondPlayerStartingMana: 3
+  ManaGrowthPerTurn: 1
+  MaxMana: 6
+  OrthogonalStepCost: 1
+  DiagonalStepCost: 2
+  CanPassThroughAllies: 1
+  CanPassThroughEnemies: 0
+  GeneralHp: 25
+  GeneralAttack: 2
+  GeneralMoveRange: 3
+  LeftGeneralStart: {x: 0, y: 2}
+  RightGeneralStart: {x: 8, y: 2}
+  AuctionBot:
+    ValuePerMana: 1
+    UnitBonus: 0.5
+    Aggression: 1.2
+    FreeTakeThreshold: 1
+  BattleBot:
+    Win: 100000
+    Draw: -20000
+    GeneralHp: 3
+    UnitAttack: 1.5
+    UnitHp: 1
+    UnitPresence: 2
+    DistanceToEnemyGeneral: 0.3
+    GeneralDistanceToEnemyGeneral: 0.1
+    StunnedAttackPerTurn: 0.75
+    ThreatOnGeneral: 0.5

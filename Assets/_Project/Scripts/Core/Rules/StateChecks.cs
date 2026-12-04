@@ -43,9 +43,26 @@ namespace Fortuna.Core.Rules
             bool rightAlive = IsGeneralAlive(state, PlayerId.Right);
             if (leftAlive && rightAlive) return;
 
+            End(context, leftAlive ? PlayerId.Left : rightAlive ? PlayerId.Right : (PlayerId?)null, BattleEndReason.GeneralKilled);
+        }
+
+        /// <summary>Лимит ходов исчерпан: побеждает генерал с большим HP, поровну — ничья.</summary>
+        public static void EndByTurnLimit(GameContext context)
+        {
+            var state = context.State;
+            if (state.IsOver) return;
+            int left = state.GetGeneral(PlayerId.Left)?.Hp ?? 0;
+            int right = state.GetGeneral(PlayerId.Right)?.Hp ?? 0;
+            End(context, left > right ? PlayerId.Left : right > left ? PlayerId.Right : (PlayerId?)null, BattleEndReason.TurnLimit);
+        }
+
+        private static void End(GameContext context, PlayerId? winner, BattleEndReason reason)
+        {
+            var state = context.State;
             state.IsOver = true;
-            state.Winner = leftAlive ? PlayerId.Left : rightAlive ? PlayerId.Right : (PlayerId?)null;
-            context.Emit(new GameOver(state.Winner));
+            state.Winner = winner;
+            state.EndReason = reason;
+            context.Emit(new GameOver(winner, reason));
         }
 
         private static bool IsGeneralAlive(GameState state, PlayerId player)

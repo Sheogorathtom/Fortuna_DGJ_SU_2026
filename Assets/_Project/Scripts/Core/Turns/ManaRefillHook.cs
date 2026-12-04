@@ -16,7 +16,7 @@ namespace Fortuna.Core.Turns
             var state = context.State.GetPlayer(player);
 
             int maxMana = state.TurnsStarted <= 1
-                ? rules.GetStartingMana(player)
+                ? rules.GetStartingMana(player, context.State.FirstPlayer)
                 : Math.Min(state.MaxMana + rules.ManaGrowthPerTurn, rules.MaxMana);
 
             state.RefillMana(maxMana);

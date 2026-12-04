@@ -72,7 +72,7 @@ namespace Fortuna.Core.Events
     public sealed class UnitDamaged : IGameEvent
     {
         public UnitId UnitId { get; }
-        /// <summary>Кто нанёс урон; UnitId.None — без источника (например, пустая колода).</summary>
+        /// <summary>Кто нанёс урон; UnitId.None — способность без юнита-источника.</summary>
         public UnitId SourceId { get; }
         public int Amount { get; }
         public int HpAfter { get; }
@@ -107,6 +107,33 @@ namespace Fortuna.Core.Events
         public override string ToString() => $"UnitHealed {UnitId} +{Amount} (hp {HpAfter})";
     }
 
+    /// <summary>Юнит оглушён на Turns своих ходов (включая текущий, если оглушён в свой ход).</summary>
+    public sealed class UnitStunned : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        public UnitId SourceId { get; }
+        public int Turns { get; }
+
+        public UnitStunned(UnitId unitId, UnitId sourceId, int turns)
+        {
+            UnitId = unitId;
+            SourceId = sourceId;
+            Turns = turns;
+        }
+
+        public override string ToString() => $"UnitStunned {UnitId} for {Turns}";
+    }
+
+    /// <summary>Стан снят (в конце хода владельца).</summary>
+    public sealed class UnitStunEnded : IGameEvent
+    {
+        public UnitId UnitId { get; }
+
+        public UnitStunEnded(UnitId unitId) => UnitId = unitId;
+
+        public override string ToString() => $"UnitStunEnded {UnitId}";
+    }
+
     public sealed class UnitDied : IGameEvent
     {
         public UnitId UnitId { get; }
@@ -125,14 +152,28 @@ namespace Fortuna.Core.Events
         public override string ToString() => $"UnitDied {UnitId} [{Owner}] at {Position}";
     }
 
+    /// <summary>Почему бой окончен.</summary>
+    public enum BattleEndReason
+    {
+        /// <summary>Пал генерал (или оба сразу — ничья).</summary>
+        GeneralKilled,
+        /// <summary>Сыгран последний ход лимита: победа по HP генерала, поровну — ничья.</summary>
+        TurnLimit,
+    }
+
     /// <summary>Матч окончен. Winner == null — ничья.</summary>
     public sealed class GameOver : IGameEvent
     {
         public PlayerId? Winner { get; }
+        public BattleEndReason Reason { get; }
 
-        public GameOver(PlayerId? winner) => Winner = winner;
+        public GameOver(PlayerId? winner, BattleEndReason reason = BattleEndReason.GeneralKilled)
+        {
+            Winner = winner;
+            Reason = reason;
+        }
 
-        public override string ToString() => Winner.HasValue ? $"GameOver winner {Winner}" : "GameOver draw";
+        public override string ToString() => (Winner.HasValue ? $"GameOver winner {Winner}" : "GameOver draw") + $" ({Reason})";
     }
 
     public sealed class TurnStarted : IGameEvent

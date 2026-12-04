@@ -21,7 +21,6 @@ namespace Fortuna.Game.UI
             public TextMeshProUGUI Mana;
             public TextMeshProUGUI Cards;
             public int HandCount;
-            public int DeckCount;
         }
 
         private readonly Dictionary<PlayerId, SidePanel> _panels = new Dictionary<PlayerId, SidePanel>();
@@ -30,6 +29,7 @@ namespace Fortuna.Game.UI
         private TextMeshProUGUI _banner;
         private TextMeshProUGUI _log;
         private TextMeshProUGUI _help;
+        private TextMeshProUGUI _round;
 
         public static BattleHud Create(VisualConfig config, GameRules rules, string helpText)
         {
@@ -50,11 +50,8 @@ namespace Fortuna.Game.UI
         private void Build(VisualConfig config, GameRules rules, string helpText)
         {
             _config = config;
-            int deckSize = 0;
-            foreach (var entry in rules.DeckList) deckSize += entry.Count;
-
-            _panels[PlayerId.Left] = CreatePanel(PlayerId.Left, new Vector2(0, 1), new Vector2(40, -30), TextAlignmentOptions.TopLeft, deckSize);
-            _panels[PlayerId.Right] = CreatePanel(PlayerId.Right, new Vector2(1, 1), new Vector2(-40, -30), TextAlignmentOptions.TopRight, deckSize);
+            _panels[PlayerId.Left] = CreatePanel(PlayerId.Left, new Vector2(0, 1), new Vector2(28, -18), TextAlignmentOptions.TopLeft);
+            _panels[PlayerId.Right] = CreatePanel(PlayerId.Right, new Vector2(1, 1), new Vector2(-28, -18), TextAlignmentOptions.TopRight);
 
             _banner = CreateText("Banner", new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(1400, 120), 64, TextAlignmentOptions.Center);
             _banner.fontStyle = FontStyles.Bold;
@@ -65,40 +62,50 @@ namespace Fortuna.Game.UI
             _log.rectTransform.pivot = new Vector2(0, 0);
             _log.color = new Color(1f, 1f, 1f, 0.75f);
 
-            _help = CreateText("Help", new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(1300, 40), 22, TextAlignmentOptions.Top);
-            _help.rectTransform.pivot = new Vector2(0.5f, 1);
+            // Сверху по центру — открытая рука соперника, поэтому подсказка по управлению под плашкой бота.
+            _help = CreateText("Help", new Vector2(1, 1), new Vector2(-28, -250), new Vector2(330, 160), 20, TextAlignmentOptions.TopRight);
+            _help.rectTransform.pivot = new Vector2(1, 1);
             _help.color = new Color(1f, 1f, 1f, 0.6f);
             _help.text = helpText;
         }
 
-        private SidePanel CreatePanel(PlayerId side, Vector2 anchor, Vector2 offset, TextAlignmentOptions alignment, int deckSize)
+        /// <summary>Плашка стороны «на бумаге», как на аукционе: имя, HP генерала, мана, карты в руке.</summary>
+        private SidePanel CreatePanel(PlayerId side, Vector2 anchor, Vector2 offset, TextAlignmentOptions alignment)
         {
             var color = _config.SideColor(side);
-            var panel = new SidePanel { DeckCount = deckSize };
-            float y = offset.y;
+            var plate = UiFactory.Panel($"{side} Plate", transform, anchor, anchor, offset, new Vector2(330, 214), _config.PaperColor);
+            plate.raycastTarget = false;
+            var stripe = UiFactory.Panel("Stripe", plate.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(330, 8), color);
+            stripe.raycastTarget = false;
 
-            panel.Title = CreateText($"{side} Title", anchor, new Vector2(offset.x, y), new Vector2(500, 50), 36, alignment);
+            var panel = new SidePanel
+            {
+                Title = PlateText(plate.transform, "Title", 66, 44, true),
+                Hp = PlateText(plate.transform, "Hp", 16, 44, true),
+                Mana = PlateText(plate.transform, "Mana", -34, 28, false),
+                Cards = PlateText(plate.transform, "Cards", -74, 26, false),
+            };
             panel.Title.text = _config.SideName(side).ToUpperInvariant();
-            panel.Title.color = color;
-            panel.Title.fontStyle = FontStyles.Bold;
-
-            panel.Hp = CreateText($"{side} Hp", anchor, new Vector2(offset.x, y - 50), new Vector2(500, 70), 56, alignment);
-            panel.Hp.color = _config.HpBadgeColor;
-            panel.Hp.fontStyle = FontStyles.Bold;
-
-            panel.Mana = CreateText($"{side} Mana", anchor, new Vector2(offset.x, y - 125), new Vector2(500, 40), 30, alignment);
-            panel.Mana.color = new Color(0.45f, 0.8f, 1f);
-
-            panel.Cards = CreateText($"{side} Cards", anchor, new Vector2(offset.x, y - 165), new Vector2(500, 40), 26, alignment);
-            panel.Cards.color = new Color(1f, 1f, 1f, 0.75f);
-
-            foreach (var text in new[] { panel.Title, panel.Hp, panel.Mana, panel.Cards })
-                text.rectTransform.pivot = anchor;
+            panel.Title.color = Color.Lerp(_config.PaperInkColor, color, 0.45f);
+            panel.Hp.color = new Color(0.55f, 0.1f, 0.06f);
+            panel.Mana.color = new Color(0.12f, 0.25f, 0.5f);
 
             RefreshCards(panel);
             _panels[side] = panel;
             SetMana(side, 0, 0);
             return panel;
+        }
+
+        private TextMeshProUGUI PlateText(Transform plate, string name, float y, float fontSize, bool bold)
+        {
+            var text = UiFactory.Text(name, plate, new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(300, fontSize + 8), fontSize, TextAlignmentOptions.Center);
+            text.color = _config.PaperInkColor;
+            text.outlineWidth = 0f;
+            text.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 14;
+            text.fontSizeMax = fontSize;
+            return text;
         }
 
         private TextMeshProUGUI CreateText(string objectName, Vector2 anchor, Vector2 position, Vector2 size, float fontSize, TextAlignmentOptions alignment)
@@ -121,25 +128,39 @@ namespace Fortuna.Game.UI
 
         // ---------- API для презентеров ----------
 
-        public void SetGeneralHp(PlayerId side, int hp) => _panels[side].Hp.text = $"♥ {hp}";
+        /// <summary>Номер раунда и счёт матча (слева внизу).</summary>
+        public void SetRoundInfo(string text)
+        {
+            if (_round == null)
+            {
+                var plate = UiFactory.Panel("Round", transform, Vector2.zero, Vector2.zero, new Vector2(28, 24), new Vector2(280, 76), _config.PaperColor);
+                plate.raycastTarget = false;
+                _round = UiFactory.FillText("Text", plate.transform, 24, TextAlignmentOptions.Center, 6f);
+                _round.color = _config.PaperInkColor;
+                _round.outlineWidth = 0f;
+                _round.enableAutoSizing = true;
+                _round.fontSizeMin = 14;
+                _round.fontSizeMax = 24;
+            }
+            _round.text = text;
+        }
+
+        public void SetGeneralHp(PlayerId side, int hp) => _panels[side].Hp.text = $"Генерал  {hp} HP";
 
         public void SetMana(PlayerId side, int mana, int maxMana)
         {
-            var filled = new string('●', Mathf.Max(0, mana));
-            var empty = new string('○', Mathf.Max(0, maxMana - mana));
-            _panels[side].Mana.text = $"Мана {mana}/{maxMana}  {filled}{empty}";
+            _panels[side].Mana.text = $"Мана  <b>{mana}</b> / {maxMana}";
         }
 
-        public void ChangeCards(PlayerId side, int handDelta, int deckDelta)
+        public void ChangeCards(PlayerId side, int handDelta)
         {
             var panel = _panels[side];
             panel.HandCount += handDelta;
-            panel.DeckCount += deckDelta;
             RefreshCards(panel);
         }
 
         private static void RefreshCards(SidePanel panel) =>
-            panel.Cards.text = $"Рука {panel.HandCount}   Колода {panel.DeckCount}";
+            panel.Cards.text = $"Карт в руке:  {panel.HandCount}";
 
         public void SetActiveSide(PlayerId side)
         {

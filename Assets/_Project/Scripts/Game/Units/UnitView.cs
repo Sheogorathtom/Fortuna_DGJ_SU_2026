@@ -21,6 +21,7 @@ namespace Fortuna.Game.Units
         private UnitAnimator _animator;
         private TextMeshPro _attackText;
         private TextMeshPro _hpText;
+        private TextMeshPro _stunText;
         private Camera _camera;
         private Renderer _ring;
         private bool _exhausted;
@@ -61,6 +62,7 @@ namespace Fortuna.Game.Units
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
                 model.transform.localScale = Vector3.one * (visual?.Scale ?? 1f);
+                if (visual != null) TableProps.Tint(model, visual.Tint(spawned.Owner));
                 _animator = model.AddComponent<UnitAnimator>();
                 _animator.Init();
                 _animator.Play(config.Idle, loop: true);
@@ -83,6 +85,19 @@ namespace Fortuna.Game.Units
             _attackText = CreateBadge("Attack", new Vector3(-0.24f, 0f, 0f), _config.AttackBadgeColor);
             _hpText = CreateBadge("Hp", new Vector3(0.24f, 0f, 0f), _config.HpBadgeColor);
             SetStats(attack, hp);
+
+            _stunText = new GameObject("Stun").AddComponent<TextMeshPro>();
+            _stunText.transform.SetParent(_badges, false);
+            _stunText.transform.localPosition = new Vector3(0f, 1.35f, 0f) * _config.CellSize; // над головой юнита
+            _stunText.rectTransform.sizeDelta = new Vector2(1f, 0.3f);
+            _stunText.alignment = TextAlignmentOptions.Center;
+            _stunText.fontSize = 2f;
+            _stunText.fontStyle = FontStyles.Bold;
+            _stunText.color = _config.StunColor;
+            _stunText.outlineWidth = 0.25f;
+            _stunText.outlineColor = new Color32(0, 0, 0, 220);
+            _stunText.text = "СТАН";
+            _stunText.gameObject.SetActive(false);
         }
 
         private TextMeshPro CreateBadge(string badgeName, Vector3 offset, Color color)
@@ -112,6 +127,9 @@ namespace Fortuna.Game.Units
         }
 
         public void SetHp(int hp) => _hpText.text = hp.ToString();
+
+        /// <summary>Значок «СТАН» над плашками юнита.</summary>
+        public void SetStunned(bool stunned) => _stunText.gameObject.SetActive(stunned);
 
         /// <summary>Юнит уже сделал всё, что мог в этот ход: кольцо тускнеет.</summary>
         public void SetExhausted(bool exhausted)

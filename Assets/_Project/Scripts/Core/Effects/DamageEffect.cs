@@ -2,7 +2,10 @@ using Fortuna.Core.Rules;
 
 namespace Fortuna.Core.Effects
 {
-    /// <summary>Урон выбранной цели (Удар).</summary>
+    /// <summary>
+    /// Урон всем юнитам в области (Фаербол). Весь урон наносится до проверки смертей,
+    /// поэтому оба генерала могут погибнуть одновременно → ничья.
+    /// </summary>
     public sealed class DamageEffect : IEffect
     {
         public int Amount { get; }
@@ -11,8 +14,8 @@ namespace Fortuna.Core.Effects
 
         public void Apply(EffectContext context)
         {
-            if (context.Target == null) return;
-            DamageRules.Deal(context.Game, context.Target, Amount, context.SourceId);
+            foreach (var unit in context.UnitsInArea())
+                DamageRules.Deal(context.Game, unit, Amount, context.SourceId);
         }
     }
 }

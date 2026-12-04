@@ -22,6 +22,15 @@ namespace Fortuna.AI
         /// <summary>Штраф за каждую клетку между моим юнитом и вражеским генералом — тянет миньонов вперёд.</summary>
         public double DistanceToEnemyGeneral = 0.3;
 
+        /// <summary>
+        /// То же для своего генерала, но слабее: без колоды и добора бой иначе может застыть,
+        /// когда карты кончились и ни одной стороне не выгодно подходить первой.
+        /// </summary>
+        public double GeneralDistanceToEnemyGeneral = 0.1;
+
+        /// <summary>Штраф за каждый пропускаемый из-за стана ход, на единицу ATK оглушённого.</summary>
+        public double StunnedAttackPerTurn = 0.75;
+
         /// <summary>За каждую единицу ATK, которая может дотянуться до вражеского генерала на следующем ходу.</summary>
         public double ThreatOnGeneral = 0.5;
     }

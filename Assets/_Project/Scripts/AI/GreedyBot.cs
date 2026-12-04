@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Fortuna.Core;
 using Fortuna.Core.Commands;
 using Fortuna.Core.Engine;
@@ -16,6 +18,11 @@ namespace Fortuna.AI
         private const double MinImprovement = 0.01;
         /// <summary>При равной оценке прямое действие лучше, чем «подойти и потом ударить».</summary>
         private const double LookaheadDiscount = 0.05;
+        /// <summary>
+        /// Равный размен лучше бездействия: без колоды и добора иначе бой может застыть,
+        /// когда ни одной стороне не выгодно бить первой.
+        /// </summary>
+        private const double AttackTieBreak = 0.02;
         private readonly PositionEvaluator _evaluator;
 
         public GreedyBot(BotWeights weights = null) => _evaluator = new PositionEvaluator(weights);
@@ -28,12 +35,16 @@ namespace Fortuna.AI
             double best = _evaluator.Evaluate(engine.State, side) + MinImprovement;
             ICommand bestCommand = endTurn;
 
+            var seenCardOutcomes = new HashSet<string>();
             foreach (var action in LegalActions.Enumerate(engine))
             {
-                // Replace и конец хода не меняют доску — их ценность жадная оценка не видит.
-                if (action is EndTurnCommand || action is ReplaceCommand) continue;
+                // Конец хода не меняет доску — его выбираем, только если ничего не улучшает позицию.
+                if (action is EndTurnCommand) continue;
+                // Способность по разным клеткам часто задевает одних и тех же юнитов — считаем такой исход один раз.
+                if (action is PlayCardCommand play && !seenCardOutcomes.Add(CardOutcomeKey(engine.State, play))) continue;
 
                 double score = Score(engine, action, side);
+                if (action is AttackCommand) score += AttackTieBreak;
                 if (score > best)
                 {
                     best = score;
@@ -41,6 +52,19 @@ namespace Fortuna.AI
                 }
             }
             return bestCommand;
+        }
+
+        /// <summary>
+        /// Ключ исхода розыгрыша: карта, клетка призыва и юниты в области. Одинаковый ключ — одинаковый результат,
+        /// потому что эффекты действуют только на юнитов области (а призыв мага — от клетки призыва).
+        /// </summary>
+        private static string CardOutcomeKey(GameState state, PlayCardCommand play)
+        {
+            var definition = state.GetPlayer(play.Issuer).FindInHand(play.CardId).Definition;
+            var target = definition.Target.IsRequired ? play.Target : null;
+            var units = TargetingRules.GetArea(state.Board, definition, play.Placement, target, play.Variant)
+                .Select(state.GetUnitAt).Where(u => u != null).Select(u => u.Id.ToString());
+            return $"{definition.Id}|{play.Placement}|{string.Join(",", units.OrderBy(id => id))}";
         }
 
         private double Score(GameEngine engine, ICommand action, PlayerId side)

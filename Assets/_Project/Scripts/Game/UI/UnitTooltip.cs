@@ -64,6 +64,7 @@ namespace Fortuna.Game.UI
 
         private static string Status(Unit unit, GameState state)
         {
+            if (unit.IsStunned) return $"Оглушён: пропускает ходов — {unit.StunnedTurns} (отвечает на атаку)";
             if (state.CurrentPlayer != unit.Owner) return "Ждёт своего хода";
             if (unit.IsSummoningSick) return "Только что призван — действует со следующего хода";
             if (unit.CanMove) return "Может ходить и атаковать";

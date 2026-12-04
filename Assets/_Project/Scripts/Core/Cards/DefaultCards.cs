@@ -1,48 +1,80 @@
 using System.Collections.Generic;
 using Fortuna.Core.Effects;
+using Fortuna.Core.Shapes;
 
 namespace Fortuna.Core.Cards
 {
     public static class CardIds
     {
+        // Юниты
         public const string Minion = "minion";
         public const string Healer = "healer";
-        public const string Strike = "strike";
-        public const string Blast = "blast";
+        public const string Mage = "mage";
+        /// <summary>Миньон мага — не карта, только юнит (id модели во View).</summary>
+        public const string MageMinion = "mage-minion";
+
+        // Пул способностей
+        public const string FireballPoint = "fireball-point";
+        public const string FireballColumn = "fireball-column";
+        public const string FireballSquare = "fireball-square";
+        public const string HealPoint = "heal-point";
+        public const string HealDiagonal = "heal-diagonal";
+        public const string HealBoard = "heal-board";
+        public const string StunPoint = "stun-point";
+        public const string StunRow = "stun-row";
+        public const string StunSquare = "stun-square";
+
+        public static readonly IReadOnlyList<string> Units = new[] { Minion, Healer, Mage };
+
+        public static readonly IReadOnlyList<string> Abilities = new[]
+        {
+            FireballPoint, FireballColumn, FireballSquare,
+            HealPoint, HealDiagonal, HealBoard,
+            StunPoint, StunRow, StunSquare,
+        };
     }
 
     /// <summary>
-    /// Стартовые карты из диздока («Юниты и карты»). Временное место для данных:
-    /// на этапе 7 их заменят ассеты CardDefinition (ScriptableObject), код правил не изменится.
+    /// Карты из GDD §4 (юниты и пул способностей) — значения по умолчанию для тестов и запуска без ассетов.
+    /// В игре их задают ассеты в Inspector; код правил от этих чисел не зависит.
     /// </summary>
     public static class DefaultCards
     {
+        public static readonly UnitStats MageMinionStats = new UnitStats(CardIds.MageMinion, maxHp: 1, attack: 1, moveRange: 2);
+
         public static CardCatalog CreateCatalog() => new CardCatalog(new[]
         {
-            CardDefinition.CreateUnit(CardIds.Minion, "Миньон", manaCost: 3,
+            CardData.CreateUnit(CardIds.Minion, "Миньон", manaCost: 3,
                 new UnitStats(CardIds.Minion, maxHp: 3, attack: 4, moveRange: 2)),
 
-            CardDefinition.CreateUnit(CardIds.Healer, "Хилер", manaCost: 2,
+            CardData.CreateUnit(CardIds.Healer, "Хилер", manaCost: 4,
                 new UnitStats(CardIds.Healer, maxHp: 3, attack: 2, moveRange: 2),
-                TargetRequirement.Optional(TargetFilter.AnyUnit),
+                TargetRequirement.FriendlyUnit, new PointShape(),
                 new HealEffect(2)),
 
-            CardDefinition.CreateSpell(CardIds.Strike, "Удар", manaCost: 1,
-                TargetRequirement.Required(TargetFilter.NonGeneralUnit),
-                new DamageEffect(2)),
+            CardData.CreateUnit(CardIds.Mage, "Маг", manaCost: 5,
+                new UnitStats(CardIds.Mage, maxHp: 1, attack: 4, moveRange: 2),
+                TargetRequirement.None, new CrossShape(),
+                new SummonEffect(MageMinionStats, actsImmediately: true)),
 
-            CardDefinition.CreateSpell(CardIds.Blast, "Взрыв", manaCost: 2,
-                TargetRequirement.None,
-                new AreaDamageEffect(2)),
+            CardData.CreateSpell(CardIds.FireballPoint, "Фаербол: точка", 2, TargetRequirement.AnyCell, new PointShape(), new DamageEffect(4)),
+            CardData.CreateSpell(CardIds.FireballColumn, "Фаербол: вертикаль", 3, TargetRequirement.AnyCell, new ColumnShape(), new DamageEffect(3)),
+            CardData.CreateSpell(CardIds.FireballSquare, "Фаербол: 3×3", 4, TargetRequirement.AnyCell, new SquareShape(1), new DamageEffect(2)),
+
+            CardData.CreateSpell(CardIds.HealPoint, "Хил: точка", 2, TargetRequirement.AnyCell, new PointShape(), new HealEffect(4)),
+            CardData.CreateSpell(CardIds.HealDiagonal, "Хил: диагональ", 3, TargetRequirement.AnyCell, new DiagonalShape(), new HealEffect(3)),
+            CardData.CreateSpell(CardIds.HealBoard, "Хил: всё поле", 4, TargetRequirement.None, new WholeBoardShape(), new HealEffect(2)),
+
+            CardData.CreateSpell(CardIds.StunPoint, "Стан: точка", 2, TargetRequirement.AnyCell, new PointShape(), new StunEffect(1)),
+            CardData.CreateSpell(CardIds.StunRow, "Стан: горизонталь", 3, TargetRequirement.AnyCell, new RowShape(), new StunEffect(1)),
+            CardData.CreateSpell(CardIds.StunSquare, "Стан: 3×3", 4, TargetRequirement.AnyCell, new SquareShape(1), new StunEffect(1)),
         });
 
-        /// <summary>Колода из 20 карт: 8 миньонов, 5 хилеров, 4 удара, 3 взрыва.</summary>
-        public static IReadOnlyList<DeckEntry> CreateDeckList() => new[]
+        /// <summary>Пример руки из 7 карт (3 юнита + 4 способности) для тестов и отладки, пока руки не приходят из аукциона.</summary>
+        public static IReadOnlyList<string> CreateSampleHand() => new[]
         {
-            new DeckEntry(CardIds.Minion, 8),
-            new DeckEntry(CardIds.Healer, 5),
-            new DeckEntry(CardIds.Strike, 4),
-            new DeckEntry(CardIds.Blast, 3),
+            CardIds.Minion, CardIds.Healer, CardIds.Mage,
+            CardIds.FireballPoint, CardIds.HealDiagonal, CardIds.StunRow, CardIds.FireballSquare,
         };
     }
 }

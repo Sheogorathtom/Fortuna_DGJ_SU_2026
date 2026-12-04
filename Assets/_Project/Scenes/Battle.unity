@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.45, g: 0.48, b: 0.6, a: 1}
+  m_AmbientSkyColor: {r: 0.24, g: 0.19, b: 0.15, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -168,13 +168,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.BattleController
   _visualConfig: {fileID: 11400000, guid: f93b53109cc5c4944b96c397e219f851, type: 2}
-  _rules: {fileID: 11400000, guid: 577885f65ef7771439b6cb8ae7a2df57, type: 2}
+  _config: {fileID: 11400000, guid: 577885f65ef7771439b6cb8ae7a2df57, type: 2}
   _cameraRig: {fileID: 755232231}
   _seed: 0
+  _tableMargin: {x: 2.2, y: 1.8}
   _helpText: "\u041B\u041A\u041C \u2014 \u0432\u044B\u0431\u0440\u0430\u0442\u044C
-    / \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435   \xB7   \u041F\u041A\u041C,
-    Esc \u2014 \u043E\u0442\u043C\u0435\u043D\u0430   \xB7   \u041F\u0440\u043E\u0431\u0435\u043B/Enter
-    \u2014 \u043E\u0442\u043B\u0430\u0434\u043A\u0430   \xB7   R \u2014 \u043D\u043E\u0432\u0430\u044F
+    / \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435\n\u041F\u041A\u041C, Esc \u2014
+    \u043E\u0442\u043C\u0435\u043D\u0430\nQ \u2014 \u043F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u044C
+    \u043E\u0431\u043B\u0430\u0441\u0442\u044C\n\u041F\u0440\u043E\u0431\u0435\u043B
+    / Enter \u2014 \u043E\u0442\u043B\u0430\u0434\u043A\u0430\nR \u2014 \u043D\u043E\u0432\u0430\u044F
     \u043F\u0430\u0440\u0442\u0438\u044F"
 --- !u!114 &53193369
 MonoBehaviour:
@@ -231,15 +233,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Bot.BotController
   _side: 1
   _actionDelay: 0.6
-  _weights:
-    Win: 100000
-    Draw: -20000
-    GeneralHp: 3
-    UnitAttack: 1.5
-    UnitHp: 1
-    UnitPresence: 2
-    DistanceToEnemyGeneral: 0.3
-    ThreatOnGeneral: 0.5
 --- !u!1 &481507574
 GameObject:
   m_ObjectHideFlags: 0
@@ -297,8 +290,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  m_Intensity: 1.3
+  m_Color: {r: 1, g: 0.82, b: 0.6, a: 1}
+  m_Intensity: 0.6
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -398,9 +391,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 752307fc21d638b4a8bd2ed72bb6bd58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Board.BoardCameraRig
-  Pitch: 45
-  Margin: 1.35
-  TargetOffset: {x: 0, y: 0.3, z: -1.8}
+  Pitch: 55
+  Margin: 1.5
+  TargetOffset: {x: 0, y: 0.3, z: -1.15}
 --- !u!81 &755232232
 AudioListener:
   m_ObjectHideFlags: 0
@@ -419,7 +412,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.07, g: 0.09, b: 0.16, a: 1}
+  m_BackGroundColor: {r: 0.04, g: 0.03, b: 0.02, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0

@@ -26,13 +26,18 @@ namespace Fortuna.Core
         /// <summary>Только что призван: не ходит и не атакует до начала следующего хода владельца.</summary>
         public bool IsSummoningSick { get; private set; }
 
+        /// <summary>Сколько ещё своих ходов юнит пропускает из-за стана (0 — не оглушён). См. StunRules.</summary>
+        public int StunnedTurns { get; internal set; }
+
+        public bool IsStunned => StunnedTurns > 0;
+
         public bool IsAlive => Hp > 0;
 
-        /// <summary>Одно движение за ход; после атаки двигаться нельзя.</summary>
-        public bool CanMove => IsAlive && !IsSummoningSick && !HasMoved && !HasAttacked;
+        /// <summary>Одно движение за ход; после атаки двигаться нельзя. Оглушённый не ходит.</summary>
+        public bool CanMove => IsAlive && !IsSummoningSick && !IsStunned && !HasMoved && !HasAttacked;
 
-        /// <summary>Одна атака за ход; атаковать можно и без движения.</summary>
-        public bool CanAttack => IsAlive && !IsSummoningSick && !HasAttacked;
+        /// <summary>Одна атака за ход; атаковать можно и без движения. Оглушённый не атакует (но отвечает).</summary>
+        public bool CanAttack => IsAlive && !IsSummoningSick && !IsStunned && !HasAttacked;
 
         internal Unit(UnitId id, PlayerId owner, UnitStats stats, GridPos position, bool summoningSick)
         {
@@ -81,6 +86,7 @@ namespace Fortuna.Core
                 Hp = Hp,
                 Attack = Attack,
                 MoveRange = MoveRange,
+                StunnedTurns = StunnedTurns,
             };
             copy.HasMoved = HasMoved;
             copy.HasAttacked = HasAttacked;

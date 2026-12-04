@@ -1,0 +1,26 @@
+{
+    "name": "Fortuna.Game.Tests",
+    "rootNamespace": "Fortuna.Game.Tests",
+    "references": [
+        "Fortuna.Core",
+        "Fortuna.AI",
+        "Fortuna.Game",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

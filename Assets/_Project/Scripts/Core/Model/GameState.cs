@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Fortuna.Core.Events;
 
 namespace Fortuna.Core
 {
@@ -17,9 +18,12 @@ namespace Fortuna.Core
 
         public Board Board { get; }
 
-        /// <summary>Единственный источник случайности матча (тасование, Replace).</summary>
+        /// <summary>Единственный источник случайности боя.</summary>
         public GameRandom Random { get; private set; }
         public PlayerId CurrentPlayer { get; internal set; }
+
+        /// <summary>Кто ходит первым в этом бою (задаёт раунд матча). От него зависит стартовая мана.</summary>
+        public PlayerId FirstPlayer { get; internal set; }
 
         /// <summary>Общий счётчик ходов обеих сторон (1 — первый ход матча, 0 — матч ещё не начат).</summary>
         public int TurnNumber { get; internal set; }
@@ -28,6 +32,9 @@ namespace Fortuna.Core
 
         /// <summary>Победитель; null — матч идёт или ничья.</summary>
         public PlayerId? Winner { get; internal set; }
+
+        /// <summary>Почему бой окончен (смысл есть только при IsOver).</summary>
+        public BattleEndReason EndReason { get; internal set; }
 
         /// <summary>Матч окончен без победителя (оба генерала погибли одновременно).</summary>
         public bool IsDraw => IsOver && Winner == null;
@@ -48,7 +55,7 @@ namespace Fortuna.Core
             Random = random;
         }
 
-        internal Cards.CardInstance CreateCard(Cards.CardDefinition definition) =>
+        internal Cards.CardInstance CreateCard(Cards.CardData definition) =>
             new Cards.CardInstance(new Cards.CardInstanceId(++_lastCardId), definition);
 
         public PlayerState GetPlayer(PlayerId id) => _players[(int)id];
@@ -111,9 +118,11 @@ namespace Fortuna.Core
                 _lastUnitId = _lastUnitId,
                 _lastCardId = _lastCardId,
                 CurrentPlayer = CurrentPlayer,
+                FirstPlayer = FirstPlayer,
                 TurnNumber = TurnNumber,
                 IsOver = IsOver,
                 Winner = Winner,
+                EndReason = EndReason,
             };
         }
     }

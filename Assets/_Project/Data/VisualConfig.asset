@@ -25,6 +25,7 @@ MonoBehaviour:
   HighlightTarget: {r: 0.25, g: 0.9, b: 0.35, a: 0.55}
   HighlightHover: {r: 1, g: 1, b: 1, a: 0.3}
   HighlightPath: {r: 1, g: 0.85, b: 0.2, a: 0.55}
+  HighlightArea: {r: 1, g: 0.45, b: 0.1, a: 0.6}
   CardUnitColor: {r: 0.2, g: 0.3, b: 0.45, a: 1}
   CardSpellColor: {r: 0.4, g: 0.22, b: 0.45, a: 1}
   CardSelectedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
@@ -34,16 +35,34 @@ MonoBehaviour:
   Units:
   - DefinitionId: general
     LeftModel: {fileID: 919132149155446097, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 73f501ca325166d43a64911994f3d306, type: 3}
-    Scale: 1.25
+    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
+    Scale: 1.3
+    LeftTint: {r: 1, g: 1, b: 1, a: 1}
+    RightTint: {r: 1, g: 0.62, b: 0.55, a: 1}
   - DefinitionId: minion
-    LeftModel: {fileID: 919132149155446097, guid: aa9d9b025f36d6847afc57d1f3fc386a, type: 3}
+    LeftModel: {fileID: 919132149155446097, guid: fc9de9bf4e24e924899f116bb606b936, type: 3}
     RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
     Scale: 1
+    LeftTint: {r: 1, g: 1, b: 1, a: 1}
+    RightTint: {r: 1, g: 1, b: 1, a: 1}
   - DefinitionId: healer
-    LeftModel: {fileID: 919132149155446097, guid: e89031be2c57de24ea88c667a58645f1, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 7fa22ad3902f9884586d4fe819df9d56, type: 3}
-    Scale: 1
+    LeftModel: {fileID: 919132149155446097, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
+    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
+    Scale: 0.95
+    LeftTint: {r: 0.72, g: 1, b: 0.72, a: 1}
+    RightTint: {r: 0.7, g: 1, b: 0.7, a: 1}
+  - DefinitionId: mage
+    LeftModel: {fileID: 919132149155446097, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
+    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
+    Scale: 0.95
+    LeftTint: {r: 0.62, g: 0.72, b: 1, a: 1}
+    RightTint: {r: 0.72, g: 0.65, b: 1, a: 1}
+  - DefinitionId: mage-minion
+    LeftModel: {fileID: 919132149155446097, guid: fc9de9bf4e24e924899f116bb606b936, type: 3}
+    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
+    Scale: 0.75
+    LeftTint: {r: 0.75, g: 0.8, b: 1, a: 1}
+    RightTint: {r: 0.65, g: 0.65, b: 0.75, a: 1}
   FallbackModel: {fileID: 919132149155446097, guid: ad9a2b0b4df93764c80e0e4c114eb16f, type: 3}
   LeftColor: {r: 0.25, g: 0.55, b: 1, a: 1}
   RightColor: {r: 1, g: 0.3, b: 0.25, a: 1}
@@ -57,6 +76,7 @@ MonoBehaviour:
   HpBadgeColor: {r: 1, g: 0.3, b: 0.3, a: 1}
   DamageTextColor: {r: 1, g: 0.35, b: 0.3, a: 1}
   HealTextColor: {r: 0.4, g: 1, b: 0.5, a: 1}
+  StunColor: {r: 1, g: 0.9, b: 0.3, a: 1}
   MoveSecondsPerCell: 0.28
   SpawnSeconds: 0.3
   AttackLunge: 0.35
@@ -64,3 +84,40 @@ MonoBehaviour:
   PopupSeconds: 0.9
   BannerSeconds: 0.8
   PauseBetweenActions: 0.15
+  TableColor: {r: 0.2, g: 0.12, b: 0.07, a: 1}
+  TableFeltColor: {r: 0.13, g: 0.08, b: 0.05, a: 1}
+  PaperColor: {r: 0.85, g: 0.72, b: 0.5, a: 1}
+  PaperInkColor: {r: 0.2, g: 0.11, b: 0.05, a: 1}
+  CostBadgeColor: {r: 0.45, g: 0.33, b: 0.45, a: 1}
+  CardBackColor: {r: 0.24, g: 0.11, b: 0.07, a: 1}
+  CardBackOrnamentColor: {r: 0.85, g: 0.6, b: 0.25, a: 1}
+  CandleColor: {r: 0.92, g: 0.85, b: 0.65, a: 1}
+  CandleLightColor: {r: 1, g: 0.68, b: 0.32, a: 1}
+  CoinModel: {fileID: 0}
+  CoinScale: 0.6
+  AuctionDecor:
+  - Model: {fileID: 919132149155446097, guid: 13849add3e9661348acdf05fc94c2087, type: 3}
+    Position: {x: -8.35, y: 0, z: -1.2}
+    RotationY: 20
+    Scale: 1.6
+  - Model: {fileID: 919132149155446097, guid: f3716b088ae712640af1fe691041ed6f, type: 3}
+    Position: {x: 8.3, y: 0, z: -0.9}
+    RotationY: -75
+    Scale: 1.3
+  - Model: {fileID: 919132149155446097, guid: a7c03ff771b576f4fba294f53d586a57, type: 3}
+    Position: {x: -10.6, y: -0.8, z: 3.5}
+    RotationY: 0
+    Scale: 2
+  - Model: {fileID: 919132149155446097, guid: b2c7436bb6014564fa7d44add7e2c77d, type: 3}
+    Position: {x: 10.4, y: -0.8, z: 2.8}
+    RotationY: 30
+    Scale: 2
+  - Model: {fileID: 919132149155446097, guid: 7b26c8cc7fd434345b57eb6713960f45, type: 3}
+    Position: {x: -8.2, y: 0.05, z: -3.8}
+    RotationY: 70
+    Scale: 1.2
+  CandlePositions: []
+  ShuffleSeconds: 1.8
+  CardMoveSeconds: 0.45
+  CoinFlySeconds: 0.3
+  AuctionPauseSeconds: 0.35

@@ -71,5 +71,16 @@ namespace Fortuna.Core.Tests
             engine.EndTurn(); // ход Right
             Assert.AreEqual(0, left.Mana);
         }
+
+        [TestCase(PlayerId.Left)]
+        [TestCase(PlayerId.Right)]
+        public void StartingMana_FollowsBattleFirstPlayer_NotSide(PlayerId first)
+        {
+            var engine = Start(first: first);
+            Assert.AreEqual(2, engine.State.GetPlayer(first).Mana);
+
+            engine.EndTurn();
+            Assert.AreEqual(3, engine.State.GetPlayer(first.Opponent()).Mana);
+        }
     }
 }

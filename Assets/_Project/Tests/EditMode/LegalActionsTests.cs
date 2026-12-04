@@ -11,14 +11,14 @@ namespace Fortuna.Core.Tests
     public class LegalActionsTests
     {
         [Test]
-        public void AtStart_IncludesEndTurn_GeneralMoves_AndReplace()
+        public void AtStart_IncludesEndTurn_GeneralMoves_AndAffordableCards()
         {
             var engine = Start();
             var actions = LegalActions.Enumerate(engine);
 
             Assert.IsTrue(actions.Any(a => a is EndTurnCommand));
             Assert.IsTrue(actions.OfType<MoveCommand>().Any());
-            Assert.AreEqual(5, actions.OfType<ReplaceCommand>().Count());
+            Assert.IsTrue(actions.OfType<PlayCardCommand>().Any(), "2 маны хватает на способности за 2.");
             Assert.IsTrue(actions.All(a => a.Issuer == PlayerId.Right));
         }
 
@@ -38,14 +38,27 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void Healer_HasOptionWithoutTarget()
+        public void Healer_EveryOption_TargetsFriendlyUnit()
         {
             var engine = StartLeftFirst();
+            engine.SetMana(PlayerId.Left, 6);
+            engine.Spawn(PlayerId.Right, 3, 3);
             var healer = engine.GiveCard(PlayerId.Left, CardIds.Healer);
             var summons = LegalActions.Enumerate(engine).OfType<PlayCardCommand>().Where(c => c.CardId == healer.Id).ToList();
 
-            Assert.IsTrue(summons.Any(c => c.TargetId.IsNone));
-            Assert.IsTrue(summons.Any(c => !c.TargetId.IsNone));
+            Assert.IsNotEmpty(summons);
+            Assert.IsTrue(summons.All(c => c.Target.HasValue && engine.State.GetUnitAt(c.Target.Value)?.Owner == PlayerId.Left));
+        }
+
+        [Test]
+        public void DiagonalAbility_ListsBothVariants_ForEveryCell()
+        {
+            var engine = StartLeftFirst();
+            engine.SetMana(PlayerId.Left, 6);
+            var card = engine.GiveCard(PlayerId.Left, CardIds.HealDiagonal);
+            var casts = LegalActions.Enumerate(engine).OfType<PlayCardCommand>().Where(c => c.CardId == card.Id).ToList();
+
+            Assert.AreEqual(45 * 2, casts.Count);
         }
 
         [Test]
@@ -85,7 +98,7 @@ namespace Fortuna.Core.Tests
                 AssertInvariants(engine.State, engine.Rules);
             }
 
-            Assert.IsTrue(engine.State.IsOver, "Пустая колода гарантирует конец партии.");
+            // Колоды больше нет, поэтому случайная партия не обязана закончиться: проверяем только инварианты.
         }
 
         private static void AssertInvariants(GameState state, GameRules rules)
@@ -102,7 +115,7 @@ namespace Fortuna.Core.Tests
             foreach (var id in new[] { PlayerId.Left, PlayerId.Right })
             {
                 var player = state.GetPlayer(id);
-                Assert.LessOrEqual(player.Hand.Count, rules.MaxHandSize);
+                Assert.LessOrEqual(player.Hand.Count, DefaultCards.CreateSampleHand().Count, "Руки только уменьшаются.");
                 Assert.GreaterOrEqual(player.Mana, 0);
                 Assert.LessOrEqual(player.MaxMana, rules.MaxMana);
             }
