@@ -28,6 +28,7 @@ namespace Fortuna.Game.UI
             public Button Button;
             public Image Background;
             public Outline Outline;
+            public CardFace Face;
         }
 
         private static readonly Vector2 CardSize = CardFace.Size;
@@ -83,10 +84,11 @@ namespace Fortuna.Game.UI
         /// <param name="isPlayable">Можно ли сыграть карту сейчас (хватает маны).</param>
         /// <param name="interactable">Можно ли вообще кликать (свой ход, анимации закончились).</param>
         /// <param name="dimAll">Затемнить всю руку (партия окончена).</param>
-        public void Refresh(Func<CardInstanceId, bool> isPlayable, CardInstanceId selected, bool interactable, bool dimAll = false)
+        public void Refresh(Func<CardInstanceId, bool> isPlayable, CardInstanceId selected, bool interactable, bool dimAll = false, Func<CardInstanceId, int> costOf = null)
         {
             foreach (var slot in _slots)
             {
+                if (costOf != null) slot.Face.SetCost(costOf(slot.Id), slot.Definition.ManaCost);
                 bool dim = dimAll || (interactable && !isPlayable(slot.Id));
                 slot.Background.color = Paper(dim);
                 if (slot.Button != null) slot.Button.interactable = interactable;
@@ -119,7 +121,7 @@ namespace Fortuna.Game.UI
                 button.onClick.AddListener(() => CardClicked?.Invoke(id));
             }
 
-            var slot = new CardSlot { Id = id, Definition = definition, Root = root, Button = button, Background = background, Outline = outline };
+            var slot = new CardSlot { Id = id, Definition = definition, Root = root, Button = button, Background = background, Outline = outline, Face = face };
             if (_zoom)
             {
                 var hover = root.gameObject.AddComponent<CardHover>();

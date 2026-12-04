@@ -198,7 +198,7 @@ namespace Fortuna.Game
             {
                 bool won = e.Winner == _humanSide;
                 _result.Show(won ? $"Раунд {e.RoundNumber}: победа" : $"Раунд {e.RoundNumber}: поражение", _visualConfig.SideColor(e.Winner.Value), score,
-                    limit + $"Раунд {state.RoundNumber}: первым торгуется и ходит {FirstName(_match.Rules.FirstInRound(state.RoundNumber))}.\nДо победы в матче — {_match.Rules.WinsNeeded} раунда.",
+                    limit + $"Раунд {state.RoundNumber}: {(_match.Rules.Experimental.Perks ? "проигравший раунд выбирает перк, он может решить, кто первый." : "первым торгуется и ходит " + FirstName(_match.Rules.FirstInRound(state.RoundNumber)) + ".")}\nДо победы в матче — {_match.Rules.WinsNeeded} раунда.",
                     "Следующий раунд", () => StartCoroutine(BattleToAuction()));
             }
         }

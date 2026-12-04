@@ -18,6 +18,14 @@ namespace Fortuna.Game.UI
         public RectTransform Root { get; private set; }
         public Image Frame { get; private set; }
         public Image Background { get; private set; }
+        public TextMeshProUGUI CostText { get; private set; }
+
+        /// <summary>Показать цену с учётом скидки (Сноровка): зелёная, если дешевле базовой.</summary>
+        public void SetCost(int cost, int baseCost)
+        {
+            CostText.text = cost.ToString();
+            CostText.color = cost < baseCost ? new Color(0.6f, 1f, 0.6f) : Color.white;
+        }
 
         public static CardFace Build(Transform parent, string name, CardData definition, VisualConfig config, PlayerId side)
         {
@@ -35,6 +43,7 @@ namespace Fortuna.Game.UI
             cost.raycastTarget = false;
             var costText = UiFactory.FillText("Value", cost.transform, 32, TextAlignmentOptions.Center, 0f);
             costText.text = definition.ManaCost.ToString();
+            face.CostText = costText;
             costText.fontStyle = FontStyles.Bold;
             costText.outlineWidth = 0f;
 

@@ -159,8 +159,13 @@ namespace Fortuna.Core.Match
             {
                 switch (e)
                 {
+                    case PerkChosen perk:
+                        _pendingNotes.Add($"Перк {perk.Perk} у {perk.Player}" + (perk.Perk == Fortuna.Core.Match.PerkId.Initiative ? $", первым {perk.FirstPlayer}" : ""));
+                        break;
                     case RoundStarted s:
                         Log.Rounds.Add(new RoundLog { Round = s.RoundNumber, Attempt = s.Attempt, FirstPlayer = s.FirstPlayer.ToString() });
+                        foreach (var note in _pendingNotes) Round.Battle.Notes.Add(note);
+                        _pendingNotes.Clear();
                         _roundStart = _auctionStart = now;
                         _battleStarted = false;
                         _units.Clear();
@@ -169,7 +174,7 @@ namespace Fortuna.Core.Match
 
                     // ---------- Аукцион ----------
                     case LotOpened l:
-                        _lot = new LotLog { Lot = l.LotNumber, Card = l.CardId, Opener = l.Opener.ToString() };
+                        _lot = new LotLog { Lot = l.LotNumber, Card = l.CardId + (l.IsSecret ? " [тайный]" : ""), Opener = l.Opener.ToString() };
                         Round?.Auction.Lots.Add(_lot);
                         break;
                     case BidPlaced b:
@@ -260,6 +265,8 @@ namespace Fortuna.Core.Match
         }
 
         /// <summary>Записать заметку в бой текущего раунда (Буря, сужение…).</summary>
+        private readonly List<string> _pendingNotes = new List<string>();
+
         public void Note(string text)
         {
             Round?.Battle.Notes.Add($"T{_turn} {text}");

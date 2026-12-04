@@ -178,7 +178,7 @@ namespace Fortuna.Game.Input
 
             var player = engine.State.GetPlayer(_side);
             _hand.Refresh(id => IsAffordable(player, id), canAct ? _interaction.SelectedCard : CardInstanceId.None, canAct,
-                dimAll: engine.State.IsOver);
+                dimAll: engine.State.IsOver, costOf: id => player.FindInHand(id) is var card && card != null ? player.CostOf(card.Definition) : 0);
             _actions.Refresh(
                 canEndTurn: canAct,
                 canRotate: canAct && _interaction.CanCycleVariant(engine),

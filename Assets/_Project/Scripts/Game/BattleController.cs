@@ -129,6 +129,10 @@ namespace Fortuna.Game
             var s = match.State;
             var text = s.Attempt > 1 ? $"Раунд {s.RoundNumber} (переигровка {s.Attempt - 1})" : $"Раунд {s.RoundNumber}";
             text += $"  ·  Счёт {s.WinsOf(PlayerId.Left)} : {s.WinsOf(PlayerId.Right)}";
+            var battleRules = match.Battle != null ? match.Battle.Rules : match.Rules.Battle;
+            if (match.Rules.Experimental.RoundGrowth)
+                text += "\nМана " + battleRules.FirstPlayerStartingMana + "/" + battleRules.SecondPlayerStartingMana + ", максимум " + battleRules.MaxMana;
+            if (s.ActivePerk != null) text += "\nПерк: " + Game.UI.PerkPanel.NameOf(s.ActivePerk.Perk);
             int limit = match.Rules.Battle.TurnLimit;
             if (limit > 0) text += $"\nХод {turn} / {limit}";
             return text;
