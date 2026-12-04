@@ -56,6 +56,11 @@ namespace Fortuna.Game.Data
         [Min(0)] public int OverhealCap = 3;
         [Tooltip("Убил атакой и выжил — занимает клетку убитого.")]
         public bool OccupyKilledCell;
+        [Tooltip("Стан не действует на генералов.")]
+        public bool StunSparesGenerals;
+        [Tooltip("Сумма бафов атаки юнита не больше потолка ниже.")]
+        public bool BuffAttackLimit;
+        [Min(1)] public int BuffAttackCap = 3;
 
         [Header("Аукцион")]
         [Tooltip("FromZero — ставка набирается с нуля каждый ход торгов; KeepMyLast — в пределах лота с моей прошлой ставки.")]
@@ -108,7 +113,8 @@ namespace Fortuna.Game.Data
                 ShrinkMode = ShrinkMode, ShrinkDamage = ShrinkDamage,
                 ReturnUnitCardOnDeath = ReturnUnitCardOnDeath, MageFewerMinions = MageFewerMinions, MageMinionCount = MageMinionCount,
                 MinionsWait = MinionsWait, MageCrossOnly = MageCrossOnly,
-                Overheal = Overheal, OverhealCap = OverhealCap, OccupyKilledCell = OccupyKilledCell,
+                Overheal = Overheal, OverhealCap = OverhealCap, OccupyKilledCell = OccupyKilledCell, StunSparesGenerals = StunSparesGenerals,
+                BuffAttackLimit = BuffAttackLimit, BuffAttackCap = BuffAttackCap,
                 BidMode = BidMode, SecretLots = SecretLots, SecretLotCount = SecretLotCount,
                 RoundGrowth = RoundGrowth, CoinsPerRound = CoinsPerRound, StartManaPerRound = StartManaPerRound,
                 MaxManaPerRound = MaxManaPerRound, LoserBonusCoins = LoserBonusCoins,

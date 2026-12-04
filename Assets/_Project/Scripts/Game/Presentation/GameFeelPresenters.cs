@@ -95,9 +95,9 @@ namespace Fortuna.Game.Presentation
                 Play(260f * Mathf.Pow(1.26f, _streak), 0.2f);
                 var view = _ctx.FindUnit(e.UnitId);
                 var at = view != null ? view.transform.position : Vector3.zero;
-                Util.FloatingText.Spawn($"×{_streak}", new Color(1f, 0.85f, 0.2f), at + Vector3.up * 2.2f, Config.PopupSeconds * 1.4f, 2.2f);
+                Util.FloatingText.Spawn($"×{_streak}", new Color(1f, 0.85f, 0.2f), at + Vector3.up * 2.2f, Config.StreakSeconds, 3f);
             }
-            yield return new WaitForSecondsRealtime(0.1f); // пауза на убийстве
+            yield return new WaitForSecondsRealtime(Config.KillPauseSeconds); // пауза на убийстве
         }
 
         private IEnumerator Shake(float seconds, float amplitude)

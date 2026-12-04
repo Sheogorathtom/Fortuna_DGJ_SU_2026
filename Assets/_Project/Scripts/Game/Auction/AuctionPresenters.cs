@@ -103,7 +103,7 @@ namespace Fortuna.Game.Auction
 
             yield return Table.RevealLot(e.CardId);
             if (_controller.Match.Rules.Experimental.GameFeel)
-                FloatingText.Spawn("ПРОДАНО", _config.SideColor(e.Winner), Table.LotWorldPosition + Vector3.up * 1.2f, _config.PopupSeconds * 1.5f, 2.5f);
+                FloatingText.Spawn("ПРОДАНО", _config.SideColor(e.Winner), Table.LotWorldPosition + Vector3.up * 1.2f, _config.PopupSeconds * 2.5f, 2.5f);
             if (e.Price > 0) yield return Table.PayCoins(e.Winner, e.Price, Table.LotWorldPosition);
             Hud.SetCoins(e.Winner, e.CoinsAfter);
             yield return Table.AwardLot(e.Winner);

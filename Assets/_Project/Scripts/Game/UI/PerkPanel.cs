@@ -64,6 +64,7 @@ namespace Fortuna.Game.UI
         public void ShowPerks(IReadOnlyList<PerkId> options, ExperimentalRules ex, Action<PerkId> chosen)
         {
             Clear();
+            Open();
             _title.text = "Вы проиграли раунд — выберите перк";
             float width = 440f, gap = 30f;
             float x0 = -(options.Count - 1) * (width + gap) / 2f;
@@ -72,16 +73,15 @@ namespace Fortuna.Game.UI
                 var perk = options[i];
                 AddButton(NameOf(perk) + "\n<size=60%>" + DescriptionOf(perk, ex) + "</size>", new Vector2(x0 + i * (width + gap), -20), new Vector2(width, 260), () => chosen(perk));
             }
-            Open();
         }
 
         public void ShowFirstPlayer(string meName, string foeName, Action<bool> meFirst)
         {
             Clear();
+            Open();
             _title.text = "Инициатива: кто ходит первым?";
             AddButton(meName, new Vector2(-250, -20), new Vector2(440, 200), () => meFirst(true));
             AddButton(foeName, new Vector2(250, -20), new Vector2(440, 200), () => meFirst(false));
-            Open();
         }
 
         public void Close() { Clear(); gameObject.SetActive(false); }

@@ -24,6 +24,8 @@ namespace Fortuna.Game.Util
             floating._text.color = color;
             floating._text.fontSize = 4f * scale;
             floating._text.fontStyle = FontStyles.Bold;
+            floating._text.textWrappingMode = TextWrappingModes.NoWrap;
+            floating._text.overflowMode = TextOverflowModes.Overflow;
             floating._text.alignment = TextAlignmentOptions.Center;
             floating._text.outlineWidth = 0.25f;
             floating._text.outlineColor = Color.black;

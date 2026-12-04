@@ -13,6 +13,11 @@ namespace Fortuna.Core.Rules
         {
             if (amount <= 0 || !target.IsAlive || target.IsGeneral) return;
 
+            var experimental = context.Rules.Experimental;
+            if (experimental.BuffAttackLimit)
+                amount = System.Math.Min(amount, target.Stats.Attack + experimental.BuffAttackCap - target.Attack);
+            if (amount <= 0) return;
+
             target.Attack += amount;
             context.Emit(new UnitAttackChanged(target.Id, amount, target.Attack));
         }

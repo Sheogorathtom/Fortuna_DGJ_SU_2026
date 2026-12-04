@@ -176,7 +176,7 @@ namespace Fortuna.Game
         {
             _battle.Locked = true;
             yield return new WaitUntil(() => !_battle.Events.IsBusy);
-            yield return new WaitForSeconds(_resultDelay);
+            yield return new WaitForSecondsRealtime(_visualConfig.RoundResultDelay);
 
             var state = _match.State;
             string score = $"Счёт  {state.WinsOf(_humanSide)} : {state.WinsOf(_humanSide.Opponent())}";

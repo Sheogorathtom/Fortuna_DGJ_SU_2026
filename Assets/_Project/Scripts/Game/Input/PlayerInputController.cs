@@ -74,7 +74,7 @@ namespace Fortuna.Game.Input
             var experimental = battle.Engine.Rules.Experimental;
             if (experimental.DamagePreview) _preview = PreviewOverlay.Create(canvas, _config);
             if (experimental.OpponentDeckButton)
-                new OpponentCardsPanel(canvas, _config, _side.Opponent(), () => battle.Engine.State.GetPlayer(_side.Opponent()));
+                new OpponentCardsPanel(canvas, _config, _side, side => battle.Engine.State.GetPlayer(side));
             if (battle.Standalone) // в сцене матча итог раунда показывает MatchController
             {
                 _gameOver = GameOverPanel.Create(canvas, _config);

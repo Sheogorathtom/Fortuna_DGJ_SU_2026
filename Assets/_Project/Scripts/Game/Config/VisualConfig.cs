@@ -51,7 +51,7 @@ namespace Fortuna.Game.Config
         [Tooltip("Подсветка колонок, которые исчезнут в конце раунда.")]
         public Color ShrinkWarningColor = new Color(1f, 0.15f, 0.1f, 0.45f);
         [Tooltip("Скорость анимаций боя по умолчанию: 1x, 2x или 3x. Правил не меняет; кнопка на экране переключает.")]
-        [Range(1, 3)] public int DefaultAnimationSpeed = 2;
+        [Range(1, 3)] public int DefaultAnimationSpeed = 1;
         [Tooltip("Во сколько раз ускоряется текущая анимация по клику (пропуск).")]
         [Range(4f, 40f)] public float SkipSpeed = 16f;
 
@@ -101,6 +101,9 @@ namespace Fortuna.Game.Config
         public Color AttackBadgeColor = new Color(1f, 0.85f, 0.2f);
         public Color HpBadgeColor = new Color(1f, 0.3f, 0.3f);
         [Header("Game feel (FIXES_v2 §7.5, только при включённом переключателе)")]
+        [Min(0f)] public float KillPauseSeconds = 0.3f;
+        [Min(0.5f)] public float StreakSeconds = 2.5f;
+        [Min(0f)] public float RoundResultDelay = 1.8f;
         [Range(0f, 1f)] public float GameFeelVolume = 0.4f;
         public bool GameFeelMute;
         [Tooltip("Красные края и сердцебиение: Буря идёт, а у генерала HP не больше этого.")] [Min(1)] public int GameFeelLowHp = 8;

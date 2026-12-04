@@ -14,6 +14,7 @@ namespace Fortuna.Core.Rules
         public static void Stun(GameContext context, Unit target, int turns, UnitId sourceId)
         {
             if (turns <= 0 || !target.IsAlive) return;
+            if (target.IsGeneral && context.Rules.Experimental.StunSparesGenerals) return;
 
             int duration = turns + (target.Owner == context.State.CurrentPlayer ? 1 : 0);
             if (duration <= target.StunnedTurns) return;

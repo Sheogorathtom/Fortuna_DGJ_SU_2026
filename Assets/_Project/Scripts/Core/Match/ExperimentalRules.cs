@@ -60,6 +60,11 @@ namespace Fortuna.Core.Match
         public int OverhealCap = 3;
         /// <summary>Убил атакой и выжил — занимает клетку убитого.</summary>
         public bool OccupyKilledCell;
+        /// <summary>Стан не действует на генералов (в том числе в области).</summary>
+        public bool StunSparesGenerals;
+        /// <summary>Сумма бафов атаки юнита не больше BuffAttackCap (как потолок лечения).</summary>
+        public bool BuffAttackLimit;
+        public int BuffAttackCap = 3;
 
         // ---------- Аукцион ----------
         public BidMode BidMode = BidMode.FromZero;
@@ -99,7 +104,7 @@ namespace Fortuna.Core.Match
             var copy = Clone();
             copy.Storm = copy.Shrink = true;
             copy.ReturnUnitCardOnDeath = copy.MageFewerMinions = copy.MinionsWait = copy.MageCrossOnly = true;
-            copy.Overheal = copy.OccupyKilledCell = true;
+            copy.Overheal = copy.OccupyKilledCell = copy.StunSparesGenerals = copy.BuffAttackLimit = true;
             copy.BidMode = BidMode.KeepMyLast;
             copy.SecretLots = true;
             copy.RoundGrowth = copy.Perks = true;
@@ -113,7 +118,7 @@ namespace Fortuna.Core.Match
             var copy = Clone();
             copy.Storm = copy.Shrink = false;
             copy.ReturnUnitCardOnDeath = copy.MageFewerMinions = copy.MinionsWait = copy.MageCrossOnly = false;
-            copy.Overheal = copy.OccupyKilledCell = false;
+            copy.Overheal = copy.OccupyKilledCell = copy.StunSparesGenerals = copy.BuffAttackLimit = false;
             copy.BidMode = BidMode.FromZero;
             copy.SecretLots = false;
             copy.RoundGrowth = copy.Perks = false;
@@ -124,7 +129,7 @@ namespace Fortuna.Core.Match
         /// <summary>Включена хотя бы одна механика, меняющая правила.</summary>
         public bool AnyRuleChange =>
             Storm || Shrink || ReturnUnitCardOnDeath || MageFewerMinions || MinionsWait || MageCrossOnly
-            || Overheal || OccupyKilledCell || BidMode != BidMode.FromZero || SecretLots || RoundGrowth || Perks;
+            || Overheal || OccupyKilledCell || StunSparesGenerals || BuffAttackLimit || BidMode != BidMode.FromZero || SecretLots || RoundGrowth || Perks;
 
         public ExperimentalRules Clone() => (ExperimentalRules)MemberwiseClone();
 
