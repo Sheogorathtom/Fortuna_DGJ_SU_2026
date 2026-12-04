@@ -108,11 +108,11 @@
 | 1.1 Карты кончаются | ✅ этап 1 | `GameEngine.StartBattle` клал в руку все 7 карт, `PlayCardCommand` удалял сыгранную насовсем, добора не было | Колода стороны (`PlayerState.Deck`), рука `HandSize` = 4, добор в начале своего хода (`DrawHandHook` → `HandRules.FillHand`), сыгранная карта сразу в колоду | `Core/Model/PlayerState.cs`, `GameRules.cs`, `Core/Engine/GameEngine.cs`, `Core/Commands/PlayCardCommand.cs`, `Core/Rules/HandRules.cs`, `Core/Turns/DrawHandHook.cs`, `TurnSystem.cs`, `Game/Data/MatchConfig.cs` |
 | 1.2 Призыв мага | ✅ этап 1 | `SummonEffect.Apply` перебирал только клетки «плюса» и пропускал занятые | Занятые/заграничные клетки плюса заменяются случайными свободными из 8 вокруг мага, всего ≤ `SummonCount` | `Core/Effects/SummonEffect.cs`, `Game/Data/CardDefinition.cs`, `Game/UI/CardText.cs` |
 | 1.3 Ставки | ✅ этап 1 | `AuctionBidInput.Total` = `CurrentBid + Raise`: ставка соперника подставлялась в свою, кнопки прибавляли к ней | Набор с 0, кнопки набирают полную ставку, `CheckPlace` → окно с объяснением | `Core/Interaction/AuctionBidInput.cs`, `Game/Auction/AuctionInputController.cs`, `AuctionHud.cs` |
-| 2.5 Сила по области | этап 2 | — | — | — |
-| 2.4 Баф атаки | этап 2 | — | — | — |
+| 2.5 Сила по области | ✅ этап 2 | Урон/лечение одинаковы для любой формы | Точка 3, линия/диагональ/3×3 — 2, всё поле — 1 (огненный шар и лечение); лечение Хилера при призыве остаётся 2. Числа в ассетах карт | `Core/Cards/DefaultCards.cs`, `Data/Cards/*.asset` |
+| 2.4 Баф атаки | ✅ этап 2 | Не было эффекта | Карты «Баф +2» (2 маны) и «Баф +3» (3 маны): один юнит, свой или вражеский, не генерал; +атака до конца боя, бафы складываются. В пуле 11 способностей, на аукцион 8 | `Core/Effects/AttackBuffEffect.cs`, `Core/Rules/BuffRules.cs`, `Core/Cards/TargetRequirement.cs` (`NonGeneralUnit`), `GameEvents.cs` (`UnitAttackChanged`), `Game/Data/CardDefinition.cs`, `UnitPresenters.cs`, `UnitView.cs`, `CardText.cs`, `Data/Cards/BuffAttack2/3.asset`, `AbilityPool.asset` |
 | 2.1 / 2.2 Подсветка, стрелка, камера 45° | этап 3 | — | — | — |
 | 2.3 Карта крупным планом | этап 4 | — | — | — |
 
 **Открытые вопросы итерации 2** (до ответа код этапов 2–3 по ним не писать):
 - В5 против §2.1: у врага показывать только ходы или ещё зону атаки (бледнее)?
-- В9 против §2.4: можно ли бафать генералов?
+- ~~В9 против §2.4: можно ли бафать генералов?~~ Ответ: нельзя.

@@ -23,9 +23,10 @@ MonoBehaviour:
   Shape: 4
   Effects:
   - Kind: 1
-    Amount: 3
+    Amount: 2
     SummonId: mage-minion
     SummonHp: 1
     SummonAttack: 1
     SummonMoveRange: 2
     SummonActsImmediately: 1
+    SummonCount: 4

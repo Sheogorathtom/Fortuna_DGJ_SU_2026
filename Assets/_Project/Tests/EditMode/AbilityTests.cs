@@ -25,13 +25,13 @@ namespace Fortuna.Core.Tests
         // ---------- Фаербол ----------
 
         [Test]
-        public void FireballPoint_Deals4_ToUnitInCell_IncludingGeneral()
+        public void FireballPoint_Deals3_ToUnitInCell_IncludingGeneral()
         {
             var engine = Setup();
             var result = engine.CastNew(PlayerId.Left, CardIds.FireballPoint, 8, 2);
 
             result.AssertAccepted();
-            Assert.AreEqual(21, engine.State.GetGeneral(PlayerId.Right).Hp);
+            Assert.AreEqual(22, engine.State.GetGeneral(PlayerId.Right).Hp, "Точка — 3 урона (итерация 2 §2.5).");
             Assert.AreEqual(4, engine.State.GetPlayer(PlayerId.Left).Mana);
             CollectionAssert.AreEqual(new[] { P(8, 2) }, result.Events.OfType<CardPlayed>().Single().Area);
         }
@@ -48,7 +48,7 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void FireballColumn_Deals3_ToWholeColumn_OwnAndEnemy()
+        public void FireballColumn_Deals2_ToWholeColumn_OwnAndEnemy()
         {
             var engine = Setup();
             var mine = engine.Spawn(PlayerId.Left, 4, 0, Healer);
@@ -57,8 +57,8 @@ namespace Fortuna.Core.Tests
 
             engine.CastNew(PlayerId.Left, CardIds.FireballColumn, 4, 2).AssertAccepted();
 
-            Assert.IsFalse(engine.State.TryGetUnit(mine.Id, out _), "Свой юнит тоже получает урон.");
-            Assert.IsFalse(engine.State.TryGetUnit(enemy.Id, out _));
+            Assert.AreEqual(1, mine.Hp, "Свой юнит тоже получает урон; линия — 2 (итерация 2 §2.5).");
+            Assert.AreEqual(1, enemy.Hp);
             Assert.AreEqual(3, aside.Hp);
         }
 
@@ -120,7 +120,7 @@ namespace Fortuna.Core.Tests
             engine.CastNew(PlayerId.Left, CardIds.HealDiagonal, 4, 2, DiagonalShape.Falling).AssertAccepted();
 
             Assert.AreEqual(1, rising.Hp);
-            Assert.AreEqual(4, falling.Hp);
+            Assert.AreEqual(3, falling.Hp, "Линия лечит на 2 (итерация 2 §2.5).");
         }
 
         [Test]
@@ -133,7 +133,7 @@ namespace Fortuna.Core.Tests
             var result = engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, CardIds.HealBoard));
 
             result.AssertAccepted();
-            Assert.AreEqual(22, engine.State.GetGeneral(PlayerId.Left).Hp);
+            Assert.AreEqual(21, engine.State.GetGeneral(PlayerId.Left).Hp, "Всё поле лечит на 1 (итерация 2 §2.5).");
             Assert.AreEqual(25, engine.State.GetGeneral(PlayerId.Right).Hp);
             Assert.AreEqual(45, result.Events.OfType<CardPlayed>().Single().Area.Count);
             Assert.AreEqual(2, engine.State.GetPlayer(PlayerId.Left).Mana);
@@ -163,12 +163,12 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void AllNineAbilities_AreInDefaultCatalog()
+        public void AllElevenAbilities_AreInDefaultCatalog()
         {
             var catalog = DefaultCards.CreateCatalog();
             foreach (var id in CardIds.Abilities)
                 Assert.AreEqual(CardKind.Spell, catalog.Get(id).Kind, id);
-            Assert.AreEqual(9, CardIds.Abilities.Count);
+            Assert.AreEqual(11, CardIds.Abilities.Count, "9 из GDD + 2 бафа атаки (итерация 2 §2.4).");
         }
     }
 }

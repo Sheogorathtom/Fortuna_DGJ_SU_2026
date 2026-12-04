@@ -48,8 +48,8 @@ namespace Fortuna.Core.Tests
             var abilities = deck.Cards.Where(c => !rules.IsUnit(c)).ToList();
             Assert.AreEqual(8, abilities.Count);
             Assert.AreEqual(8, abilities.Distinct().Count(), "Способности на аукционе все разные.");
-            Assert.AreEqual(1, deck.ExcludedAbilities.Count);
-            CollectionAssert.DoesNotContain(abilities, deck.ExcludedAbilities[0]);
+            Assert.AreEqual(3, deck.ExcludedAbilities.Count, "8 из 11 на аукционе, 3 вне его.");
+            foreach (var excluded in deck.ExcludedAbilities) CollectionAssert.DoesNotContain(abilities, excluded);
         }
 
         [Test]

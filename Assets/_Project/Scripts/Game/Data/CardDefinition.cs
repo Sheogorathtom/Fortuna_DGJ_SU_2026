@@ -28,7 +28,7 @@ namespace Fortuna.Game.Data
         [Min(0)] public int MoveRange = 2;
 
         [Header("Цель и форма")]
-        [Tooltip("Cell — любая клетка; FriendlyUnit — свой юнит (Хилер); None — от клетки призыва или всё поле.")]
+        [Tooltip("Cell — любая клетка; FriendlyUnit — свой юнит (Хилер); NonGeneralUnit — любой юнит, кроме генералов (баф); None — от клетки призыва или всё поле.")]
         public TargetKind Target = TargetKind.None;
         [Tooltip("Область, к клеткам которой применяются эффекты. None — эффектов нет.")]
         public ShapeKind Shape = ShapeKind.None;
@@ -85,6 +85,8 @@ namespace Fortuna.Game.Data
         Heal,
         Stun,
         Summon,
+        /// <summary>Баф атаки на Amount (итерация 2 §2.4); генералов не бафает.</summary>
+        AttackBuff,
     }
 
     /// <summary>Эффект в данных. Новый эффект ядра = новое значение EffectKind + ветка в ToEffect.</summary>
@@ -92,7 +94,7 @@ namespace Fortuna.Game.Data
     public sealed class EffectEntry
     {
         public EffectKind Kind;
-        [Tooltip("Урон / лечение; для стана — сколько своих ходов пропускает цель.")]
+        [Tooltip("Урон / лечение / прибавка атаки; для стана — сколько своих ходов пропускает цель.")]
         [Min(0)] public int Amount = 2;
 
         [Header("Только для Summon")]
@@ -111,6 +113,7 @@ namespace Fortuna.Game.Data
                 case EffectKind.Damage: return new DamageEffect(Amount);
                 case EffectKind.Heal: return new HealEffect(Amount);
                 case EffectKind.Stun: return new StunEffect(Amount);
+                case EffectKind.AttackBuff: return new AttackBuffEffect(Amount);
                 case EffectKind.Summon:
                     return new SummonEffect(new UnitStats(SummonId, SummonHp, SummonAttack, SummonMoveRange), SummonActsImmediately, SummonCount);
                 default: throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "Unknown effect kind.");

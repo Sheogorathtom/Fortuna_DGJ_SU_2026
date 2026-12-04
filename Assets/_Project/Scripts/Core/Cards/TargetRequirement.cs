@@ -8,6 +8,8 @@ namespace Fortuna.Core.Cards
         Cell,
         /// <summary>Свой юнит или генерал (лечение Хилера при призыве).</summary>
         FriendlyUnit,
+        /// <summary>Любой юнит, свой или вражеский, кроме генералов (баф атаки, итерация 2 §2.4).</summary>
+        NonGeneralUnit,
     }
 
     /// <summary>
@@ -19,6 +21,7 @@ namespace Fortuna.Core.Cards
         public static readonly TargetRequirement None = new TargetRequirement(TargetKind.None);
         public static readonly TargetRequirement AnyCell = new TargetRequirement(TargetKind.Cell);
         public static readonly TargetRequirement FriendlyUnit = new TargetRequirement(TargetKind.FriendlyUnit);
+        public static readonly TargetRequirement NonGeneralUnit = new TargetRequirement(TargetKind.NonGeneralUnit);
 
         public TargetKind Kind { get; }
         public bool IsRequired => Kind != TargetKind.None;
@@ -31,6 +34,7 @@ namespace Fortuna.Core.Cards
             {
                 case TargetKind.Cell: return AnyCell;
                 case TargetKind.FriendlyUnit: return FriendlyUnit;
+                case TargetKind.NonGeneralUnit: return NonGeneralUnit;
                 default: return None;
             }
         }
@@ -46,6 +50,11 @@ namespace Fortuna.Core.Cards
                 {
                     var unit = state.GetUnitAt(cell);
                     return unit != null && unit.IsAlive && unit.Owner == caster;
+                }
+                case TargetKind.NonGeneralUnit:
+                {
+                    var unit = state.GetUnitAt(cell);
+                    return unit != null && unit.IsAlive && !unit.IsGeneral;
                 }
                 default:
                     return false;

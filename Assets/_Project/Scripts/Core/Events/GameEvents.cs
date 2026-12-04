@@ -107,6 +107,23 @@ namespace Fortuna.Core.Events
         public override string ToString() => $"UnitHealed {UnitId} +{Amount} (hp {HpAfter})";
     }
 
+    /// <summary>Атака юнита изменилась (баф). Delta — на сколько, AttackAfter — итог.</summary>
+    public sealed class UnitAttackChanged : IGameEvent
+    {
+        public UnitId UnitId { get; }
+        public int Delta { get; }
+        public int AttackAfter { get; }
+
+        public UnitAttackChanged(UnitId unitId, int delta, int attackAfter)
+        {
+            UnitId = unitId;
+            Delta = delta;
+            AttackAfter = attackAfter;
+        }
+
+        public override string ToString() => $"UnitAttackChanged {UnitId} {Delta:+#;-#;0} (atk {AttackAfter})";
+    }
+
     /// <summary>Юнит оглушён на Turns своих ходов (включая текущий, если оглушён в свой ход).</summary>
     public sealed class UnitStunned : IGameEvent
     {

@@ -167,6 +167,7 @@ namespace Fortuna.Game.UI
                 case DamageEffect _: return WithAlpha(_config.DamageTextColor * 0.85f, 1f);
                 case HealEffect _: return WithAlpha(_config.HealTextColor * 0.7f, 1f);
                 case StunEffect _: return WithAlpha(_config.StunColor * 0.85f, 1f);
+                case AttackBuffEffect _: return WithAlpha(_config.AttackBadgeColor * 0.85f, 1f);
                 default: return WithAlpha(_config.HighlightArea, 1f);
             }
         }

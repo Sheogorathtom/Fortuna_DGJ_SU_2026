@@ -34,6 +34,7 @@ namespace Fortuna.Game.UI
                     ? $"При призыве лечит {heal.Amount} своему юниту"
                     : $"Лечит {heal.Amount}: {area}";
                 case StunEffect _: return $"Оглушение: {area}";
+                case AttackBuffEffect buff: return $"+{buff.Amount} атаки юниту (не генералу), до конца боя";
                 case SummonEffect summon: return $"Призывает до {summon.Count} миньонов {summon.Stats.Attack}/{summon.Stats.MaxHp} вокруг";
                 default: return effect.GetType().Name;
             }

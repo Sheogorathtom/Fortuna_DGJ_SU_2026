@@ -166,6 +166,7 @@ namespace Fortuna.Game.Auction
                 case DamageEffect _: return config.DamageTextColor * 0.85f;
                 case HealEffect _: return config.HealTextColor * 0.7f;
                 case StunEffect _: return config.StunColor * 0.85f;
+                case AttackBuffEffect _: return config.AttackBadgeColor * 0.85f;
                 default: return config.HighlightArea;
             }
         }

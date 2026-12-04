@@ -29,3 +29,4 @@ MonoBehaviour:
     SummonAttack: 1
     SummonMoveRange: 2
     SummonActsImmediately: 1
+    SummonCount: 4

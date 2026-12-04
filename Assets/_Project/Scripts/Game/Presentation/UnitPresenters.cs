@@ -21,6 +21,7 @@ namespace Fortuna.Game.Presentation
             player.On<UnitAttacked>(OnAttacked);
             player.On<UnitDamaged>(OnDamaged);
             player.On<UnitHealed>(OnHealed);
+            player.On<UnitAttackChanged>(OnAttackChanged);
             player.On<UnitDied>(OnDied);
             player.On<UnitStunned>(OnStunned);
             player.On<UnitStunEnded>(e => _ctx.FindUnit(e.UnitId)?.SetStunned(false));
@@ -89,6 +90,16 @@ namespace Fortuna.Game.Presentation
 
             view.SetHp(e.HpAfter);
             FloatingText.Spawn($"+{e.Amount}", _ctx.Config.HealTextColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
+            yield return new WaitForSeconds(_ctx.Config.HitSeconds);
+        }
+
+        private IEnumerator OnAttackChanged(UnitAttackChanged e)
+        {
+            var view = _ctx.FindUnit(e.UnitId);
+            if (view == null) yield break;
+
+            view.SetAttack(e.AttackAfter);
+            FloatingText.Spawn($"+{e.Delta} АТК", _ctx.Config.AttackBadgeColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
             yield return new WaitForSeconds(_ctx.Config.HitSeconds);
         }
 

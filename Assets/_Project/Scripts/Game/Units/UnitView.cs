@@ -128,6 +128,8 @@ namespace Fortuna.Game.Units
 
         public void SetHp(int hp) => _hpText.text = hp.ToString();
 
+        public void SetAttack(int attack) => _attackText.text = attack.ToString();
+
         /// <summary>Значок «СТАН» над плашками юнита.</summary>
         public void SetStunned(bool stunned) => _stunText.gameObject.SetActive(stunned);
 

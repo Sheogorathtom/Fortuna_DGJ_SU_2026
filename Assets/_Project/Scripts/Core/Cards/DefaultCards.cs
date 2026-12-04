@@ -23,6 +23,8 @@ namespace Fortuna.Core.Cards
         public const string StunPoint = "stun-point";
         public const string StunRow = "stun-row";
         public const string StunSquare = "stun-square";
+        public const string BuffAttack2 = "buff-attack-2";
+        public const string BuffAttack3 = "buff-attack-3";
 
         public static readonly IReadOnlyList<string> Units = new[] { Minion, Healer, Mage };
 
@@ -31,11 +33,12 @@ namespace Fortuna.Core.Cards
             FireballPoint, FireballColumn, FireballSquare,
             HealPoint, HealDiagonal, HealBoard,
             StunPoint, StunRow, StunSquare,
+            BuffAttack2, BuffAttack3,
         };
     }
 
     /// <summary>
-    /// Карты из GDD §4 (юниты и пул способностей) — значения по умолчанию для тестов и запуска без ассетов.
+    /// Карты из GDD §4 (юниты и пул способностей) с правками итерации 2: урон и лечение по области 3 / 2 / 1 (§2.5), баф атаки (§2.4) — значения по умолчанию для тестов и запуска без ассетов.
     /// В игре их задают ассеты в Inspector; код правил от этих чисел не зависит.
     /// </summary>
     public static class DefaultCards
@@ -57,17 +60,20 @@ namespace Fortuna.Core.Cards
                 TargetRequirement.None, new CrossShape(),
                 new SummonEffect(MageMinionStats, actsImmediately: true)),
 
-            CardData.CreateSpell(CardIds.FireballPoint, "Фаербол: точка", 2, TargetRequirement.AnyCell, new PointShape(), new DamageEffect(4)),
-            CardData.CreateSpell(CardIds.FireballColumn, "Фаербол: вертикаль", 3, TargetRequirement.AnyCell, new ColumnShape(), new DamageEffect(3)),
+            CardData.CreateSpell(CardIds.FireballPoint, "Фаербол: точка", 2, TargetRequirement.AnyCell, new PointShape(), new DamageEffect(3)),
+            CardData.CreateSpell(CardIds.FireballColumn, "Фаербол: вертикаль", 3, TargetRequirement.AnyCell, new ColumnShape(), new DamageEffect(2)),
             CardData.CreateSpell(CardIds.FireballSquare, "Фаербол: 3×3", 4, TargetRequirement.AnyCell, new SquareShape(1), new DamageEffect(2)),
 
-            CardData.CreateSpell(CardIds.HealPoint, "Хил: точка", 2, TargetRequirement.AnyCell, new PointShape(), new HealEffect(4)),
-            CardData.CreateSpell(CardIds.HealDiagonal, "Хил: диагональ", 3, TargetRequirement.AnyCell, new DiagonalShape(), new HealEffect(3)),
-            CardData.CreateSpell(CardIds.HealBoard, "Хил: всё поле", 4, TargetRequirement.None, new WholeBoardShape(), new HealEffect(2)),
+            CardData.CreateSpell(CardIds.HealPoint, "Хил: точка", 2, TargetRequirement.AnyCell, new PointShape(), new HealEffect(3)),
+            CardData.CreateSpell(CardIds.HealDiagonal, "Хил: диагональ", 3, TargetRequirement.AnyCell, new DiagonalShape(), new HealEffect(2)),
+            CardData.CreateSpell(CardIds.HealBoard, "Хил: всё поле", 4, TargetRequirement.None, new WholeBoardShape(), new HealEffect(1)),
 
             CardData.CreateSpell(CardIds.StunPoint, "Стан: точка", 2, TargetRequirement.AnyCell, new PointShape(), new StunEffect(1)),
             CardData.CreateSpell(CardIds.StunRow, "Стан: горизонталь", 3, TargetRequirement.AnyCell, new RowShape(), new StunEffect(1)),
             CardData.CreateSpell(CardIds.StunSquare, "Стан: 3×3", 4, TargetRequirement.AnyCell, new SquareShape(1), new StunEffect(1)),
+
+            CardData.CreateSpell(CardIds.BuffAttack2, "Баф: +2 атаки", 2, TargetRequirement.NonGeneralUnit, new PointShape(), new AttackBuffEffect(2)),
+            CardData.CreateSpell(CardIds.BuffAttack3, "Баф: +3 атаки", 3, TargetRequirement.NonGeneralUnit, new PointShape(), new AttackBuffEffect(3)),
         });
 
         /// <summary>Пример руки из 7 карт (3 юнита + 4 способности) для тестов и отладки, пока руки не приходят из аукциона.</summary>
