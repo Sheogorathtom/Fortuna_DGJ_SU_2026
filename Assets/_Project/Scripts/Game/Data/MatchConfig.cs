@@ -79,6 +79,21 @@ namespace Fortuna.Game.Data
         public AuctionBidderWeights AuctionBot = new AuctionBidderWeights();
         public BotWeights BattleBot = new BotWeights();
 
+        [Header("Механики FIXES_v2")]
+        [Tooltip("Classic — всё новое выключено (как раньше); Experimental — всё включено; Custom — галочки ниже по отдельности. Читается при старте матча.")]
+        public MechanicsProfile Profile = MechanicsProfile.Classic;
+        public ExperimentalSettings Experimental = new ExperimentalSettings();
+
+        [Header("Лог партии (FIXES_v2 §10)")]
+        [Tooltip("Писать лог каждой катки: в редакторе MatchLogs/ в корне проекта, в сборке — persistentDataPath/MatchLogs.")]
+        public bool LogEnabled = true;
+        [Tooltip("Цель по времени аукциона (мин) — в логе отметка, если вышли за неё.")]
+        [Min(0f)] public float AuctionTargetMinutes = 3f;
+        [Tooltip("Цель по времени боя (мин).")]
+        [Min(0f)] public float BattleTargetMinutes = 6f;
+        [Tooltip("Максимум боя (мин).")]
+        [Min(0f)] public float BattleMaxMinutes = 8f;
+
         public IEnumerable<CardDefinition> AbilityCards =>
             AbilityPool != null ? AbilityPool.Abilities.Where(c => c != null) : Enumerable.Empty<CardDefinition>();
 
@@ -92,6 +107,7 @@ namespace Fortuna.Game.Data
                 Round1First = Round1First,
                 Auction = ToAuctionRules(),
                 Battle = ToBattleRules(),
+                Experimental = ToExperimentalRules(),
             };
             rules.Validate();
             return rules;
@@ -136,6 +152,9 @@ namespace Fortuna.Game.Data
             rules.Validate();
             return rules;
         }
+
+        /// <summary>Механики FIXES_v2 с учётом профиля.</summary>
+        public ExperimentalRules ToExperimentalRules() => (Experimental ?? new ExperimentalSettings()).ToRules(Profile);
 
         /// <summary>Каталог карт ядра (для бота аукциона и описаний).</summary>
         public CardCatalog CreateCatalog() => new CardCatalog(AllCards.Select(c => c.ToData()));

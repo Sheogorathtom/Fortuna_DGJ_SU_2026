@@ -43,7 +43,14 @@ namespace Fortuna.Core.Match
         /// <summary>Источник зёрен для аукционов и боёв — весь матч детерминирован одним seed.</summary>
         public GameRandom Random { get; }
 
-        internal MatchState(int seed) => Random = new GameRandom(seed);
+        /// <summary>Зерно матча (для лога и повтора).</summary>
+        public int Seed { get; }
+
+        internal MatchState(int seed)
+        {
+            Seed = seed;
+            Random = new GameRandom(seed);
+        }
 
         public int WinsOf(PlayerId player) => _wins[(int)player];
         internal void AddWin(PlayerId player) => _wins[(int)player]++;
@@ -65,6 +72,9 @@ namespace Fortuna.Core.Match
         /// <summary>Бой текущего раунда (null до BeginBattle).</summary>
         public GameEngine Battle { get; private set; }
 
+        /// <summary>Каждая пачка событий матча, аукциона и боя — по порядку (для лога партии).</summary>
+        public event Action<IReadOnlyList<IGameEvent>> Emitted;
+
         public MatchEngine(MatchRules rules, int? seed = null)
         {
             Rules = rules ?? throw new ArgumentNullException(nameof(rules));
@@ -80,17 +90,19 @@ namespace Fortuna.Core.Match
             State.RoundNumber = 1;
             State.Attempt = 1;
             StartRound(events);
-            return events;
+            return Emit(events);
         }
 
         public CommandResult Execute(IAuctionCommand command)
         {
             if (State.Phase != MatchPhase.Auction) return WrongPhase(MatchPhase.Auction);
             var result = Auction.Execute(command);
-            if (!result.IsAccepted || !Auction.State.IsOver) return result;
+            if (!result.IsAccepted) return result;
+            if (!Auction.State.IsOver) { Emit(result.Events); return result; }
 
             var events = result.Events.ToList();
             CompleteAuction(events);
+            Emit(events);
             return CommandResult.Accepted(events);
         }
 
@@ -103,17 +115,19 @@ namespace Fortuna.Core.Match
             var setup = new BattleSetup(State.FirstPlayer, Auction.CardsOf(PlayerId.Left).ToList(), Auction.CardsOf(PlayerId.Right).ToList());
             var events = Battle.StartBattle(setup).ToList();
             CheckBattleOver(events); // на случай вырожденных правил
-            return events;
+            return Emit(events);
         }
 
         public CommandResult Execute(ICommand command)
         {
             if (State.Phase != MatchPhase.Battle) return WrongPhase(MatchPhase.Battle);
             var result = Battle.Execute(command);
-            if (!result.IsAccepted || !Battle.State.IsOver) return result;
+            if (!result.IsAccepted) return result;
+            if (!Battle.State.IsOver) { Emit(result.Events); return result; }
 
             var events = result.Events.ToList();
             CheckBattleOver(events);
+            Emit(events);
             return CommandResult.Accepted(events);
         }
 
@@ -123,6 +137,12 @@ namespace Fortuna.Core.Match
             if (State.Phase != MatchPhase.RoundComplete) throw new InvalidOperationException($"Cannot start next round in phase {State.Phase}.");
             var events = new List<IGameEvent>();
             StartRound(events);
+            return Emit(events);
+        }
+
+        private IReadOnlyList<IGameEvent> Emit(IReadOnlyList<IGameEvent> events)
+        {
+            if (events.Count > 0) Emitted?.Invoke(events);
             return events;
         }
 

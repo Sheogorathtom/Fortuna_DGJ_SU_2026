@@ -5,6 +5,7 @@
         "Fortuna.Core",
         "Fortuna.AI",
         "Fortuna.Game",
+        "Fortuna.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

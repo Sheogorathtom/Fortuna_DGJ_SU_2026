@@ -1,0 +1,20 @@
+{
+    "name": "Fortuna.Editor",
+    "rootNamespace": "Fortuna.EditorTools",
+    "references": [
+        "Fortuna.Core",
+        "Fortuna.AI",
+        "Fortuna.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

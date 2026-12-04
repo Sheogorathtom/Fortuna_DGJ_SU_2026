@@ -8,6 +8,7 @@ using Fortuna.Game.Board;
 using Fortuna.Game.Bot;
 using Fortuna.Game.Config;
 using Fortuna.Game.Data;
+using Fortuna.Game.Debugging;
 using Fortuna.Game.Input;
 using Fortuna.Game.Presentation;
 using Fortuna.Game.UI;
@@ -60,6 +61,10 @@ namespace Fortuna.Game
         /// <summary>Идёт переход между фазами.</summary>
         public bool InTransition { get; private set; }
 
+        private MatchLogWriter _logWriter;
+
+        private void OnDestroy() => _logWriter?.Flush();
+
         private void Start()
         {
             if (_visualConfig == null || _camera == null)
@@ -76,6 +81,7 @@ namespace Fortuna.Game
 
             var rules = _config != null ? _config.ToMatchRules() : new MatchRules();
             _match = new MatchEngine(rules, _seed == 0 ? (int?)null : _seed);
+            if (_config != null && _config.LogEnabled) _logWriter = new MatchLogWriter(_match, _config); // до Start(): первые события тоже в лог
             StartCoroutine(ShowAuction(_match.Start(), slideIn: false));
         }
 

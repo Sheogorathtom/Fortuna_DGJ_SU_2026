@@ -20,6 +20,9 @@ namespace Fortuna.Core.Match
         public AuctionRules Auction { get; set; } = new AuctionRules();
         public GameRules Battle { get; set; } = new GameRules();
 
+        /// <summary>Экспериментальные механики FIXES_v2 (всё выключено — как раньше).</summary>
+        public ExperimentalRules Experimental { get; set; } = ExperimentalRules.Classic();
+
         /// <summary>Кто первый в раунде roundNumber (1, 2, 3…).</summary>
         public PlayerId FirstInRound(int roundNumber) =>
             roundNumber % 2 == 1 ? Round1First : Round1First.Opponent();
@@ -28,6 +31,8 @@ namespace Fortuna.Core.Match
         {
             if (WinsNeeded <= 0) throw new InvalidOperationException("WinsNeeded must be positive.");
             if (Auction == null || Battle == null) throw new InvalidOperationException("Auction and battle rules are required.");
+            if (Experimental == null) throw new InvalidOperationException("Experimental rules are required.");
+            Experimental.Validate();
             Auction.Validate();
             Battle.Validate();
             Auction.ValidateAgainst(Battle.Cards);

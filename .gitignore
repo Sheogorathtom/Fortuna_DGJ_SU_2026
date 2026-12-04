@@ -4,6 +4,7 @@
 # Editor screenshots captured by Unity MCP during checks
 /Assets/Screenshots/
 /Assets/Screenshots.meta
+/MatchLogs/
 
 # This .gitignore file should be placed at the root of your Unity project directory
 #
