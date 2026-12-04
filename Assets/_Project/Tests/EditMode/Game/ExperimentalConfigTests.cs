@@ -69,6 +69,8 @@ namespace Fortuna.Game.Tests
                 config.Profile = MechanicsProfile.Custom;
                 config.Experimental.Storm = true;
                 config.Experimental.MageFewerMinions = true;
+                config.Experimental.Shrink = false;
+                config.Experimental.Overheal = false;
                 var rules = config.ToExperimentalRules();
                 Assert.IsTrue(rules.Storm);
                 Assert.IsTrue(rules.MageFewerMinions);
