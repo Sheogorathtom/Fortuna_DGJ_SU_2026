@@ -55,6 +55,9 @@ namespace Fortuna.Core.Engine
             foreach (PlayerId player in new[] { PlayerId.Left, PlayerId.Right })
             {
                 var general = State.SpawnUnit(player, Rules.GeneralStats, Rules.GetGeneralStart(player), summoningSick: false);
+                int bonusHp = Rules.BonusGeneralHp[(int)player];
+                if (bonusHp > 0) { general.MaxHp += bonusHp; general.Hp += bonusHp; } // Крепость: к максимуму и текущему HP
+                State.GetPlayer(player).AbilityDiscount = Rules.AbilityDiscount[(int)player];
                 context.Emit(new UnitSpawned(general.Id, player, general.DefinitionId, general.Position, general.Hp, general.Attack));
             }
 

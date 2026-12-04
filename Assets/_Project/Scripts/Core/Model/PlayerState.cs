@@ -43,6 +43,13 @@ namespace Fortuna.Core
             _deck = deck;
         }
 
+        /// <summary>Скидка перка «Сноровка» на первую способность (0 — нет или уже потрачена).</summary>
+        public int AbilityDiscount { get; internal set; }
+
+        /// <summary>Сколько маны стоит карта этой стороне сейчас (с учётом скидки на способность).</summary>
+        public int CostOf(Cards.CardData card) =>
+            card.Kind == Cards.CardKind.Spell && AbilityDiscount > 0 ? System.Math.Max(0, card.ManaCost - AbilityDiscount) : card.ManaCost;
+
         public bool CanAfford(int cost) => cost >= 0 && cost <= Mana;
 
         public CardInstance FindInHand(CardInstanceId id)
@@ -74,6 +81,7 @@ namespace Fortuna.Core
             Mana = Mana,
             MaxMana = MaxMana,
             TurnsStarted = TurnsStarted,
+            AbilityDiscount = AbilityDiscount,
         };
     }
 }

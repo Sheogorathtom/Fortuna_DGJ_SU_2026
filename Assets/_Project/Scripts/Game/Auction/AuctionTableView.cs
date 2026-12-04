@@ -196,15 +196,24 @@ namespace Fortuna.Game.Auction
             for (int i = 0; i < _deck.Count; i++) _deck[i].transform.position = DeckSlot(i);
         }
 
-        public IEnumerator OpenLot(string cardId, int deckRemaining)
+        /// <summary>Открыть лот; hidden — тайный: лежит рубашкой вверх, карта остаётся неизвестной до RevealLot.</summary>
+        public IEnumerator OpenLot(string cardId, int deckRemaining, bool hidden = false)
         {
             if (_deck.Count == 0) yield break;
             var card = _deck[_deck.Count - 1];
             _deck.RemoveAt(_deck.Count - 1);
             SetDeckCount(deckRemaining);
-            if (_catalog.TryGet(cardId, out var data)) card.Reveal(data, _config);
+            if (!hidden && _catalog.TryGet(cardId, out var data)) card.Reveal(data, _config);
             _lot = card;
-            yield return card.MoveTo(transform.TransformPoint(LotPosition), LotScale, _config.CardMoveSeconds * 1.3f, faceUp: true, arc: 1.2f);
+            yield return card.MoveTo(transform.TransformPoint(LotPosition), LotScale, _config.CardMoveSeconds * 1.3f, faceUp: !hidden, arc: 1.2f);
+        }
+
+        /// <summary>Тайный лот показывается обоим сразу после продажи.</summary>
+        public IEnumerator RevealLot(string cardId)
+        {
+            if (_lot == null || !_catalog.TryGet(cardId, out var data)) yield break;
+            _lot.Reveal(data, _config);
+            yield return _lot.MoveTo(_lot.transform.position, LotScale, _config.CardMoveSeconds * 0.8f, faceUp: true, arc: 0.4f);
         }
 
         public IEnumerator AwardLot(PlayerId winner)

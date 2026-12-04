@@ -100,6 +100,11 @@ namespace Fortuna.Game.Config
         [Header("Значки и всплывающие числа")]
         public Color AttackBadgeColor = new Color(1f, 0.85f, 0.2f);
         public Color HpBadgeColor = new Color(1f, 0.3f, 0.3f);
+        [Header("Game feel (FIXES_v2 §7.5, только при включённом переключателе)")]
+        [Range(0f, 1f)] public float GameFeelVolume = 0.4f;
+        public bool GameFeelMute;
+        [Tooltip("Красные края и сердцебиение: Буря идёт, а у генерала HP не больше этого.")] [Min(1)] public int GameFeelLowHp = 8;
+
         public Color DamageTextColor = new Color(1f, 0.35f, 0.3f);
         public Color HealTextColor = new Color(0.4f, 1f, 0.5f);
         public Color StunColor = new Color(1f, 0.9f, 0.3f);

@@ -48,13 +48,15 @@ namespace Fortuna.Core.Commands
             var target = definition.Target.IsRequired ? Target : null;
             var area = TargetingRules.GetArea(state.Board, definition, Placement, target, Variant);
 
-            player.TrySpendMana(definition.ManaCost);
+            int cost = player.CostOf(definition);
+            player.TrySpendMana(cost);
+            if (definition.Kind == CardKind.Spell) player.AbilityDiscount = 0; // Сноровка: скидка только на первую способность
             player.HandCards.Remove(card);
             // Сыгранная карта сразу возвращается в колоду (может выпасть снова). С ReturnUnitCardOnDeath карта юнита
             // остаётся «на поле» и вернётся, когда её юнит погибнет (GameState.RemoveUnit).
             bool holdUntilDeath = definition.Kind == CardKind.Unit && context.Rules.Experimental.ReturnUnitCardOnDeath;
             if (!holdUntilDeath) player.DeckCards.Add(card);
-            context.Emit(new CardPlayed(Issuer, card.Id, definition.Id, definition.ManaCost,
+            context.Emit(new CardPlayed(Issuer, card.Id, definition.Id, cost,
                 definition.Kind == CardKind.Unit ? Placement : null, target, Variant, area));
             context.Emit(new ManaChanged(Issuer, player.Mana, player.MaxMana));
 
@@ -84,8 +86,8 @@ namespace Fortuna.Core.Commands
             if (card == null) return ValidationResult.Fail(RuleViolation.CardNotInHand, $"{CardId} is not in {Issuer}'s hand.");
 
             var definition = card.Definition;
-            if (!player.CanAfford(definition.ManaCost))
-                return ValidationResult.Fail(RuleViolation.NotEnoughMana, $"{definition.Id} costs {definition.ManaCost}, have {player.Mana}.");
+            if (!player.CanAfford(player.CostOf(definition)))
+                return ValidationResult.Fail(RuleViolation.NotEnoughMana, $"{definition.Id} costs {player.CostOf(definition)}, have {player.Mana}.");
 
             if (definition.Kind == CardKind.Unit)
             {

@@ -55,7 +55,10 @@ namespace Fortuna.AI
             var pass = new PassCommand(side);
             if (!state.IsWaitingFor(side)) return pass;
 
-            double relative = Value(state.CurrentLot) / AverageValue(engine.Rules);
+            // Тайный лот: бот видит только тип (юнит или способность), а не карту — оценка по среднему этого типа.
+            var visible = state.VisibleLot(side);
+            double value = visible != null ? Value(visible) : AverageValueOfType(engine.Rules, engine.Rules.IsUnit(state.CurrentLot));
+            double relative = value / AverageValue(engine.Rules);
 
             if (state.LotMode == LotMode.FreeChoice)
                 return relative >= _w.FreeTakeThreshold ? PlaceBidCommand.TakeFree(side) : (IAuctionCommand)pass;
@@ -85,6 +88,14 @@ namespace Fortuna.AI
             return card.ManaCost * _w.ValuePerMana + (card.Kind == CardKind.Unit ? _w.UnitBonus : 0);
         }
 
+        /// <summary>Средняя ценность карт типа (по составу аукциона из правил, без колоды).</summary>
+        private double AverageValueOfType(AuctionRules rules, bool isUnit)
+        {
+            var values = isUnit ? rules.UnitTypes.Select(Value) : rules.AbilityPool.Select(Value);
+            var list = values.ToList();
+            return list.Count > 0 ? list.Average() : AverageValue(rules);
+        }
+
         private double AverageValue(AuctionRules rules)
         {
             var cards = new List<double>();
@@ -95,5 +106,28 @@ namespace Fortuna.AI
             double average = cards.Count > 0 ? cards.Average() : 1;
             return average > 0 ? average : 1;
         }
+    }
+}
+
+namespace Fortuna.AI
+{
+    /// <summary>Выбор перка ботом (FIXES_v2 §7.3): по простому приоритету, без скрытой информации.</summary>
+    public static class PerkChooser
+    {
+        private static readonly Fortuna.Core.Match.PerkId[] Priority =
+        {
+            Fortuna.Core.Match.PerkId.Treasury, Fortuna.Core.Match.PerkId.Fortress, Fortuna.Core.Match.PerkId.Rush,
+            Fortuna.Core.Match.PerkId.Knack, Fortuna.Core.Match.PerkId.Initiative, Fortuna.Core.Match.PerkId.Scouting,
+        };
+
+        public static Fortuna.Core.Match.PerkId Choose(System.Collections.Generic.IReadOnlyList<Fortuna.Core.Match.PerkId> options)
+        {
+            foreach (var perk in Priority)
+                if (System.Linq.Enumerable.Contains(options, perk)) return perk;
+            return options[0];
+        }
+
+        /// <summary>Инициатива: бот берёт ход вторым — там больше стартовой маны (темп уступаем ради маны).</summary>
+        public static Fortuna.Core.PlayerId FirstFor(Fortuna.Core.PlayerId botSide) => botSide.Opponent();
     }
 }

@@ -37,7 +37,7 @@ namespace Fortuna.Core.Engine
             foreach (var card in player.Hand)
             {
                 var definition = card.Definition;
-                if (!player.CanAfford(definition.ManaCost)) continue;
+                if (!player.CanAfford(player.CostOf(definition))) continue;
 
                 var targets = TargetOptions(state, me, definition.Target);
                 if (definition.Kind == CardKind.Unit)

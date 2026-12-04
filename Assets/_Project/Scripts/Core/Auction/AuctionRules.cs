@@ -39,6 +39,9 @@ namespace Fortuna.Core.Auction
         public int UnitCount => UnitTypes.Count * CopiesPerUnit;
         public int DeckSize => UnitCount + AbilitiesPerAuction;
 
+        /// <summary>Независимая копия (матч подправляет монеты на раунд). Списки карт неизменяемы и разделяются.</summary>
+        public AuctionRules Clone() => (AuctionRules)MemberwiseClone();
+
         public bool IsUnit(string cardId) => UnitTypes.Contains(cardId);
 
         /// <summary>Бросает исключение, если числа не сходятся (например, карт не хватает, чтобы каждый получил ровно свою долю).</summary>

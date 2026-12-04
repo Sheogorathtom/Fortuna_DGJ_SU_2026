@@ -24,13 +24,18 @@ namespace Fortuna.Core.Auction
         public int DeckSize { get; }
         public int StartingCoins { get; }
         public PlayerId FirstOpener { get; }
+        /// <summary>Монеты каждой стороны на старте (с бонусами раунда и перками).</summary>
+        public int LeftCoins { get; }
+        public int RightCoins { get; }
 
-        public AuctionStarted(AuctionMode mode, int deckSize, int startingCoins, PlayerId firstOpener)
+        public AuctionStarted(AuctionMode mode, int deckSize, int startingCoins, PlayerId firstOpener, int? leftCoins = null, int? rightCoins = null)
         {
             Mode = mode;
             DeckSize = deckSize;
             StartingCoins = startingCoins;
             FirstOpener = firstOpener;
+            LeftCoins = leftCoins ?? startingCoins;
+            RightCoins = rightCoins ?? startingCoins;
         }
 
         public override string ToString() => $"AuctionStarted {Mode} deck {DeckSize} coins {StartingCoins} opener {FirstOpener}";
@@ -42,9 +47,12 @@ namespace Fortuna.Core.Auction
         public string CardId { get; }
         public PlayerId Opener { get; }
         public int DeckRemaining { get; }
+        /// <summary>Лот лежит рубашкой вверх: игрок видит только тип (CardId для View — чтобы открыть после продажи).</summary>
+        public bool IsSecret { get; }
 
-        public LotOpened(int lotNumber, string cardId, PlayerId opener, int deckRemaining)
+        public LotOpened(int lotNumber, string cardId, PlayerId opener, int deckRemaining, bool isSecret = false)
         {
+            IsSecret = isSecret;
             LotNumber = lotNumber;
             CardId = cardId;
             Opener = opener;

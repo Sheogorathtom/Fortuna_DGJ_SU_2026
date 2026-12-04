@@ -11,7 +11,7 @@ namespace Fortuna.Game.Util
         private float _age;
         private Vector3 _start;
 
-        public static void Spawn(string text, Color color, Vector3 worldPosition, float duration)
+        public static void Spawn(string text, Color color, Vector3 worldPosition, float duration, float scale = 1f)
         {
             var go = new GameObject($"FloatingText {text}");
             go.transform.position = worldPosition;
@@ -22,12 +22,12 @@ namespace Fortuna.Game.Util
             floating._text = go.AddComponent<TextMeshPro>();
             floating._text.text = text;
             floating._text.color = color;
-            floating._text.fontSize = 4f;
+            floating._text.fontSize = 4f * scale;
             floating._text.fontStyle = FontStyles.Bold;
             floating._text.alignment = TextAlignmentOptions.Center;
             floating._text.outlineWidth = 0.25f;
             floating._text.outlineColor = Color.black;
-            floating._text.rectTransform.sizeDelta = new Vector2(2f, 1f);
+            floating._text.rectTransform.sizeDelta = new Vector2(2f * scale, 1f * scale);
         }
 
         private void LateUpdate()

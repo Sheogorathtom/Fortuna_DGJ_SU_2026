@@ -59,11 +59,15 @@ namespace Fortuna.Core
             Hp = amount >= Hp ? 0 : Hp - amount;
         }
 
-        /// <summary>Лечит, но не выше MaxHp. Возвращает, сколько HP реально восстановлено.</summary>
-        internal int Heal(int amount)
+        /// <summary>
+        /// Лечит, но не выше MaxHp (с оверхилом — не выше MaxHp + overhealCap, кроме генералов).
+        /// Возвращает, сколько HP реально восстановлено.
+        /// </summary>
+        internal int Heal(int amount, int overhealCap = 0)
         {
             if (amount <= 0 || !IsAlive) return 0;
-            int healed = System.Math.Min(amount, MaxHp - Hp);
+            int ceiling = IsGeneral ? MaxHp : MaxHp + overhealCap;
+            int healed = System.Math.Max(0, System.Math.Min(amount, ceiling - Hp));
             Hp += healed;
             return healed;
         }

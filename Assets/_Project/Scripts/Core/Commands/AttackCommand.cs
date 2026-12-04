@@ -58,6 +58,17 @@ namespace Fortuna.Core.Commands
 
             DamageRules.Deal(context, target, damageToTarget, attacker.Id);
             DamageRules.Deal(context, attacker, counterDamage, target.Id);
+
+            // Занять клетку убитого (FIXES_v2 §4): убил атакой и сам выжил. Убитый уходит сразу, чтобы клетка освободилась.
+            if (context.Rules.Experimental.OccupyKilledCell && !target.IsAlive && attacker.IsAlive && !target.IsGeneral)
+            {
+                var cell = target.Position;
+                var from = attacker.Position;
+                context.State.RemoveUnit(target);
+                context.Emit(new UnitDied(target.Id, target.Owner, cell, false));
+                context.State.MoveUnit(attacker, cell);
+                context.Emit(new UnitMoved(attacker.Id, from, cell, new[] { cell }));
+            }
         }
     }
 }

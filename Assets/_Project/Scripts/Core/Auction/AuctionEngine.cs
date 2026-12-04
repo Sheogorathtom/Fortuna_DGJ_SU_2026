@@ -7,6 +7,15 @@ using Fortuna.Core.Events;
 
 namespace Fortuna.Core.Auction
 {
+    /// <summary>Настройки аукциона раунда сверх правил: тайные лоты, разведчик, бонусные монеты (FIXES_v2).</summary>
+    public sealed class AuctionSetup
+    {
+        public int SecretLotCount;
+        public PlayerId? Scout;
+        public int LeftBonusCoins;
+        public int RightBonusCoins;
+    }
+
     /// <summary>Что нужно команде аукциона: состояние, правила и журнал событий.</summary>
     public sealed class AuctionContext
     {
@@ -43,13 +52,27 @@ namespace Fortuna.Core.Auction
 
         /// <summary>Новый аукцион: монеты, колода из 14 карт. Затем вызвать Start().</summary>
         /// <param name="guaranteedAbilities">Способности, не попавшие на прошлый аукцион.</param>
-        public static AuctionEngine CreateNew(AuctionRules rules, int? seed = null, IEnumerable<string> guaranteedAbilities = null)
+        public static AuctionEngine CreateNew(AuctionRules rules, int? seed = null, IEnumerable<string> guaranteedAbilities = null, AuctionSetup setup = null)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             rules.Validate();
             var random = new GameRandom(seed ?? new Random().Next(1, int.MaxValue));
             var deck = AuctionDeckBuilder.Build(rules, random, guaranteedAbilities);
-            return new AuctionEngine(new AuctionState(rules.Mode, rules.StartingCoins, deck.Cards, deck.ExcludedAbilities, random), rules);
+            var state = new AuctionState(rules.Mode, rules.StartingCoins, deck.Cards, deck.ExcludedAbilities, random);
+            if (setup != null)
+            {
+                state.Get(PlayerId.Left).Coins += setup.LeftBonusCoins;
+                state.Get(PlayerId.Right).Coins += setup.RightBonusCoins;
+                state.Scout = setup.Scout;
+                if (setup.SecretLotCount > 0)
+                {
+                    // Номера лотов выбираются случайно, но только когда тайные лоты включены — Classic не тратит зерно.
+                    var numbers = Enumerable.Range(1, deck.Cards.Count).ToList();
+                    random.Shuffle(numbers);
+                    state.SetSecretLots(numbers.Take(Math.Min(setup.SecretLotCount, numbers.Count)));
+                }
+            }
+            return new AuctionEngine(state, rules);
         }
 
         /// <summary>Аукцион с заданной колодой (тесты, реплеи).</summary>
@@ -70,7 +93,7 @@ namespace Fortuna.Core.Auction
             var context = new AuctionContext(State, Rules, events);
 
             State.IsStarted = true;
-            context.Emit(new AuctionStarted(State.Mode, State.Deck.Count, Rules.StartingCoins, firstOpener));
+            context.Emit(new AuctionStarted(State.Mode, State.Deck.Count, Rules.StartingCoins, firstOpener, State.Get(PlayerId.Left).Coins, State.Get(PlayerId.Right).Coins));
             AuctionFlow.OpenNextLot(context, firstOpener);
             return events;
         }
@@ -140,7 +163,7 @@ namespace Fortuna.Core.Auction
                 state.LotNumber++;
                 state.CurrentLot = state.DrawLot();
                 state.LotOpener = opener;
-                context.Emit(new LotOpened(state.LotNumber, state.CurrentLot, opener, state.Deck.Count));
+                context.Emit(new LotOpened(state.LotNumber, state.CurrentLot, opener, state.Deck.Count, state.IsSecret(state.LotNumber)));
 
                 var other = opener.Opponent();
                 bool openerCan = CanReceive(state, rules, opener, state.CurrentLot);

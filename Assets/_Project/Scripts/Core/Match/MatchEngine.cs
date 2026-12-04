@@ -19,6 +19,8 @@ namespace Fortuna.Core.Match
         Battle,
         /// <summary>Бой окончен, ждём NextRound (View показывает итог или сцену ничьей).</summary>
         RoundComplete,
+        /// <summary>Проигравший раунд выбирает перк (ждём ChoosePerk).</summary>
+        PerkChoice,
         Over,
     }
 
@@ -36,6 +38,17 @@ namespace Fortuna.Core.Match
         public PlayerId FirstPlayer { get; internal set; }
 
         public PlayerId? Winner { get; internal set; }
+
+        /// <summary>Проигравший последний решённый раунд (ничья не считается); null — решённых раундов ещё не было.</summary>
+        public PlayerId? LastLoser { get; internal set; }
+
+        /// <summary>Перк, действующий в текущем раунде; null — нет.</summary>
+        public ActivePerk ActivePerk { get; internal set; }
+
+        /// <summary>Перки, предложенные проигравшему (фаза PerkChoice).</summary>
+        public IReadOnlyList<PerkId> PerkOptions { get; internal set; } = new PerkId[0];
+
+        internal bool PerkOfferPending;
 
         /// <summary>Способности, не попавшие на последний аукцион: гарантированно попадут на следующий.</summary>
         public IReadOnlyList<string> PendingAbilities { get; internal set; } = new string[0];
@@ -110,8 +123,8 @@ namespace Fortuna.Core.Match
         public IReadOnlyList<IGameEvent> BeginBattle()
         {
             if (State.Phase != MatchPhase.AuctionComplete) throw new InvalidOperationException($"Cannot begin battle in phase {State.Phase}.");
-            Rules.Battle.Experimental = Rules.Experimental; // механики FIXES_v2 действуют и в бою
-            Battle = GameEngine.CreateNew(Rules.Battle, NextSeed());
+            Rules.Battle.Experimental = Rules.Experimental;
+            Battle = GameEngine.CreateNew(BattleRulesForRound(), NextSeed());
             State.Phase = MatchPhase.Battle;
             var setup = new BattleSetup(State.FirstPlayer, Auction.CardsOf(PlayerId.Left).ToList(), Auction.CardsOf(PlayerId.Right).ToList());
             var events = Battle.StartBattle(setup).ToList();
@@ -137,6 +150,34 @@ namespace Fortuna.Core.Match
         {
             if (State.Phase != MatchPhase.RoundComplete) throw new InvalidOperationException($"Cannot start next round in phase {State.Phase}.");
             var events = new List<IGameEvent>();
+
+            // Перки: после решённого раунда проигравший выбирает один из случайных (после ничьей перк прежний, выбора нет).
+            if (State.PerkOfferPending && Rules.Experimental.Perks && State.LastLoser.HasValue)
+            {
+                State.PerkOfferPending = false;
+                State.PerkOptions = PerkRules.Roll(Rules.Experimental, State.Random);
+                State.Phase = MatchPhase.PerkChoice;
+                events.Add(new PerkOffered(State.LastLoser.Value, State.PerkOptions));
+                return Emit(events);
+            }
+
+            StartRound(events);
+            return Emit(events);
+        }
+
+        /// <summary>
+        /// Проигравший выбирает перк на следующий раунд. firstPlayer нужен только Инициативе (кто ходит первым).
+        /// Возвращает события старта раунда; null — выбор недопустим.
+        /// </summary>
+        public IReadOnlyList<IGameEvent> ChoosePerk(PerkId perk, PlayerId? firstPlayer = null)
+        {
+            if (State.Phase != MatchPhase.PerkChoice || !State.PerkOptions.Contains(perk)) return null;
+            var owner = State.LastLoser.Value;
+            if (perk == PerkId.Initiative && !firstPlayer.HasValue) firstPlayer = owner;
+            State.ActivePerk = new ActivePerk(owner, perk, perk == PerkId.Initiative ? firstPlayer : null);
+            State.PerkOptions = new PerkId[0];
+
+            var events = new List<IGameEvent> { new PerkChosen(owner, perk, State.ActivePerk.FirstPlayer) };
             StartRound(events);
             return Emit(events);
         }
@@ -149,15 +190,66 @@ namespace Fortuna.Core.Match
 
         private void StartRound(List<IGameEvent> events)
         {
-            State.FirstPlayer = Rules.FirstInRound(State.RoundNumber);
+            var ex = Rules.Experimental;
+            var perk = State.ActivePerk;
+            State.FirstPlayer = perk != null && perk.Perk == PerkId.Initiative && perk.FirstPlayer.HasValue
+                ? perk.FirstPlayer.Value
+                : Rules.FirstInRound(State.RoundNumber);
             Battle = null;
-            Auction = AuctionEngine.CreateNew(Rules.Auction, NextSeed(), State.PendingAbilities);
+
+            // Монеты раунда: рост по раундам, бонус проигравшему, Казна. Всё выключено — как раньше.
+            var auctionRules = Rules.Auction;
+            var setup = new AuctionSetup();
+            int growthRounds = State.RoundNumber - 1;
+            if (ex.RoundGrowth)
+            {
+                auctionRules = Rules.Auction.Clone();
+                auctionRules.StartingCoins += ex.CoinsPerRound * growthRounds;
+                if (State.LastLoser.HasValue && ex.LoserBonusCoins > 0) AddCoins(setup, State.LastLoser.Value, ex.LoserBonusCoins);
+            }
+            if (perk != null && perk.Perk == PerkId.Treasury) AddCoins(setup, perk.Owner, ex.TreasuryCoins);
+            if (perk != null && perk.Perk == PerkId.Scouting) setup.Scout = perk.Owner;
+            if (ex.SecretLots) setup.SecretLotCount = ex.SecretLotCount;
+
+            Auction = AuctionEngine.CreateNew(auctionRules, NextSeed(), State.PendingAbilities, setup);
             State.PendingAbilities = Auction.State.ExcludedAbilities;
             State.Phase = MatchPhase.Auction;
 
             events.Add(new RoundStarted(State.RoundNumber, State.Attempt, State.FirstPlayer));
             events.AddRange(Auction.Start(State.FirstPlayer));
             if (Auction.State.IsOver) CompleteAuction(events); // аукцион без решений (например, у обоих 0 монет)
+        }
+
+        private static void AddCoins(AuctionSetup setup, PlayerId player, int coins)
+        {
+            if (player == PlayerId.Left) setup.LeftBonusCoins += coins;
+            else setup.RightBonusCoins += coins;
+        }
+
+        /// <summary>Правила боя на этот раунд: рост маны по раундам и перки (копия, общие правила не меняются).</summary>
+        private GameRules BattleRulesForRound()
+        {
+            var ex = Rules.Experimental;
+            var rules = Rules.Battle.Clone();
+            rules.Experimental = ex; // механики FIXES_v2 действуют и в бою
+            int growthRounds = State.RoundNumber - 1;
+            if (ex.RoundGrowth)
+            {
+                rules.FirstPlayerStartingMana += ex.StartManaPerRound * growthRounds;
+                rules.SecondPlayerStartingMana += ex.StartManaPerRound * growthRounds;
+                rules.MaxMana += ex.MaxManaPerRound * growthRounds;
+            }
+            rules.FirstPlayerStartingMana = System.Math.Min(rules.FirstPlayerStartingMana, rules.MaxMana);
+            rules.SecondPlayerStartingMana = System.Math.Min(rules.SecondPlayerStartingMana, rules.MaxMana);
+            var perk = State.ActivePerk;
+            if (perk != null)
+            {
+                int side = (int)perk.Owner;
+                if (perk.Perk == PerkId.Rush) rules.BonusStartMana[side] += ex.RushMana;
+                if (perk.Perk == PerkId.Fortress) rules.BonusGeneralHp[side] += ex.FortressHp;
+                if (perk.Perk == PerkId.Knack) rules.AbilityDiscount[side] += ex.KnackDiscount;
+            }
+            return rules;
         }
 
         private void CompleteAuction(List<IGameEvent> events)
@@ -177,6 +269,9 @@ namespace Fortuna.Core.Match
                 State.AddWin(winner.Value);
                 State.RoundNumber++;
                 State.Attempt = 1;
+                State.LastLoser = winner.Value.Opponent();
+                State.ActivePerk = null; // перк действовал в этом раунде
+                State.PerkOfferPending = Rules.Experimental.Perks;
             }
             else
             {

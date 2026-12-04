@@ -229,7 +229,7 @@ namespace Fortuna.Game.Input
         private static bool IsAffordable(PlayerState player, CardInstanceId id)
         {
             var card = player.FindInHand(id);
-            return card != null && player.CanAfford(card.Definition.ManaCost);
+            return card != null && player.CanAfford(player.CostOf(card.Definition));
         }
 
         private string Prompt(bool canAct)

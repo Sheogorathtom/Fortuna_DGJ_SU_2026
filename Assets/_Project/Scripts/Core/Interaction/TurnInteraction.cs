@@ -411,7 +411,7 @@ namespace Fortuna.Core.Interaction
             if (Variant >= card.Definition.VariantCount) Variant = 0;
 
             var definition = card.Definition;
-            if (!player.CanAfford(definition.ManaCost)) Mode = InteractionMode.CardUnaffordable;
+            if (!player.CanAfford(player.CostOf(definition))) Mode = InteractionMode.CardUnaffordable;
             else if (definition.Kind == CardKind.Unit) Mode = InteractionMode.CardPlacement;
             else if (!definition.Target.IsRequired) Mode = InteractionMode.CardConfirm;
             else Mode = InteractionMode.CardTarget;

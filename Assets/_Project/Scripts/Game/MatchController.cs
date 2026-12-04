@@ -207,6 +207,7 @@ namespace Fortuna.Game
         {
             InTransition = true;
             var events = _match.NextRound();
+            if (_match.State.Phase == MatchPhase.PerkChoice) yield return ChoosePerk(result => events = result);
             var battleGo = _battle.gameObject;
             yield return Together(
                 Slide(battleGo.transform, Vector3.left * _slideDistance),
@@ -214,6 +215,35 @@ namespace Fortuna.Game
             Destroy(battleGo);
             _battle = null;
             yield return ShowAuction(events, slideIn: true);
+        }
+
+        /// <summary>Перк после раунда: человек выбирает кнопкой, бот — по приоритету. Итог — события старта раунда.</summary>
+        private IEnumerator ChoosePerk(System.Action<IReadOnlyList<IGameEvent>> done)
+        {
+            var state = _match.State;
+            var loser = state.LastLoser.Value;
+            PerkId perk = default;
+            PlayerId? first = null;
+            if (loser == _humanSide)
+            {
+                var panel = PerkPanel.Create(CreateOverlay().transform, _visualConfig);
+                bool picked = false;
+                panel.ShowPerks(state.PerkOptions, _match.Rules.Experimental, p => { perk = p; picked = true; });
+                yield return new WaitUntil(() => picked);
+                if (perk == PerkId.Initiative)
+                {
+                    bool answered = false;
+                    panel.ShowFirstPlayer("Я", _visualConfig.SideName(_humanSide.Opponent()), me => { first = me ? _humanSide : _humanSide.Opponent(); answered = true; });
+                    yield return new WaitUntil(() => answered);
+                }
+                panel.Close();
+            }
+            else
+            {
+                perk = Fortuna.AI.PerkChooser.Choose(state.PerkOptions);
+                if (perk == PerkId.Initiative) first = Fortuna.AI.PerkChooser.FirstFor(loser);
+            }
+            done(_match.ChoosePerk(perk, first));
         }
 
         /// <summary>Строка-причина для боя, оконченного по лимиту ходов (иначе пусто).</summary>

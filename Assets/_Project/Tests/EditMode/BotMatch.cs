@@ -38,7 +38,7 @@ namespace Fortuna.Core.Tests
             return new MatchRules { Battle = battleRules, Experimental = experimental ?? ExperimentalRules.Classic() };
         }
 
-        public static Result Play(MatchRules rules, int seed, int maxSteps = 20000, MatchLogRecorder recorder = null, double secondsPerStep = 1.0)
+        public static Result Play(MatchRules rules, int seed, int maxSteps = 20000, MatchLogRecorder recorder = null, double secondsPerStep = 1.0, System.Func<MatchEngine, bool> stopWhen = null)
         {
             var result = new Result();
             var bidder = new ValueAuctionBidder(rules.Battle.Cards);
@@ -55,6 +55,7 @@ namespace Fortuna.Core.Tests
             match.Start();
             while (result.Steps < maxSteps && match.State.Phase != MatchPhase.Over)
             {
+                if (stopWhen != null && stopWhen(match)) break;
                 result.Steps++;
                 clock += secondsPerStep;
                 switch (match.State.Phase)
@@ -72,6 +73,11 @@ namespace Fortuna.Core.Tests
                         break;
                     case MatchPhase.RoundComplete:
                         match.NextRound();
+                        break;
+                    case MatchPhase.PerkChoice:
+                        var perk = Fortuna.AI.PerkChooser.Choose(match.State.PerkOptions);
+                        var first = perk == Fortuna.Core.Match.PerkId.Initiative ? Fortuna.AI.PerkChooser.FirstFor(match.State.LastLoser.Value) : (PlayerId?)null;
+                        if (match.ChoosePerk(perk, first) == null) throw new System.InvalidOperationException("Выбор перка отклонён.");
                         break;
                 }
             }

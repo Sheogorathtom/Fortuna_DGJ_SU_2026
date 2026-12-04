@@ -10,7 +10,8 @@ namespace Fortuna.Core.Rules
         {
             if (amount <= 0 || !target.IsAlive) return;
 
-            int healed = target.Heal(amount);
+            var experimental = context.Rules.Experimental;
+            int healed = target.Heal(amount, experimental.Overheal ? experimental.OverhealCap : 0);
             context.Emit(new UnitHealed(target.Id, sourceId, healed, target.Hp));
         }
     }

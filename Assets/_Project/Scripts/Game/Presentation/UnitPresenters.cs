@@ -79,7 +79,8 @@ namespace Fortuna.Game.Presentation
             if (view == null) yield break;
 
             view.SetHp(e.HpAfter);
-            FloatingText.Spawn($"-{e.Amount}", _ctx.Config.DamageTextColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
+            float size = _ctx.Rules.Experimental.GameFeel ? Mathf.Min(2.4f, 1f + 0.15f * (e.Amount - 1)) : 1f; // крупнее при большом уроне
+            FloatingText.Spawn($"-{e.Amount}", _ctx.Config.DamageTextColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds, size);
             yield return view.Hit();
         }
 

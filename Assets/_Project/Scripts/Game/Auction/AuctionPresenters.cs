@@ -47,8 +47,9 @@ namespace Fortuna.Game.Auction
         {
             foreach (var side in new[] { PlayerId.Left, PlayerId.Right })
             {
-                Table.SetCoins(side, e.StartingCoins);
-                Hud.SetCoins(side, e.StartingCoins);
+                int coins = side == PlayerId.Left ? e.LeftCoins : e.RightCoins;
+                Table.SetCoins(side, coins);
+                Hud.SetCoins(side, coins);
                 Hud.SetCards(side, 0);
             }
             Hud.SetActive(null);
@@ -63,8 +64,12 @@ namespace Fortuna.Game.Auction
         private IEnumerator OnLotOpened(LotOpened e)
         {
             Hud.SetBids(0, 0, false);
-            Hud.ShowStatus($"Лот {e.LotNumber}: «{CardName(e.CardId)}», {(e.Opener == PlayerId.Left ? "открываете вы" : "открывает бот")}");
-            yield return Table.OpenLot(e.CardId, e.DeckRemaining);
+            bool hidden = e.IsSecret && _controller.Match.Auction.State.Scout != PlayerId.Left; // Разведка видит тайные лоты
+            string opener = e.Opener == PlayerId.Left ? "открываете вы" : "открывает бот";
+            string name = hidden ? "тайный лот — " + (_controller.Match.Rules.Battle.Cards.TryGet(e.CardId, out var d) && d.Kind == Fortuna.Core.Cards.CardKind.Unit ? "юнит" : "способность")
+                                 : $"«{CardName(e.CardId)}»" + (e.IsSecret ? " (тайный, видите вы)" : "");
+            Hud.ShowStatus($"Лот {e.LotNumber}: {name}, {opener}");
+            yield return Table.OpenLot(e.CardId, e.DeckRemaining, hidden);
         }
 
         private IEnumerator OnBid(BidPlaced e)
@@ -96,6 +101,9 @@ namespace Fortuna.Game.Auction
                 default: Hud.ShowStatus($"{card} — {to} бесплатно: монет нет ни у кого", _config.SideColor(e.Winner)); break;
             }
 
+            yield return Table.RevealLot(e.CardId);
+            if (_controller.Match.Rules.Experimental.GameFeel)
+                FloatingText.Spawn("ПРОДАНО", _config.SideColor(e.Winner), Table.LotWorldPosition + Vector3.up * 1.2f, _config.PopupSeconds * 1.5f, 2.5f);
             if (e.Price > 0) yield return Table.PayCoins(e.Winner, e.Price, Table.LotWorldPosition);
             Hud.SetCoins(e.Winner, e.CoinsAfter);
             yield return Table.AwardLot(e.Winner);

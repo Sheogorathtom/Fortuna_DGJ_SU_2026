@@ -45,6 +45,22 @@ namespace Fortuna.Core
         // По лимиту бой заканчивается после последнего хода: побеждает генерал с большим HP, поровну — ничья.
         public int TurnLimit { get; set; } = 0;
 
+        // Перки раунда (FIXES_v2 §7.3), по сторонам [Left, Right]; задаёт матч на раунд, в Classic нули.
+        public int[] BonusStartMana { get; set; } = new int[2];
+        public int[] BonusGeneralHp { get; set; } = new int[2];
+        public int[] AbilityDiscount { get; set; } = new int[2];
+
+        /// <summary>Независимая копия (матч подправляет числа на раунд: рост по раундам, перки).</summary>
+        public GameRules Clone()
+        {
+            var copy = (GameRules)MemberwiseClone();
+            copy.BonusStartMana = (int[])BonusStartMana.Clone();
+            copy.BonusGeneralHp = (int[])BonusGeneralHp.Clone();
+            copy.AbilityDiscount = (int[])AbilityDiscount.Clone();
+            copy.Experimental = Experimental?.Clone();
+            return copy;
+        }
+
         // Механики FIXES_v2 (Буря, сужение, маг, возврат карт). Всё выключено — игра как раньше.
         public ExperimentalRules Experimental { get; set; } = ExperimentalRules.Classic();
 
@@ -55,7 +71,7 @@ namespace Fortuna.Core
             player == PlayerId.Left ? LeftGeneralStart : RightGeneralStart;
 
         public int GetStartingMana(PlayerId player, PlayerId firstPlayer) =>
-            player == firstPlayer ? FirstPlayerStartingMana : SecondPlayerStartingMana;
+            System.Math.Min((player == firstPlayer ? FirstPlayerStartingMana : SecondPlayerStartingMana) + BonusStartMana[(int)player], MaxMana);
 
         public int GetStepCost(GridPos direction) =>
             direction.IsDiagonalStep ? DiagonalStepCost : OrthogonalStepCost;

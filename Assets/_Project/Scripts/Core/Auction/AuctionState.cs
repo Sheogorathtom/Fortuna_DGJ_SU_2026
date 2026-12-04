@@ -45,11 +45,34 @@ namespace Fortuna.Core.Auction
         private readonly AuctionParticipant[] _participants;
         private readonly List<string> _deck;
 
+        private readonly HashSet<int> _secretLots = new HashSet<int>();
+
         public AuctionMode Mode { get; }
         public GameRandom Random { get; }
 
         /// <summary>Нераскрытые карты, верхняя — первая.</summary>
         public IReadOnlyList<string> Deck => _deck;
+
+        /// <summary>Номера лотов, которые лежат рубашкой вверх (FIXES_v2 §7.4): виден только тип.</summary>
+        public IReadOnlyCollection<int> SecretLots => _secretLots;
+
+        /// <summary>Кто видит тайные лоты благодаря перку «Разведка» (null — никто).</summary>
+        public PlayerId? Scout { get; internal set; }
+
+        public bool IsSecret(int lotNumber) => _secretLots.Contains(lotNumber);
+
+        /// <summary>Текущий лот скрыт от этого участника (тайный, и он не разведчик).</summary>
+        public bool IsLotHiddenFrom(PlayerId viewer) =>
+            CurrentLot != null && _secretLots.Contains(LotNumber) && Scout != viewer;
+
+        /// <summary>Карта текущего лота, какой её видит участник; null — скрыта (виден только тип).</summary>
+        public string VisibleLot(PlayerId viewer) => IsLotHiddenFrom(viewer) ? null : CurrentLot;
+
+        internal void SetSecretLots(IEnumerable<int> lots)
+        {
+            _secretLots.Clear();
+            foreach (var lot in lots) _secretLots.Add(lot);
+        }
 
         /// <summary>Способности пула, не попавшие на этот аукцион (гарантированно попадут на следующий).</summary>
         public IReadOnlyList<string> ExcludedAbilities { get; }
@@ -90,6 +113,8 @@ namespace Fortuna.Core.Auction
             _deck = new List<string>(source._deck);
             ExcludedAbilities = source.ExcludedAbilities;
             _participants = new[] { source._participants[0].Clone(), source._participants[1].Clone() };
+            _secretLots = new HashSet<int>(source._secretLots);
+            Scout = source.Scout;
             IsStarted = source.IsStarted;
             IsOver = source.IsOver;
             LotNumber = source.LotNumber;
