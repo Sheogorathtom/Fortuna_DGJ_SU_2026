@@ -29,9 +29,9 @@
 | Команда розыгрыша | `PlayCard(card, placement, targetUnit)` | `PlayCard(card, клетка призыва?, клетка цели?, вариант формы)` | `PlayCardCommand.cs` |
 | Карточный POCO ✅ | `Core.Cards.CardDefinition` | переименован в `CardData`, имя `CardDefinition` занял ассет из GDD | `Core/Cards/*`, всё, что ссылается |
 | Конфиги в Inspector ✅ | `RulesAsset`, `CardAsset` | `MatchConfig` (мана, монеты, лимит карт, режим аукциона), `CardDefinition` (цена, атака, HP, эффект, форма), пул способностей | `Game/Data/*`, `Data/*.asset` |
-| Бой ↔ матч | один бой, «Заново» перезагружает сцену | бой — часть раунда; итог боя уходит в `MatchState` | `BattleController`, `GameOverPanel` |
+| Бой ↔ матч (частично ✅: бой через MatchEngine, руки из аукциона; переход — этап 8) | один бой, «Заново» перезагружает сцену | бой — часть раунда; итог боя уходит в `MatchState` | `BattleController`, `GameOverPanel` |
 | Модели бота | орк / зомби / пришелец | скелеты (нет в ассетах — см. §5) | `VisualConfig.asset` |
-| Рука соперника | скрыта (только счётчик) | карты соперника видны | `HandView`, `BattleHud` |
+| Рука соперника ✅ | скрыта (только счётчик) | карты соперника видны | `HandView`, `BattleHud` |
 | Бот в бою | без способностей с формами | выбирает клетку и вариант формы, учитывает стан | `AI/GreedyBot.cs`, `PositionEvaluator.cs` |
 | Камера боя | 45° | по ответу на вопрос §6 | `BoardCameraRig` |
 | Сцена | `Scenes/Battle.unity` | одна сцена матча: стол аукциона + доска боя, плавный переход | `Scenes/*` |

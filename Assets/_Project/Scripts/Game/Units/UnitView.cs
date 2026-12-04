@@ -62,6 +62,7 @@ namespace Fortuna.Game.Units
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
                 model.transform.localScale = Vector3.one * (visual?.Scale ?? 1f);
+                if (visual != null) TableProps.Tint(model, visual.Tint(spawned.Owner));
                 _animator = model.AddComponent<UnitAnimator>();
                 _animator.Init();
                 _animator.Play(config.Idle, loop: true);

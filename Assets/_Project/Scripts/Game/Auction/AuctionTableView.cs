@@ -54,13 +54,7 @@ namespace Fortuna.Game.Auction
 
         private void Build()
         {
-            var table = MaterialFactory.Primitive(PrimitiveType.Cube, "Table", transform, MaterialFactory.Lit(_config.TableColor));
-            table.transform.localPosition = new Vector3(0f, -0.15f, 0f);
-            table.transform.localScale = new Vector3(TableSize.x, 0.3f, TableSize.y);
-
-            var floor = MaterialFactory.Primitive(PrimitiveType.Cube, "Floor", transform, MaterialFactory.Lit(_config.TableColor * 0.35f));
-            floor.transform.localPosition = new Vector3(0f, -0.9f, 0f);
-            floor.transform.localScale = new Vector3(60f, 0.2f, 40f);
+            TableProps.Tabletop(transform, Vector3.zero, TableSize, _config);
 
             foreach (var side in new[] { PlayerId.Left, PlayerId.Right })
             {
@@ -258,55 +252,17 @@ namespace Fortuna.Game.Auction
 
         // ---------- Окружение ----------
 
-        private void BuildCandles()
+        /// <summary>Свечи по умолчанию, если в VisualConfig не заданы свои.</summary>
+        public static readonly Vector3[] DefaultCandles =
         {
-            var positions = _config.CandlePositions.Count > 0
-                ? _config.CandlePositions
-                : new List<Vector3>
-                {
-                    new Vector3(-8.45f, 0f, 2.6f), new Vector3(-8.2f, 0f, 3.3f), new Vector3(-8.6f, 0f, 3.8f),
-                    new Vector3(8.4f, 0f, 3.2f), new Vector3(8.6f, 0f, 2.5f), new Vector3(8.4f, 0f, -3.6f),
-                };
-            for (int i = 0; i < positions.Count; i++)
-                Candle(positions[i], 0.45f + (i * 37 % 5) * 0.09f, i);
-        }
+            new Vector3(-8.45f, 0f, 2.6f), new Vector3(-8.2f, 0f, 3.3f), new Vector3(-8.6f, 0f, 3.8f),
+            new Vector3(8.4f, 0f, 3.2f), new Vector3(8.6f, 0f, 2.5f), new Vector3(8.4f, 0f, -3.6f),
+        };
 
-        private void Candle(Vector3 position, float height, int index)
-        {
-            var root = new GameObject($"Candle {index}").transform;
-            root.SetParent(transform, false);
-            root.localPosition = position;
+        private void BuildCandles() =>
+            TableProps.Candles(transform, _config.CandlePositions.Count > 0 ? (IReadOnlyList<Vector3>)_config.CandlePositions : DefaultCandles, _config);
 
-            var wax = MaterialFactory.Primitive(PrimitiveType.Cylinder, "Wax", root, MaterialFactory.Lit(_config.CandleColor));
-            wax.transform.localScale = new Vector3(0.24f, height * 0.5f, 0.24f);
-            wax.transform.localPosition = Vector3.up * height * 0.5f;
-
-            var flame = MaterialFactory.Primitive(PrimitiveType.Sphere, "Flame", root, MaterialFactory.Transparent(new Color(1f, 0.8f, 0.35f, 0.95f)));
-            flame.transform.localScale = new Vector3(0.09f, 0.17f, 0.09f);
-            flame.transform.localPosition = Vector3.up * (height + 0.1f);
-
-            var light = new GameObject("Light").AddComponent<Light>();
-            light.transform.SetParent(root, false);
-            light.transform.localPosition = Vector3.up * (height + 0.35f);
-            light.type = LightType.Point;
-            light.color = _config.CandleLightColor;
-            light.range = 7f;
-            light.intensity = 2.2f;
-            light.shadows = LightShadows.None;
-            root.gameObject.AddComponent<CandleFlicker>().Init(light, flame.transform, index);
-        }
-
-        private void BuildDecor()
-        {
-            foreach (var item in _config.AuctionDecor)
-            {
-                if (item?.Model == null) continue;
-                var decor = Instantiate(item.Model, transform);
-                decor.transform.localPosition = item.Position;
-                decor.transform.localRotation = Quaternion.Euler(0f, item.RotationY, 0f);
-                decor.transform.localScale = Vector3.one * item.Scale;
-            }
-        }
+        private void BuildDecor() => TableProps.Decor(transform, _config.AuctionDecor, Vector3.zero);
 
         private void Felt(string name, Vector3 center, Vector2 size)
         {
@@ -336,31 +292,5 @@ namespace Fortuna.Game.Auction
         }
 
         private static float SideX(PlayerId side, float x) => side == PlayerId.Left ? -x : x;
-    }
-
-    /// <summary>Живое пламя: свет и язычок слегка дрожат.</summary>
-    public sealed class CandleFlicker : MonoBehaviour
-    {
-        private Light _light;
-        private Transform _flame;
-        private float _baseIntensity;
-        private Vector3 _baseScale;
-        private float _seed;
-
-        public void Init(Light light, Transform flame, int seed)
-        {
-            _light = light;
-            _flame = flame;
-            _baseIntensity = light.intensity;
-            _baseScale = flame.localScale;
-            _seed = seed * 7.13f;
-        }
-
-        private void Update()
-        {
-            float n = Mathf.PerlinNoise(_seed, Time.time * 3.2f);
-            _light.intensity = _baseIntensity * (0.8f + 0.4f * n);
-            _flame.localScale = new Vector3(_baseScale.x, _baseScale.y * (0.85f + 0.3f * n), _baseScale.z);
-        }
     }
 }

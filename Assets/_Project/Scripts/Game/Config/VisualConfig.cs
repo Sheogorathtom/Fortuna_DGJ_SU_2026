@@ -132,5 +132,10 @@ namespace Fortuna.Game.Config
         public GameObject LeftModel;
         public GameObject RightModel;
         [Min(0.1f)] public float Scale = 1f;
+        [Tooltip("Оттенок модели (умножение): различает типы юнитов на одной модели — рыцари игрока, зомби бота.")]
+        public Color LeftTint = Color.white;
+        public Color RightTint = Color.white;
+
+        public Color Tint(PlayerId side) => side == PlayerId.Left ? LeftTint : RightTint;
     }
 }

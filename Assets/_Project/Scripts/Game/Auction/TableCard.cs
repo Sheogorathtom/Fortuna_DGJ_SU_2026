@@ -131,6 +131,7 @@ namespace Fortuna.Game.Auction
 
             var model = Instantiate(prefab, _model);
             model.name = "Model";
+            if (visual != null) TableProps.Tint(model, visual.LeftTint);
             var animator = model.AddComponent<UnitAnimator>();
             animator.Init();
             animator.Play(config.Idle, loop: true);

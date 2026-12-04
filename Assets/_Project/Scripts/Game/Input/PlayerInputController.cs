@@ -61,6 +61,7 @@ namespace Fortuna.Game.Input
 
             _hand = HandView.Create(canvas, _config, battle.Engine.Rules, _side);
             _hand.Install(battle.Events);
+            HandView.CreateOpponent(canvas, _config, battle.Engine.Rules, _side.Opponent()).Install(battle.Events);
             _hand.CardClicked += id => Submit(_interaction.ClickCard(battle.Engine, id));
 
             _actions = ActionPanel.Create(canvas, _config);
