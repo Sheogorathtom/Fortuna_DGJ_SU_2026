@@ -101,6 +101,8 @@ namespace Fortuna.Game.Data
         [Min(0)] public int SummonAttack = 1;
         [Min(0)] public int SummonMoveRange = 2;
         public bool SummonActsImmediately = true;
+        [Tooltip("Сколько юнитов призвать максимум: сначала клетки формы, занятые заменяются свободными из 8 вокруг призывателя.")]
+        [Min(1)] public int SummonCount = 4;
 
         public IEffect ToEffect()
         {
@@ -110,7 +112,7 @@ namespace Fortuna.Game.Data
                 case EffectKind.Heal: return new HealEffect(Amount);
                 case EffectKind.Stun: return new StunEffect(Amount);
                 case EffectKind.Summon:
-                    return new SummonEffect(new UnitStats(SummonId, SummonHp, SummonAttack, SummonMoveRange), SummonActsImmediately);
+                    return new SummonEffect(new UnitStats(SummonId, SummonHp, SummonAttack, SummonMoveRange), SummonActsImmediately, SummonCount);
                 default: throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "Unknown effect kind.");
             }
         }

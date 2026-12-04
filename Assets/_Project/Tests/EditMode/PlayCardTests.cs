@@ -213,18 +213,19 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void Mage_SkipsOccupiedCells_AndCellsBeyondEdge()
+        public void Mage_OccupiedAndOffBoardPlusCells_ReplacedByFreeNeighbours()
         {
             var engine = Setup();
             engine.Spawn(PlayerId.Right, 1, 3);
             var card = engine.GiveCard(PlayerId.Left, CardIds.Mage);
 
             // (0,3): сверху (0,4) свободна, снизу — генерал (0,2), слева — край, справа — враг (1,3).
+            // Вокруг свободны ещё (1,4) и (1,2) — итерация 2, баг 1.2: миньоны встают туда.
             var result = engine.Summon(PlayerId.Left, card, 0, 3);
 
             result.AssertAccepted();
             var minions = engine.State.Units.Where(u => u.DefinitionId == CardIds.MageMinion).Select(u => u.Position).ToList();
-            CollectionAssert.AreEquivalent(new[] { P(0, 4) }, minions);
+            CollectionAssert.AreEquivalent(new[] { P(0, 4), P(1, 4), P(1, 2) }, minions);
         }
 
         [Test]

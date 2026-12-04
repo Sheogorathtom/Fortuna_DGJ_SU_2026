@@ -9,7 +9,8 @@ namespace Fortuna.Game.Auction
     /// <summary>
     /// Ввод игрока на аукционе: кнопки и клавиши → AuctionBidInput (чистая логика ядра) → команды контроллеру.
     /// Пока идут анимации или ход бота — всё заблокировано.
-    /// Клавиши: 1 / 2 / 5 — повышение, Enter — поставить, Backspace — сброс, P — пас.
+    /// Клавиши: 1 / 2 / 5 — набрать, Enter — поставить, Backspace — сброс, P — пас.
+    /// Ставка набирается с нуля в каждом своём ходе торгов; неподходящая сумма не отправляется — открывается окно с объяснением.
     /// </summary>
     [RequireComponent(typeof(AuctionController))]
     public sealed class AuctionInputController : MonoBehaviour
@@ -38,7 +39,7 @@ namespace Fortuna.Game.Auction
             hud.PlaceButton.onClick.AddListener(Place);
         }
 
-        private bool Ready => _controller.Engine != null && !_controller.IsBusy && _input.IsMyDecision(_controller.Engine);
+        private bool Ready => _controller.Engine != null && !_controller.IsBusy && !_controller.Hud.NoticeShown && _input.IsMyDecision(_controller.Engine);
 
         private void Update()
         {
@@ -46,13 +47,23 @@ namespace Fortuna.Game.Auction
             var hud = _controller.Hud;
             if (engine == null || hud == null) return;
 
-            // Новый лот или ход соперника — набранное повышение сбрасывается.
+            // Новый лот или новый ход торгов — набранная сумма снова 0, сколько бы ни поставил соперник.
             var state = engine.State;
             string key = $"{state.LotNumber}:{state.CurrentBid}:{state.ToAct}";
             if (key != _lotKey)
             {
                 _lotKey = key;
                 _input.Reset();
+            }
+
+            var keyboard = Keyboard.current;
+            if (hud.NoticeShown)
+            {
+                hud.SetBids(state.CurrentBid, _input.Total(engine), _input.IsFreeChoice(engine)); // набранная сумма видна под окном
+                hud.SetButtons(false, false, false, false, false, false);
+                if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
+                    hud.HideNotice();
+                return;
             }
 
             if (!Ready)
@@ -69,11 +80,11 @@ namespace Fortuna.Game.Auction
             bool free = _input.IsFreeChoice(engine);
             hud.SetActive(_side);
             hud.SetBids(state.CurrentBid, _input.Total(engine), free);
+            // «Поставить» доступна весь свой ход: неподходящая сумма объясняется окном, а не молча выключенной кнопкой.
             hud.SetButtons(_input.CanAdd(engine, 1), _input.CanAdd(engine, 2), _input.CanAdd(engine, 5),
-                _input.Raise > 0, _input.CanPass(engine), _input.CanPlace(engine));
+                _input.Amount > 0, _input.CanPass(engine), true);
             hud.SetHint(Hint(engine, free));
 
-            var keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) Raise(1);
             if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) Raise(2);
@@ -87,9 +98,9 @@ namespace Fortuna.Game.Auction
         {
             var state = engine.State;
             if (free) return "У бота нет монет: возьмите карту бесплатно или пасуйте — тогда она уйдёт ему.";
-            if (!_input.CanAdd(engine, 1) && _input.Raise == 0) return "Не хватает монет повысить — только пас.";
-            if (!state.HighBidder.HasValue) return $"Вы открываете лот: поставьте хотя бы {engine.Rules.MinOpeningBid}.";
-            return "Повысьте ставку (+1 / +2 / +5 → «Поставить») или пасуйте: карта уйдёт автору последней ставки.";
+            if (!_input.CanOutbid(engine)) return "Не хватает монет перебить ставку — только пас.";
+            if (!state.HighBidder.HasValue) return $"Вы открываете лот: наберите ставку (не меньше {engine.Rules.MinOpeningBid}) и нажмите «Поставить».";
+            return $"Наберите свою ставку целиком (больше {state.CurrentBid}) кнопками +1 / +2 / +5 → «Поставить», или пасуйте.";
         }
 
         private void Raise(int amount)
@@ -99,9 +110,39 @@ namespace Fortuna.Game.Auction
 
         private void Place()
         {
-            if (!Ready || !_input.CanPlace(_controller.Engine)) return;
-            _controller.Execute(_input.PlaceCommand(_controller.Engine));
+            if (!Ready) return;
+            var engine = _controller.Engine;
+            var problem = _input.CheckPlace(engine);
+            if (problem != BidProblem.None)
+            {
+                ExplainProblem(engine, problem);
+                return;
+            }
+            _controller.Execute(_input.PlaceCommand(engine));
             _input.Reset();
+        }
+
+        private void ExplainProblem(AuctionEngine engine, BidProblem problem)
+        {
+            var state = engine.State;
+            int coins = state.Get(_side).Coins;
+            int amount = _input.Amount;
+            switch (problem)
+            {
+                case BidProblem.NotEnoughCoins:
+                    _controller.Hud.ShowNotice("Не хватает монет", $"Вы набрали {amount}, а у вас {coins} монет.\nНажмите «Сброс» и наберите сумму поменьше.");
+                    break;
+                case BidProblem.BelowOpeningMinimum:
+                    _controller.Hud.ShowNotice("Ставка слишком мала", $"Вы открываете лот: ставка не меньше {engine.Rules.MinOpeningBid}.\nНаберите сумму кнопками +1 / +2 / +5.");
+                    break;
+                case BidProblem.NotAboveCurrent:
+                    _controller.Hud.ShowNotice("Ставка слишком мала", (amount == 0 ? "Вы ещё ничего не набрали. " : $"Вы набрали {amount}. ")
+                        + $"Текущая ставка {state.CurrentBid}, ваша должна быть больше.\nНаберите полную ставку, хотя бы {state.CurrentBid + 1}.");
+                    break;
+                default:
+                    _controller.Hud.ShowNotice("Ставка не принята", "Эту ставку сейчас сделать нельзя.");
+                    break;
+            }
         }
 
         private void Pass()

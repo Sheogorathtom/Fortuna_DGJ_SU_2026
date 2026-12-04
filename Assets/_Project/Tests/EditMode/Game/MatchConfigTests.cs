@@ -81,12 +81,14 @@ namespace Fortuna.Game.Tests
                 config.MaxMana = 8;
                 config.GeneralHp = 30;
                 config.AuctionBot.Aggression = 2;
+                config.HandSize = 5;
 
                 var rules = config.ToMatchRules();
                 Assert.AreEqual(3, rules.WinsNeeded);
                 Assert.AreEqual(PlayerId.Right, rules.FirstInRound(1));
                 Assert.AreEqual(AuctionMode.Restricted, rules.Auction.Mode);
                 Assert.AreEqual(8, rules.Battle.MaxMana);
+                Assert.AreEqual(5, rules.Battle.HandSize);
 
                 var match = new MatchEngine(rules, 3);
                 match.Start();
@@ -102,6 +104,7 @@ namespace Fortuna.Game.Tests
         [Test]
         public void TurnLimit_OffByDefault_OnWithCheckbox()
         {
+            Assert.AreEqual(4, LoadConfig().HandSize, "В руке 4 карты (итерация 2).");
             Assert.IsFalse(LoadConfig().TurnLimitEnabled, "По умолчанию бой без лимита ходов.");
             Assert.AreEqual(0, LoadConfig().ToBattleRules().TurnLimit);
 

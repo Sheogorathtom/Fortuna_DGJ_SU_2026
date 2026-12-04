@@ -58,6 +58,10 @@ namespace Fortuna.Game.Data
         public bool CanPassThroughAllies = true;
         public bool CanPassThroughEnemies = false;
 
+        [Header("Рука в бою")]
+        [Tooltip("Сколько карт на руках. Недостающие добираются случайно из своих купленных карт в начале своего хода; сыгранная карта сразу возвращается в колоду.")]
+        [Min(1)] public int HandSize = 4;
+
         [Header("Лимит ходов боя")]
         [Tooltip("Выключено — бой без лимита ходов. Включено — после последнего хода побеждает генерал с большим HP, поровну — ничья.")]
         public bool TurnLimitEnabled = false;
@@ -123,6 +127,7 @@ namespace Fortuna.Game.Data
                 CanPassThroughAllies = CanPassThroughAllies,
                 CanPassThroughEnemies = CanPassThroughEnemies,
                 TurnLimit = TurnLimitEnabled ? TurnLimit : 0,
+                HandSize = HandSize,
                 GeneralStats = new UnitStats(defaults.GeneralStats.DefinitionId, GeneralHp, GeneralAttack, GeneralMoveRange, isGeneral: true),
                 LeftGeneralStart = new GridPos(LeftGeneralStart.x, LeftGeneralStart.y),
                 RightGeneralStart = new GridPos(RightGeneralStart.x, RightGeneralStart.y),

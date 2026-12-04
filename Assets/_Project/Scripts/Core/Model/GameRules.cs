@@ -36,6 +36,10 @@ namespace Fortuna.Core
         public GridPos LeftGeneralStart { get; set; } = new GridPos(0, 2);
         public GridPos RightGeneralStart { get; set; } = new GridPos(8, 2);
 
+        // Рука в бою (итерация 2, баг 1.1): столько карт на руках; недостающие добираются случайно
+        // из своей колоды в начале своего хода, сыгранная карта сразу возвращается в колоду.
+        public int HandSize { get; set; } = 4;
+
         // Лимит ходов боя (общий счётчик обеих сторон). 0 — без лимита (по умолчанию).
         // По лимиту бой заканчивается после последнего хода: побеждает генерал с большим HP, поровну — ничья.
         public int TurnLimit { get; set; } = 0;
@@ -67,6 +71,7 @@ namespace Fortuna.Core
                 throw new InvalidOperationException("General start cells must be on the board.");
             if (Cards == null) throw new InvalidOperationException("Card catalog is required.");
             if (ManaGrowthPerTurn < 0) throw new InvalidOperationException("ManaGrowthPerTurn must be >= 0.");
+            if (HandSize < 1) throw new InvalidOperationException("HandSize must be >= 1.");
             if (TurnLimit < 0) throw new InvalidOperationException("TurnLimit must be >= 0 (0 — no limit).");
         }
     }

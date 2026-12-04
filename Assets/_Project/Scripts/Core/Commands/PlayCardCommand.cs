@@ -50,6 +50,7 @@ namespace Fortuna.Core.Commands
 
             player.TrySpendMana(definition.ManaCost);
             player.HandCards.Remove(card);
+            player.DeckCards.Add(card); // сыгранная карта сразу возвращается в колоду (может выпасть снова)
             context.Emit(new CardPlayed(Issuer, card.Id, definition.Id, definition.ManaCost,
                 definition.Kind == CardKind.Unit ? Placement : null, target, Variant, area));
             context.Emit(new ManaChanged(Issuer, player.Mana, player.MaxMana));

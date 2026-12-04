@@ -34,11 +34,11 @@ namespace Fortuna.Core.Turns
         }
 
         /// <summary>
-        /// Стандартный набор хуков по GDD: сброс юнитов и мана в начале хода, снятие стана в конце. Добора нет.
+        /// Стандартный набор хуков: сброс юнитов, мана и добор руки в начале хода, снятие стана в конце.
         /// Последний хук конца хода — лимит ходов (если задан в правилах).
         /// </summary>
         public static TurnSystem CreateDefault() => new TurnSystem(
-            new ITurnStartHook[] { new RefreshUnitsHook(), new ManaRefillHook() },
+            new ITurnStartHook[] { new RefreshUnitsHook(), new ManaRefillHook(), new DrawHandHook() },
             new ITurnEndHook[] { new StunExpiryHook(), new TurnLimitHook() });
 
         public void StartTurn(GameContext context, PlayerId player)

@@ -35,6 +35,9 @@ namespace Fortuna.Game.Auction
         private TextMeshProUGUI _round;
         private RectTransform _summary;
         private TextMeshProUGUI _summaryText;
+        private RectTransform _notice;
+        private TextMeshProUGUI _noticeTitle;
+        private TextMeshProUGUI _noticeText;
         private Coroutine _statusFade;
 
         public Button Plus1 { get; private set; }
@@ -44,6 +47,10 @@ namespace Fortuna.Game.Auction
         public Button PassButton { get; private set; }
         public Button PlaceButton { get; private set; }
         public Button SummaryButton { get; private set; }
+        public Button NoticeButton { get; private set; }
+
+        /// <summary>Открыто окно-объяснение: ставки ждут, пока игрок его не закроет.</summary>
+        public bool NoticeShown => _notice != null && _notice.gameObject.activeSelf;
         private TextMeshProUGUI _placeLabel;
 
         public static AuctionHud Create(VisualConfig config, int cardsPerPlayer)
@@ -104,6 +111,7 @@ namespace Fortuna.Game.Auction
             _round = Ink(roundPanel.transform, "", 26, false);
 
             BuildSummary();
+            BuildNotice();
         }
 
         // ---------- Значения ----------
@@ -161,6 +169,17 @@ namespace Fortuna.Game.Auction
             _summary.gameObject.SetActive(true);
         }
 
+        /// <summary>Окно с объяснением, почему ставка не отправлена. Закрывается кнопкой «Понятно» (или Enter / Esc).</summary>
+        public void ShowNotice(string title, string text)
+        {
+            _noticeTitle.text = title;
+            _noticeText.text = text;
+            _notice.SetAsLastSibling();
+            _notice.gameObject.SetActive(true);
+        }
+
+        public void HideNotice() => _notice.gameObject.SetActive(false);
+
         private IEnumerator FadeStatus()
         {
             _status.alpha = 1f;
@@ -203,6 +222,21 @@ namespace Fortuna.Game.Auction
                 new Color(0.95f, 0.62f, 0.2f), "", 36);
             InkLabel(SummaryButton);
             _summary.gameObject.SetActive(false);
+        }
+
+        private void BuildNotice()
+        {
+            _notice = UiFactory.Rect("Notice", transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1920, 1080));
+            var dim = _notice.gameObject.AddComponent<Image>();
+            dim.color = new Color(0f, 0f, 0f, 0.45f);
+            var panel = UiFactory.Panel("Panel", _notice, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(940, 380), _config.PaperColor);
+            _noticeTitle = InkAt(panel.transform, "Title", new Vector2(0, 130), new Vector2(880, 70), 44, true);
+            _noticeText = InkAt(panel.transform, "Text", new Vector2(0, 20), new Vector2(880, 150), 30);
+            NoticeButton = UiFactory.Button("Ok", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 28), new Vector2(300, 76),
+                new Color(0.95f, 0.62f, 0.2f), "Понятно", 34);
+            InkLabel(NoticeButton);
+            NoticeButton.onClick.AddListener(HideNotice);
+            _notice.gameObject.SetActive(false);
         }
 
         private Button BarButton(Transform bar, string label, ref float x, float width, Color color, float fontSize = 46, Color? textColor = null)

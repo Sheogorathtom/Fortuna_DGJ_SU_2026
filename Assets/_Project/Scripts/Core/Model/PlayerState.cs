@@ -4,10 +4,14 @@ using Fortuna.Core.Cards;
 
 namespace Fortuna.Core
 {
-    /// <summary>Ресурсы одной стороны в бою: мана и рука (7 карт из аукциона, без колоды и добора).</summary>
+    /// <summary>
+    /// Ресурсы одной стороны в бою: мана, рука и колода. Колода — карты из аукциона, которых сейчас нет в руке;
+    /// рука добирается из неё в начале своего хода, сыгранная карта сразу возвращается в колоду (итерация 2, баг 1.1).
+    /// </summary>
     public sealed class PlayerState
     {
         private readonly List<CardInstance> _hand;
+        private readonly List<CardInstance> _deck;
 
         public PlayerId Id { get; }
         public UnitId GeneralId { get; internal set; }
@@ -25,12 +29,18 @@ namespace Fortuna.Core
 
         internal List<CardInstance> HandCards => _hand;
 
-        internal PlayerState(PlayerId id) : this(id, new List<CardInstance>()) { }
+        /// <summary>Карты, которые могут выпасть при доборе (порядок не важен: добор случаен).</summary>
+        public IReadOnlyList<CardInstance> Deck => _deck;
 
-        private PlayerState(PlayerId id, List<CardInstance> hand)
+        internal List<CardInstance> DeckCards => _deck;
+
+        internal PlayerState(PlayerId id) : this(id, new List<CardInstance>(), new List<CardInstance>()) { }
+
+        private PlayerState(PlayerId id, List<CardInstance> hand, List<CardInstance> deck)
         {
             Id = id;
             _hand = hand;
+            _deck = deck;
         }
 
         public bool CanAfford(int cost) => cost >= 0 && cost <= Mana;
@@ -57,8 +67,8 @@ namespace Fortuna.Core
             return true;
         }
 
-        // Экземпляры карт неизменяемы — копируем только список.
-        internal PlayerState Clone() => new PlayerState(Id, new List<CardInstance>(_hand))
+        // Экземпляры карт неизменяемы — копируем только списки.
+        internal PlayerState Clone() => new PlayerState(Id, new List<CardInstance>(_hand), new List<CardInstance>(_deck))
         {
             GeneralId = GeneralId,
             Mana = Mana,

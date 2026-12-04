@@ -79,7 +79,8 @@ namespace Fortuna.Core.Tests
 
             Assert.AreEqual(MatchPhase.Battle, match.State.Phase);
             foreach (var p in new[] { PlayerId.Left, PlayerId.Right })
-                CollectionAssert.AreEquivalent(match.Auction.CardsOf(p), match.Battle.State.GetPlayer(p).Hand.Select(c => c.Definition.Id));
+                CollectionAssert.AreEquivalent(match.Auction.CardsOf(p),
+                    match.Battle.State.GetPlayer(p).Hand.Concat(match.Battle.State.GetPlayer(p).Deck).Select(c => c.Definition.Id));
             Assert.AreEqual(PlayerId.Left, match.Battle.State.CurrentPlayer);
             Assert.AreEqual(2, match.Battle.State.GetPlayer(PlayerId.Left).Mana);
             match.Execute(new PassCommand(PlayerId.Left)).AssertRejected(RuleViolation.WrongPhase);

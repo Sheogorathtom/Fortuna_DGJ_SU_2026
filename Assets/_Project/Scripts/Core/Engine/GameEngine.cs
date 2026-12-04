@@ -58,15 +58,13 @@ namespace Fortuna.Core.Engine
                 context.Emit(new UnitSpawned(general.Id, player, general.DefinitionId, general.Position, general.Hp, general.Attack));
             }
 
+            // Купленные карты — колода стороны; на руки — HandSize случайных из неё.
             foreach (var player in new[] { setup.FirstPlayer, setup.FirstPlayer.Opponent() })
             {
-                var hand = State.GetPlayer(player).HandCards;
+                var deck = State.GetPlayer(player).DeckCards;
                 foreach (var cardId in setup.HandOf(player))
-                {
-                    var card = State.CreateCard(Rules.Cards.Get(cardId));
-                    hand.Add(card);
-                    context.Emit(new CardDealt(player, card.Id, cardId));
-                }
+                    deck.Add(State.CreateCard(Rules.Cards.Get(cardId)));
+                HandRules.FillHand(context, player);
             }
 
             _turns.StartTurn(context, setup.FirstPlayer);

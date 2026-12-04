@@ -45,28 +45,34 @@ namespace Fortuna.Core.Tests
 
             Assert.IsInstanceOf<UnitSpawned>(events[0]);
             Assert.IsInstanceOf<UnitSpawned>(events[1]);
-            for (int i = 2; i < 16; i++) Assert.IsInstanceOf<CardDealt>(events[i]);
+            int dealt = 2 * new GameRules().HandSize; // по HandSize карт каждому (итерация 2: в руке 4)
+            for (int i = 2; i < 2 + dealt; i++) Assert.IsInstanceOf<CardDealt>(events[i]);
             Assert.AreEqual(PlayerId.Left, ((CardDealt)events[2]).Player, "Первым карты получает первый игрок.");
-            Assert.IsInstanceOf<TurnStarted>(events[16]);
+            Assert.IsInstanceOf<TurnStarted>(events[2 + dealt]);
             var mana = (ManaChanged)events.Single(e => e is ManaChanged);
             Assert.AreEqual(PlayerId.Left, mana.Player);
             Assert.AreEqual(2, mana.Mana);
         }
 
         [Test]
-        public void Hands_ComeFromSetup_AllCardsAvailableAtStart()
+        public void Hands_AreHandSizeCardsFromSetup_RestInDeck()
         {
             var left = new[] { CardIds.Minion, CardIds.Healer, CardIds.Mage, CardIds.FireballPoint, CardIds.Minion, CardIds.StunRow, CardIds.HealBoard };
             var right = new[] { CardIds.HealPoint, CardIds.StunSquare, CardIds.Minion, CardIds.Minion, CardIds.Mage, CardIds.Healer, CardIds.FireballColumn };
             var engine = GameEngine.CreateNew(new GameRules(), Seed);
             engine.StartBattle(new BattleSetup(PlayerId.Left, left, right));
 
-            CollectionAssert.AreEqual(left, engine.State.GetPlayer(PlayerId.Left).Hand.Select(c => c.Definition.Id));
-            CollectionAssert.AreEqual(right, engine.State.GetPlayer(PlayerId.Right).Hand.Select(c => c.Definition.Id));
+            foreach (var (side, bought) in new[] { (PlayerId.Left, left), (PlayerId.Right, right) })
+            {
+                var player = engine.State.GetPlayer(side);
+                Assert.AreEqual(4, player.Hand.Count, "В руке 4 карты.");
+                Assert.AreEqual(3, player.Deck.Count, "Остальные 3 — в колоде.");
+                CollectionAssert.AreEquivalent(bought, player.Hand.Concat(player.Deck).Select(c => c.Definition.Id), "Рука + колода = купленные 7.");
+            }
         }
 
         [Test]
-        public void NoDraw_AtEndOfTurn_HandOnlyShrinks()
+        public void FullHand_NothingIsDrawn()
         {
             var engine = StartLeftFirst();
             int leftBefore = engine.State.GetPlayer(PlayerId.Left).Hand.Count;
