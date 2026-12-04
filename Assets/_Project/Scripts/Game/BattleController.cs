@@ -99,6 +99,7 @@ namespace Fortuna.Game
             var board = new GameObject("Board").AddComponent<BoardView>();
             board.transform.SetParent(transform, false);
             board.Build(rules.BoardWidth, rules.BoardHeight, _visualConfig);
+            BoardDressing.BuildWalls(board.transform, board.WorldSize, _visualConfig);
             if (_standalone) BuildTable(board);
             if (_cameraRig != null) _cameraRig.Bind(board);
 

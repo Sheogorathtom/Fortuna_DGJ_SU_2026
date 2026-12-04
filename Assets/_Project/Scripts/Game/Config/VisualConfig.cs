@@ -20,6 +20,17 @@ namespace Fortuna.Game.Config
         public Color CellTintA = new Color(1f, 1f, 1f, 0.12f);
         public Color CellTintB = new Color(0f, 0f, 0f, 0.08f);
         [Range(0.5f, 1f)] public float CellInset = 0.93f;
+        [Header("Стены и инкубаторы (только вид)")]
+        [Tooltip("Модели стен (4 шт.): ставятся сзади и по бокам доски, одинаковые не рядом. Спереди стен нет.")]
+        public List<GameObject> WallModels = new List<GameObject>();
+        [Min(0f)] public float WallGap = 0.6f;
+        [Tooltip("Целый инкубатор — по одному на жизнь (жизни = WinsNeeded); при проигранном раунде один заменяется сломанным.")]
+        public GameObject IncubatorModel;
+        public GameObject IncubatorBrokenModel;
+        [Tooltip("Левый-передний угол стола (локально), где игрок видит свои инкубаторы.")]
+        public Vector3 IncubatorOrigin = new Vector3(-7.2f, 0f, -3.9f);
+        [Min(0.1f)] public float IncubatorSpacing = 1.1f;
+
         [Tooltip("Тайловая текстура доски (2×2 плитки, шахматно). Пусто — только полупрозрачные заливки.")]
         public Texture2D BoardTexture;
 

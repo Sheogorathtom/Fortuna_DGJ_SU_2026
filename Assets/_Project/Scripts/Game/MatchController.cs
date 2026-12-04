@@ -53,6 +53,9 @@ namespace Fortuna.Game
         private AuctionController _auction;
         private BattleController _battle;
         private RoundResultPanel _result;
+        private Transform _table;
+        private LifeTokens _lives;
+        private int _livesLost;
 
         public MatchEngine Match => _match;
         public AuctionController Auction => _auction;
@@ -81,6 +84,7 @@ namespace Fortuna.Game
 
             var rules = _config != null ? _config.ToMatchRules() : new MatchRules();
             _match = new MatchEngine(rules, _seed == 0 ? (int?)null : _seed);
+            _lives = new LifeTokens(_table, _visualConfig, rules.WinsNeeded);
             if (_config != null && _config.LogEnabled) _logWriter = new MatchLogWriter(_match, _config); // до Start(): первые события тоже в лог
             StartCoroutine(ShowAuction(_match.Start(), slideIn: false));
         }
@@ -177,6 +181,12 @@ namespace Fortuna.Game
             _battle.Locked = true;
             yield return new WaitUntil(() => !_battle.Events.IsBusy);
             yield return new WaitForSecondsRealtime(_visualConfig.RoundResultDelay);
+
+            if (e.Winner.HasValue && e.Winner.Value != _humanSide) // ничья жизни не отнимает
+            {
+                _livesLost++;
+                _lives?.SetLost(_livesLost);
+            }
 
             var state = _match.State;
             string score = $"Счёт  {state.WinsOf(_humanSide)} : {state.WinsOf(_humanSide.Opponent())}";
@@ -319,6 +329,7 @@ namespace Fortuna.Game
         {
             var root = new GameObject("Table").transform;
             root.SetParent(transform, false);
+            _table = root;
             TableProps.Tabletop(root, Vector3.zero, AuctionTableView.TableSize, _visualConfig);
             TableProps.Candles(root, AuctionTableView.CandlePositions(_visualConfig), _visualConfig);
             TableProps.Decor(root, _visualConfig.AuctionDecor, Vector3.zero);
