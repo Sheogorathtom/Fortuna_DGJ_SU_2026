@@ -144,6 +144,7 @@ namespace Fortuna.Game.Data
                 CanPassThroughEnemies = CanPassThroughEnemies,
                 TurnLimit = TurnLimitEnabled ? TurnLimit : 0,
                 HandSize = HandSize,
+                Experimental = ToExperimentalRules(),
                 GeneralStats = new UnitStats(defaults.GeneralStats.DefinitionId, GeneralHp, GeneralAttack, GeneralMoveRange, isGeneral: true),
                 LeftGeneralStart = new GridPos(LeftGeneralStart.x, LeftGeneralStart.y),
                 RightGeneralStart = new GridPos(RightGeneralStart.x, RightGeneralStart.y),

@@ -124,7 +124,7 @@
 | Этап | Статус | Что сделано | Файлы |
 |---|---|---|---|
 | 1. Переключатели, Setup, лог | ✅ | `ExperimentalRules` (все переключатели и числа, в ядре); профили Classic / Experimental / Custom в `MatchConfig`; `Tools → Game → Setup` (только недостающее) и `Tools → Game → Reset Numbers To Defaults…`; лог катки (JSON + сводка, `MatchLogs/`) | `Core/Match/ExperimentalRules.cs`, `MatchLog.cs`, `MatchEngine.cs` (`Emitted`, `Seed`), `Game/Data/ExperimentalSettings.cs`, `MatchConfig.cs`, `Game/Debugging/MatchLogWriter.cs`, `Scripts/Editor/GameSetup.cs` |
-| 2. Темп | — | — | — |
+| 2. Темп | ✅ | Буря (конец раунда боя, победа по HP до удара); сужение поля 9→7→5 (режимы Shift / Damage / Death, подсветка за раунд, генералы первыми, «нет свободных клеток»); маг: меньше миньонов, ждут, только крест; возврат карты юнита только после его гибели (рука может быть <4 или пуста); бот видит Бурю и обречённые клетки; скорость 1x/2x/3x (по умолчанию 2x), пропуск клика, одновременные урон и смерти | `Core/Rules/ShrinkRules.cs`, `Core/Turns/BattleClockHook.cs`, `Core/Events/BattleClockEvents.cs`, `Board.cs` (MinCol/MaxCol), `GameState.cs` (привязка карт, tie-break), `SummonEffect.cs`, `PlayCardCommand.cs`, `AI/PositionEvaluator.cs`, `Game/Presentation/BattleClockPresenters.cs`, `AnimationSpeedControl.cs`, `EventPlayer.cs`, `BoardView.cs` |
 | 3. Интерфейс | — | — | — |
 | 4. Контент | — | — | — |
 

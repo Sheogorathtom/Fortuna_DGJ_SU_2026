@@ -24,6 +24,9 @@ namespace Fortuna.Game.Presentation
         /// <summary>Очередь опустела.</summary>
         public event Action Idle;
 
+        /// <summary>Закончилась обработка очередного события (или группы одновременных).</summary>
+        public event Action ItemCompleted;
+
         /// <summary>Подписать обработчик-корутину на тип события.</summary>
         /// <param name="first">Поставить перед уже подписанными (обработчики одного события идут по очереди).</param>
         public void On<T>(Func<T, IEnumerator> handler, bool first = false) where T : IGameEvent
@@ -51,16 +54,39 @@ namespace Fortuna.Game.Presentation
             while (_queue.Count > 0)
             {
                 var gameEvent = _queue.Dequeue();
-                if (!_handlers.TryGetValue(gameEvent.GetType(), out var list)) continue;
 
-                foreach (var handler in list)
+                // Урон и смерти подряд (область, размен ударами) проигрываются одновременно — только показ.
+                if (IsSimultaneous(gameEvent))
                 {
-                    var routine = handler(gameEvent);
-                    if (routine != null) yield return StartCoroutine(routine);
+                    var group = new List<IGameEvent> { gameEvent };
+                    while (_queue.Count > 0 && _queue.Peek().GetType() == gameEvent.GetType()) group.Add(_queue.Dequeue());
+                    if (group.Count > 1)
+                    {
+                        var routines = new List<Coroutine>();
+                        foreach (var item in group) routines.Add(StartCoroutine(RunHandlers(item)));
+                        foreach (var routine in routines) yield return routine;
+                        ItemCompleted?.Invoke();
+                        continue;
+                    }
                 }
+
+                yield return StartCoroutine(RunHandlers(gameEvent));
+                ItemCompleted?.Invoke();
             }
             _running = false;
             Idle?.Invoke();
+        }
+
+        private static bool IsSimultaneous(IGameEvent e) => e is UnitDamaged || e is UnitDied;
+
+        private IEnumerator RunHandlers(IGameEvent gameEvent)
+        {
+            if (!_handlers.TryGetValue(gameEvent.GetType(), out var list)) yield break;
+            foreach (var handler in list)
+            {
+                var routine = handler(gameEvent);
+                if (routine != null) yield return StartCoroutine(routine);
+            }
         }
     }
 }

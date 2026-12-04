@@ -33,5 +33,14 @@ namespace Fortuna.AI
 
         /// <summary>За каждую единицу ATK, которая может дотянуться до вражеского генерала на следующем ходу.</summary>
         public double ThreatOnGeneral = 0.5;
+
+        /// <summary>Сколько ценности юнита считается потерянным на исчезающей клетке (в раунд сужения — целиком, за раунд до — половина).</summary>
+        public double DoomedCell = 1.0;
+
+        /// <summary>Штраф за сдвиг при сужении (режим Shift): юнит выживает, но теряет позицию.</summary>
+        public double ShrinkShift = 0.5;
+
+        /// <summary>Доля веса Бури, если удар придётся не после моего хода (соперник ещё успеет ответить).</summary>
+        public double StormUncertainty = 0.5;
     }
 }

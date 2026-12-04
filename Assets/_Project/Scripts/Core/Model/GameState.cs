@@ -13,6 +13,7 @@ namespace Fortuna.Core
     {
         private readonly PlayerState[] _players;
         private readonly SortedDictionary<UnitId, Unit> _units; // отсортировано → детерминированный порядок обхода
+        private readonly Dictionary<UnitId, Cards.CardInstance> _unitCards = new Dictionary<UnitId, Cards.CardInstance>();
         private int _lastUnitId;
         private int _lastCardId;
 
@@ -27,6 +28,14 @@ namespace Fortuna.Core
 
         /// <summary>Общий счётчик ходов обеих сторон (1 — первый ход матча, 0 — матч ещё не начат).</summary>
         public int TurnNumber { get; internal set; }
+
+        /// <summary>
+        /// Только на время одновременного урона по генералам (Буря, сужение): HP генералов ДО удара.
+        /// Если оба погибли, побеждает тот, у кого было больше HP; поровну — ничья.
+        /// </summary>
+        internal bool HasTieBreak;
+        internal int TieBreakLeftHp;
+        internal int TieBreakRightHp;
 
         public bool IsOver { get; internal set; }
 
@@ -102,20 +111,32 @@ namespace Fortuna.Core
         {
             Board.Clear(unit.Position);
             _units.Remove(unit.Id);
+            // Возврат карты после гибели юнита (ReturnUnitCardOnDeath): привязка есть, только если механика включена.
+            if (_unitCards.TryGetValue(unit.Id, out var card))
+            {
+                _unitCards.Remove(unit.Id);
+                GetPlayer(unit.Owner).DeckCards.Add(card);
+            }
         }
+
+        /// <summary>Карта юнита остаётся «на поле» и вернётся в колоду, когда юнит погибнет.</summary>
+        internal void BindCard(UnitId unit, Cards.CardInstance card) => _unitCards[unit] = card;
 
         public GameState Clone()
         {
             var units = new SortedDictionary<UnitId, Unit>();
             foreach (var pair in _units) units.Add(pair.Key, pair.Value.Clone());
 
-            return new GameState(
+            var copy = new GameState(
                 Board.Clone(),
                 new[] { _players[0].Clone(), _players[1].Clone() },
                 units,
                 Random.Clone())
             {
                 _lastUnitId = _lastUnitId,
+                HasTieBreak = HasTieBreak,
+                TieBreakLeftHp = TieBreakLeftHp,
+                TieBreakRightHp = TieBreakRightHp,
                 _lastCardId = _lastCardId,
                 CurrentPlayer = CurrentPlayer,
                 FirstPlayer = FirstPlayer,
@@ -124,6 +145,8 @@ namespace Fortuna.Core
                 Winner = Winner,
                 EndReason = EndReason,
             };
+            foreach (var pair in _unitCards) copy._unitCards.Add(pair.Key, pair.Value);
+            return copy;
         }
     }
 }

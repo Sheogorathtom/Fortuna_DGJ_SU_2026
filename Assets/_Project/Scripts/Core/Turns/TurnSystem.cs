@@ -39,7 +39,7 @@ namespace Fortuna.Core.Turns
         /// </summary>
         public static TurnSystem CreateDefault() => new TurnSystem(
             new ITurnStartHook[] { new RefreshUnitsHook(), new ManaRefillHook(), new DrawHandHook() },
-            new ITurnEndHook[] { new StunExpiryHook(), new TurnLimitHook() });
+            new ITurnEndHook[] { new StunExpiryHook(), new BattleClockHook(), new TurnLimitHook() });
 
         public void StartTurn(GameContext context, PlayerId player)
         {

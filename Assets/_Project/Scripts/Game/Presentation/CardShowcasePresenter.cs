@@ -20,6 +20,9 @@ namespace Fortuna.Game.Presentation
         /// <summary>Чья рука внизу экрана: оттуда карта вылетает; карты другой стороны — сверху.</summary>
         public PlayerId BottomSide { get; set; } = PlayerId.Left;
 
+        /// <summary>Карта сейчас на экране: клик пропускает показ, а не анимацию (скорость на показ не влияет).</summary>
+        public bool IsShowing { get; private set; }
+
         public CardShowcasePresenter(PresentationContext context) => _ctx = context;
 
         /// <summary>Первым среди обработчиков CardPlayed: показ раньше вспышки области и эффектов.</summary>
@@ -48,11 +51,12 @@ namespace Fortuna.Game.Presentation
             var to = new Vector2(0f, 40f);
             float startScale = bottom ? 1f : 0.6f;
 
+            IsShowing = true;
             var timer = new CardShowcaseTimer(config.CardShowcaseFlySeconds, config.CardShowcaseSeconds);
             bool first = true;
             while (!timer.IsDone)
             {
-                timer.Tick(first ? 0f : Time.deltaTime, !first && SkipPressed());
+                timer.Tick(first ? 0f : Time.unscaledDeltaTime, !first && SkipPressed());
                 first = false;
 
                 float t = Smooth(timer.Presence);
@@ -62,6 +66,7 @@ namespace Fortuna.Game.Presentation
                 yield return null;
             }
 
+            IsShowing = false;
             Object.Destroy(layer.gameObject);
         }
 

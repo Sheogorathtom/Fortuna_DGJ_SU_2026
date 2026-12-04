@@ -43,7 +43,11 @@ namespace Fortuna.Core.Rules
             bool rightAlive = IsGeneralAlive(state, PlayerId.Right);
             if (leftAlive && rightAlive) return;
 
-            End(context, leftAlive ? PlayerId.Left : rightAlive ? PlayerId.Right : (PlayerId?)null, BattleEndReason.GeneralKilled);
+            PlayerId? winner = leftAlive ? PlayerId.Left : rightAlive ? PlayerId.Right : (PlayerId?)null;
+            // Оба погибли от Бури/сужения: побеждает тот, у кого перед ударом было больше HP; поровну — ничья.
+            if (winner == null && state.HasTieBreak && state.TieBreakLeftHp != state.TieBreakRightHp)
+                winner = state.TieBreakLeftHp > state.TieBreakRightHp ? PlayerId.Left : PlayerId.Right;
+            End(context, winner, BattleEndReason.GeneralKilled);
         }
 
         /// <summary>Лимит ходов исчерпан: побеждает генерал с большим HP, поровну — ничья.</summary>

@@ -110,6 +110,7 @@ namespace Fortuna.Core.Match
         public IReadOnlyList<IGameEvent> BeginBattle()
         {
             if (State.Phase != MatchPhase.AuctionComplete) throw new InvalidOperationException($"Cannot begin battle in phase {State.Phase}.");
+            Rules.Battle.Experimental = Rules.Experimental; // механики FIXES_v2 действуют и в бою
             Battle = GameEngine.CreateNew(Rules.Battle, NextSeed());
             State.Phase = MatchPhase.Battle;
             var setup = new BattleSetup(State.FirstPlayer, Auction.CardsOf(PlayerId.Left).ToList(), Auction.CardsOf(PlayerId.Right).ToList());

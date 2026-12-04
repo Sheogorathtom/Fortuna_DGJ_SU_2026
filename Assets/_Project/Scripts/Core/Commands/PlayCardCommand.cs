@@ -50,7 +50,10 @@ namespace Fortuna.Core.Commands
 
             player.TrySpendMana(definition.ManaCost);
             player.HandCards.Remove(card);
-            player.DeckCards.Add(card); // сыгранная карта сразу возвращается в колоду (может выпасть снова)
+            // Сыгранная карта сразу возвращается в колоду (может выпасть снова). С ReturnUnitCardOnDeath карта юнита
+            // остаётся «на поле» и вернётся, когда её юнит погибнет (GameState.RemoveUnit).
+            bool holdUntilDeath = definition.Kind == CardKind.Unit && context.Rules.Experimental.ReturnUnitCardOnDeath;
+            if (!holdUntilDeath) player.DeckCards.Add(card);
             context.Emit(new CardPlayed(Issuer, card.Id, definition.Id, definition.ManaCost,
                 definition.Kind == CardKind.Unit ? Placement : null, target, Variant, area));
             context.Emit(new ManaChanged(Issuer, player.Mana, player.MaxMana));
@@ -61,6 +64,7 @@ namespace Fortuna.Core.Commands
                 var unit = state.SpawnUnit(Issuer, definition.UnitStats, Placement.Value, summoningSick: true);
                 context.Emit(new UnitSpawned(unit.Id, Issuer, unit.DefinitionId, unit.Position, unit.Hp, unit.Attack));
                 sourceId = unit.Id;
+                if (holdUntilDeath) state.BindCard(unit.Id, card);
             }
 
             var effectContext = new EffectContext(context, Issuer, sourceId, area);

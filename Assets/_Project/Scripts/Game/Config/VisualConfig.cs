@@ -47,6 +47,14 @@ namespace Fortuna.Game.Config
         [Tooltip("Толщина контура в долях клетки.")]
         [Range(0.01f, 0.2f)] public float OutlineWidth = 0.05f;
 
+        [Header("Сужение поля и скорость анимаций (FIXES_v2)")]
+        [Tooltip("Подсветка колонок, которые исчезнут в конце раунда.")]
+        public Color ShrinkWarningColor = new Color(1f, 0.15f, 0.1f, 0.45f);
+        [Tooltip("Скорость анимаций боя по умолчанию: 1x, 2x или 3x. Правил не меняет; кнопка на экране переключает.")]
+        [Range(1, 3)] public int DefaultAnimationSpeed = 2;
+        [Tooltip("Во сколько раз ускоряется текущая анимация по клику (пропуск).")]
+        [Range(4f, 40f)] public float SkipSpeed = 16f;
+
         [Header("Показ разыгранной карты (итерация 2, §2.3)")]
         [Tooltip("Сколько карта держится крупным планом перед эффектом (сек). Клик или клавиша — пропустить.")]
         [Range(0f, 5f)] public float CardShowcaseSeconds = 1.5f;

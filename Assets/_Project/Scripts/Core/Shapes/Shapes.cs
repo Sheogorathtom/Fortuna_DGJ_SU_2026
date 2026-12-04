@@ -22,7 +22,7 @@ namespace Fortuna.Core.Shapes
         {
             var cells = new List<GridPos>();
             if (!board.IsInside(anchor)) return cells;
-            for (int col = 0; col < board.Width; col++) cells.Add(new GridPos(col, anchor.Row));
+            for (int col = board.MinCol; col <= board.MaxCol; col++) cells.Add(new GridPos(col, anchor.Row));
             return cells;
         }
     }

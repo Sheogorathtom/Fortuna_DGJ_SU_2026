@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Fortuna.Core.Cards;
+using Fortuna.Core.Match;
 
 namespace Fortuna.Core
 {
@@ -44,6 +45,9 @@ namespace Fortuna.Core
         // По лимиту бой заканчивается после последнего хода: побеждает генерал с большим HP, поровну — ничья.
         public int TurnLimit { get; set; } = 0;
 
+        // Механики FIXES_v2 (Буря, сужение, маг, возврат карт). Всё выключено — игра как раньше.
+        public ExperimentalRules Experimental { get; set; } = ExperimentalRules.Classic();
+
         // Карты, известные бою. Руки (по 7 карт из аукциона) приходят в BattleSetup; колоды и добора в бою нет.
         public CardCatalog Cards { get; set; } = DefaultCards.CreateCatalog();
 
@@ -72,6 +76,8 @@ namespace Fortuna.Core
             if (Cards == null) throw new InvalidOperationException("Card catalog is required.");
             if (ManaGrowthPerTurn < 0) throw new InvalidOperationException("ManaGrowthPerTurn must be >= 0.");
             if (HandSize < 1) throw new InvalidOperationException("HandSize must be >= 1.");
+            if (Experimental == null) throw new InvalidOperationException("Experimental rules are required (use ExperimentalRules.Classic()).");
+            Experimental.Validate();
             if (TurnLimit < 0) throw new InvalidOperationException("TurnLimit must be >= 0 (0 — no limit).");
         }
     }

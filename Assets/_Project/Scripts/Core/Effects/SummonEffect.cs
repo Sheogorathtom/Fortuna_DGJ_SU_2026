@@ -30,19 +30,29 @@ namespace Fortuna.Core.Effects
         public void Apply(EffectContext context)
         {
             var state = context.Game.State;
+            var ex = context.Game.Rules.Experimental;
+            int count = ActsImmediately && ex.MageFewerMinions ? ex.MageMinionCount : Count;
+            bool crossOnly = ActsImmediately && ex.MageCrossOnly;
+            bool waits = ActsImmediately && ex.MinionsWait;
             int spawned = 0;
 
-            // 1) Клетки области — в порядке формы.
+            // 1) Свободные клетки области. Свободных больше, чем нужно (миньонов меньше 4) — случайные из них.
+            var areaFree = new List<GridPos>();
             foreach (var cell in context.Cells)
+                if (state.Board.IsInside(cell) && state.Board.IsEmpty(cell)) areaFree.Add(cell);
+            if (areaFree.Count > count)
             {
-                if (spawned >= Count) return;
-                if (!state.Board.IsInside(cell) || !state.Board.IsEmpty(cell)) continue;
-                Spawn(context, cell);
+                state.Random.Shuffle(areaFree);
+                areaFree.RemoveRange(count, areaFree.Count - count);
+            }
+            foreach (var cell in areaFree)
+            {
+                Spawn(context, cell, waits);
                 spawned++;
             }
 
-            // 2) Не хватило — случайные свободные клетки из 8 вокруг призывателя.
-            if (spawned >= Count || context.SourceId.IsNone || !state.TryGetUnit(context.SourceId, out var source)) return;
+            // 2) Не хватило — случайные свободные клетки из 8 вокруг призывателя (при «только крест» — нет).
+            if (crossOnly || spawned >= count || context.SourceId.IsNone || !state.TryGetUnit(context.SourceId, out var source)) return;
 
             var free = new List<GridPos>();
             for (int dc = -1; dc <= 1; dc++)
@@ -56,15 +66,15 @@ namespace Fortuna.Core.Effects
 
             foreach (var cell in free)
             {
-                if (spawned >= Count) return;
-                Spawn(context, cell);
+                if (spawned >= count) return;
+                Spawn(context, cell, waits);
                 spawned++;
             }
         }
 
-        private void Spawn(EffectContext context, GridPos cell)
+        private void Spawn(EffectContext context, GridPos cell, bool waits)
         {
-            var unit = context.Game.State.SpawnUnit(context.Caster, Stats, cell, summoningSick: !ActsImmediately);
+            var unit = context.Game.State.SpawnUnit(context.Caster, Stats, cell, summoningSick: !ActsImmediately || waits);
             context.Game.Emit(new UnitSpawned(unit.Id, unit.Owner, unit.DefinitionId, unit.Position, unit.Hp, unit.Attack));
         }
     }

@@ -15,6 +15,10 @@ namespace Fortuna.Game.Board
     {
         private VisualConfig _config;
         private Renderer[,] _highlights;
+        private Renderer[,] _warnings;
+        private List<GameObject>[] _columnObjects;
+        private int _minCol;
+        private int _maxCol;
 
         public int Width { get; private set; }
         public int Height { get; private set; }
@@ -28,6 +32,11 @@ namespace Fortuna.Game.Board
             Width = width;
             Height = height;
             _highlights = new Renderer[width, height];
+            _warnings = new Renderer[width, height];
+            _columnObjects = new List<GameObject>[width];
+            for (int c = 0; c < width; c++) _columnObjects[c] = new List<GameObject>();
+            _minCol = 0;
+            _maxCol = width - 1;
 
             var tiles = new GameObject("Tiles").transform;
             tiles.SetParent(transform, false);
@@ -35,6 +44,8 @@ namespace Fortuna.Game.Board
             cells.SetParent(transform, false);
             var highlights = new GameObject("Highlights").transform;
             highlights.SetParent(transform, false);
+            var warnings = new GameObject("Shrink Warnings").transform;
+            warnings.SetParent(transform, false);
 
             for (int row = 0; row < height; row++)
             for (int col = 0; col < width; col++)
@@ -46,6 +57,7 @@ namespace Fortuna.Game.Board
                     var tile = Instantiate(prefab, GridToWorld(cell), Quaternion.identity, tiles);
                     tile.name = $"Tile {cell}";
                     tile.transform.localScale = Vector3.one * config.CellSize;
+                    _columnObjects[col].Add(tile.gameObject);
                 }
 
                 var tint = (col + row) % 2 == 0 ? config.CellTintA : config.CellTintB;
@@ -53,6 +65,7 @@ namespace Fortuna.Game.Board
                 cellQuad.transform.position = GridToWorld(cell) + Vector3.up * 0.01f;
                 cellQuad.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 cellQuad.transform.localScale = Vector3.one * config.CellSize * config.CellInset;
+                _columnObjects[col].Add(cellQuad);
 
                 var quad = MaterialFactory.Primitive(PrimitiveType.Quad, $"Highlight {cell}", highlights, MaterialFactory.Transparent(Color.clear));
                 quad.transform.position = GridToWorld(cell) + Vector3.up * 0.02f;
@@ -61,6 +74,16 @@ namespace Fortuna.Game.Board
                 var renderer = quad.GetComponent<Renderer>();
                 renderer.enabled = false;
                 _highlights[col, row] = renderer;
+                _columnObjects[col].Add(quad);
+
+                var warn = MaterialFactory.Primitive(PrimitiveType.Quad, $"Warning {cell}", warnings, MaterialFactory.Transparent(config.ShrinkWarningColor));
+                warn.transform.position = GridToWorld(cell) + Vector3.up * 0.015f;
+                warn.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                warn.transform.localScale = Vector3.one * config.CellSize;
+                var warnRenderer = warn.GetComponent<Renderer>();
+                warnRenderer.enabled = false;
+                _warnings[col, row] = warnRenderer;
+                _columnObjects[col].Add(warn);
             }
 
             var collider = gameObject.AddComponent<BoxCollider>();
@@ -80,7 +103,7 @@ namespace Fortuna.Game.Board
             int col = Mathf.RoundToInt(local.x / CellSize + (Width - 1) * 0.5f);
             int row = Mathf.RoundToInt(local.z / CellSize + (Height - 1) * 0.5f);
             pos = new GridPos(col, row);
-            return col >= 0 && col < Width && row >= 0 && row < Height;
+            return col >= _minCol && col <= _maxCol && row >= 0 && row < Height;
         }
 
         public void Highlight(IEnumerable<GridPos> cells, Color color)
@@ -88,11 +111,35 @@ namespace Fortuna.Game.Board
             var material = MaterialFactory.Transparent(color);
             foreach (var cell in cells)
             {
-                if (cell.Col < 0 || cell.Col >= Width || cell.Row < 0 || cell.Row >= Height) continue;
+                if (cell.Col < _minCol || cell.Col > _maxCol || cell.Row < 0 || cell.Row >= Height) continue;
                 var renderer = _highlights[cell.Col, cell.Row];
                 renderer.sharedMaterial = material;
                 renderer.enabled = true;
             }
+        }
+
+        // ---------- Сужение поля (FIXES_v2 §3) ----------
+
+        /// <summary>Подсветить две крайние колонки: они исчезнут в конце раунда. Остаётся до самого сужения.</summary>
+        public void ShowShrinkWarning(int leftColumn, int rightColumn)
+        {
+            for (int row = 0; row < Height; row++)
+            {
+                if (leftColumn >= 0 && leftColumn < Width) _warnings[leftColumn, row].enabled = true;
+                if (rightColumn >= 0 && rightColumn < Width) _warnings[rightColumn, row].enabled = true;
+            }
+        }
+
+        /// <summary>Убрать крайние колонки: плитки исчезают, клики по ним больше не принимаются.</summary>
+        public void ApplyShrink(int minCol, int maxCol)
+        {
+            for (int col = 0; col < Width; col++)
+            {
+                if (col >= minCol && col <= maxCol) continue;
+                foreach (var go in _columnObjects[col]) if (go != null) go.SetActive(false);
+            }
+            _minCol = minCol;
+            _maxCol = maxCol;
         }
 
         public void ClearHighlights()
@@ -115,7 +162,7 @@ namespace Fortuna.Game.Board
         {
             var list = new List<GridPos>();
             foreach (var cell in cells)
-                if (cell.Col >= 0 && cell.Col < Width && cell.Row >= 0 && cell.Row < Height) list.Add(cell);
+                if (cell.Col >= _minCol && cell.Col <= _maxCol && cell.Row >= 0 && cell.Row < Height) list.Add(cell);
             if (list.Count == 0) return;
 
             Highlight(list, fill);

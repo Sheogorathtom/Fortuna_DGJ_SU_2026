@@ -14,17 +14,26 @@ namespace Fortuna.Core
         public int Width { get; }
         public int Height { get; }
 
+        /// <summary>Первая и последняя живые колонки (сужение поля убирает крайние). Width/Height — исходный размер.</summary>
+        public int MinCol { get; private set; }
+        public int MaxCol { get; private set; }
+
+        /// <summary>Сколько колонок сейчас на доске.</summary>
+        public int ColumnCount => MaxCol - MinCol + 1;
+
         public Board(int width, int height)
         {
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
             if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
             Width = width;
             Height = height;
+            MinCol = 0;
+            MaxCol = width - 1;
             _cells = new UnitId[width * height];
         }
 
         public bool IsInside(GridPos pos) =>
-            pos.Col >= 0 && pos.Col < Width && pos.Row >= 0 && pos.Row < Height;
+            pos.Col >= MinCol && pos.Col <= MaxCol && pos.Row >= 0 && pos.Row < Height;
 
         public UnitId GetUnitIdAt(GridPos pos) => _cells[IndexOf(pos)];
 
@@ -33,7 +42,7 @@ namespace Fortuna.Core
         public IEnumerable<GridPos> AllCells()
         {
             for (int row = 0; row < Height; row++)
-            for (int col = 0; col < Width; col++)
+            for (int col = MinCol; col <= MaxCol; col++)
                 yield return new GridPos(col, row);
         }
 
@@ -69,7 +78,20 @@ namespace Fortuna.Core
         {
             var copy = new Board(Width, Height);
             Array.Copy(_cells, copy._cells, _cells.Length);
+            copy.MinCol = MinCol;
+            copy.MaxCol = MaxCol;
             return copy;
+        }
+
+        /// <summary>Убирает обе крайние колонки. Клетки в них должны быть уже свободны.</summary>
+        internal void ShrinkColumns()
+        {
+            if (ColumnCount < 3) throw new InvalidOperationException("Board is too narrow to shrink.");
+            for (int row = 0; row < Height; row++)
+                if (!_cells[row * Width + MinCol].IsNone || !_cells[row * Width + MaxCol].IsNone)
+                    throw new InvalidOperationException("Edge columns must be empty before shrinking.");
+            MinCol++;
+            MaxCol--;
         }
 
         private int IndexOf(GridPos pos)

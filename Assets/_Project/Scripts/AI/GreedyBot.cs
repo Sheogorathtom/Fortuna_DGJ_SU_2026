@@ -32,7 +32,7 @@ namespace Fortuna.AI
             var endTurn = new EndTurnCommand(side);
             if (engine.State.IsOver || engine.State.CurrentPlayer != side) return endTurn;
 
-            double best = _evaluator.Evaluate(engine.State, side) + MinImprovement;
+            double best = _evaluator.Evaluate(engine.State, side, engine.Rules) + MinImprovement;
             ICommand bestCommand = endTurn;
 
             var seenCardOutcomes = new HashSet<string>();
@@ -71,7 +71,7 @@ namespace Fortuna.AI
         {
             var sim = engine.CloneForSimulation();
             if (!sim.Execute(action).IsAccepted) return double.MinValue;
-            double score = _evaluator.Evaluate(sim.State, side);
+            double score = _evaluator.Evaluate(sim.State, side, engine.Rules);
 
             // Ход юнита ценен ещё и атакой, которую он открывает.
             if (action is MoveCommand move && !sim.State.IsOver && sim.State.TryGetUnit(move.UnitId, out var mover))
@@ -81,7 +81,7 @@ namespace Fortuna.AI
                     var followUp = sim.CloneForSimulation();
                     if (followUp.Execute(new AttackCommand(side, mover.Id, target.Id)).IsAccepted)
                     {
-                        double attackScore = _evaluator.Evaluate(followUp.State, side) - LookaheadDiscount;
+                        double attackScore = _evaluator.Evaluate(followUp.State, side, engine.Rules) - LookaheadDiscount;
                         if (attackScore > score) score = attackScore;
                     }
                 }
