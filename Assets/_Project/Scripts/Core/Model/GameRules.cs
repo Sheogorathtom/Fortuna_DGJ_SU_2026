@@ -36,6 +36,10 @@ namespace Fortuna.Core
         public GridPos LeftGeneralStart { get; set; } = new GridPos(0, 2);
         public GridPos RightGeneralStart { get; set; } = new GridPos(8, 2);
 
+        // Лимит ходов боя (общий счётчик обеих сторон). 0 — без лимита (по умолчанию).
+        // По лимиту бой заканчивается после последнего хода: побеждает генерал с большим HP, поровну — ничья.
+        public int TurnLimit { get; set; } = 0;
+
         // Карты, известные бою. Руки (по 7 карт из аукциона) приходят в BattleSetup; колоды и добора в бою нет.
         public CardCatalog Cards { get; set; } = DefaultCards.CreateCatalog();
 
@@ -63,6 +67,7 @@ namespace Fortuna.Core
                 throw new InvalidOperationException("General start cells must be on the board.");
             if (Cards == null) throw new InvalidOperationException("Card catalog is required.");
             if (ManaGrowthPerTurn < 0) throw new InvalidOperationException("ManaGrowthPerTurn must be >= 0.");
+            if (TurnLimit < 0) throw new InvalidOperationException("TurnLimit must be >= 0 (0 — no limit).");
         }
     }
 }

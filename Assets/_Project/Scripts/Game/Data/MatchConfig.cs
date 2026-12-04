@@ -58,6 +58,12 @@ namespace Fortuna.Game.Data
         public bool CanPassThroughAllies = true;
         public bool CanPassThroughEnemies = false;
 
+        [Header("Лимит ходов боя")]
+        [Tooltip("Выключено — бой без лимита ходов. Включено — после последнего хода побеждает генерал с большим HP, поровну — ничья.")]
+        public bool TurnLimitEnabled = false;
+        [Tooltip("Сколько ходов в бою (общий счёт: ход 1 — первый игрок, ход 2 — второй…). Работает, только если лимит включён.")]
+        [Min(1)] public int TurnLimit = 30;
+
         [Header("Генерал")]
         [Min(1)] public int GeneralHp = 25;
         [Min(0)] public int GeneralAttack = 2;
@@ -116,6 +122,7 @@ namespace Fortuna.Game.Data
                 DiagonalStepCost = DiagonalStepCost,
                 CanPassThroughAllies = CanPassThroughAllies,
                 CanPassThroughEnemies = CanPassThroughEnemies,
+                TurnLimit = TurnLimitEnabled ? TurnLimit : 0,
                 GeneralStats = new UnitStats(defaults.GeneralStats.DefinitionId, GeneralHp, GeneralAttack, GeneralMoveRange, isGeneral: true),
                 LeftGeneralStart = new GridPos(LeftGeneralStart.x, LeftGeneralStart.y),
                 RightGeneralStart = new GridPos(RightGeneralStart.x, RightGeneralStart.y),

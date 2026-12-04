@@ -47,13 +47,16 @@ namespace Fortuna.Core.Match
         public int LeftWins { get; }
         public int RightWins { get; }
         public bool IsDraw => Winner == null;
+        /// <summary>Почему бой окончен: пал генерал или исчерпан лимит ходов.</summary>
+        public BattleEndReason Reason { get; }
 
-        public RoundEnded(int roundNumber, PlayerId? winner, int leftWins, int rightWins)
+        public RoundEnded(int roundNumber, PlayerId? winner, int leftWins, int rightWins, BattleEndReason reason = BattleEndReason.GeneralKilled)
         {
             RoundNumber = roundNumber;
             Winner = winner;
             LeftWins = leftWins;
             RightWins = rightWins;
+            Reason = reason;
         }
 
         public override string ToString() => IsDraw ? $"RoundEnded #{RoundNumber} draw" : $"RoundEnded #{RoundNumber} winner {Winner} ({LeftWins}:{RightWins})";

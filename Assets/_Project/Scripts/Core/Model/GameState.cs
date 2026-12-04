@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Fortuna.Core.Events;
 
 namespace Fortuna.Core
 {
@@ -31,6 +32,9 @@ namespace Fortuna.Core
 
         /// <summary>Победитель; null — матч идёт или ничья.</summary>
         public PlayerId? Winner { get; internal set; }
+
+        /// <summary>Почему бой окончен (смысл есть только при IsOver).</summary>
+        public BattleEndReason EndReason { get; internal set; }
 
         /// <summary>Матч окончен без победителя (оба генерала погибли одновременно).</summary>
         public bool IsDraw => IsOver && Winner == null;
@@ -118,6 +122,7 @@ namespace Fortuna.Core
                 TurnNumber = TurnNumber,
                 IsOver = IsOver,
                 Winner = Winner,
+                EndReason = EndReason,
             };
         }
     }

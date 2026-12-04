@@ -100,6 +100,26 @@ namespace Fortuna.Game.Tests
         }
 
         [Test]
+        public void TurnLimit_OffByDefault_OnWithCheckbox()
+        {
+            Assert.IsFalse(LoadConfig().TurnLimitEnabled, "По умолчанию бой без лимита ходов.");
+            Assert.AreEqual(0, LoadConfig().ToBattleRules().TurnLimit);
+
+            var config = Object.Instantiate(LoadConfig());
+            try
+            {
+                config.TurnLimit = 24;
+                Assert.AreEqual(0, config.ToBattleRules().TurnLimit, "Без галочки число не действует.");
+                config.TurnLimitEnabled = true;
+                Assert.AreEqual(24, config.ToBattleRules().TurnLimit);
+            }
+            finally
+            {
+                Object.DestroyImmediate(config);
+            }
+        }
+
+        [Test]
         public void ChangedCardAsset_ChangesCoreCard()
         {
             var config = Object.Instantiate(LoadConfig());

@@ -174,24 +174,25 @@ namespace Fortuna.Game
 
             var state = _match.State;
             string score = $"Счёт  {state.WinsOf(_humanSide)} : {state.WinsOf(_humanSide.Opponent())}";
+            string limit = TurnLimitText(e);
             if (state.Phase == MatchPhase.Over)
             {
                 bool won = state.Winner == _humanSide;
                 _result.Show(won ? "Победа в матче!" : "Поражение в матче", _visualConfig.SideColor(state.Winner.Value), score,
-                    won ? "Демон повержен. Удача на вашей стороне." : $"{_visualConfig.SideName(state.Winner.Value)} первым набрал {_match.Rules.WinsNeeded} победы.",
+                    limit + (won ? "Демон повержен. Удача на вашей стороне." : $"{_visualConfig.SideName(state.Winner.Value)} первым набрал {_match.Rules.WinsNeeded} победы."),
                     "Новый матч", () => SceneManager.LoadScene(gameObject.scene.buildIndex));
             }
             else if (e.IsDraw)
             {
                 _result.Show("Ничья", _visualConfig.PaperInkColor, score,
-                    $"Оба генерала пали одновременно.\nРаунд {state.RoundNumber} переигрывается: новый аукцион, первым снова {FirstName(state.FirstPlayer)}.",
+                    (limit.Length > 0 ? limit : "Оба генерала пали одновременно.\n") + $"Раунд {state.RoundNumber} переигрывается: новый аукцион, первым снова {FirstName(state.FirstPlayer)}.",
                     "Новый аукцион", () => StartCoroutine(BattleToAuction()));
             }
             else
             {
                 bool won = e.Winner == _humanSide;
                 _result.Show(won ? $"Раунд {e.RoundNumber}: победа" : $"Раунд {e.RoundNumber}: поражение", _visualConfig.SideColor(e.Winner.Value), score,
-                    $"Раунд {state.RoundNumber}: первым торгуется и ходит {FirstName(_match.Rules.FirstInRound(state.RoundNumber))}.\nДо победы в матче — {_match.Rules.WinsNeeded} раунда.",
+                    limit + $"Раунд {state.RoundNumber}: первым торгуется и ходит {FirstName(_match.Rules.FirstInRound(state.RoundNumber))}.\nДо победы в матче — {_match.Rules.WinsNeeded} раунда.",
                     "Следующий раунд", () => StartCoroutine(BattleToAuction()));
             }
         }
@@ -207,6 +208,17 @@ namespace Fortuna.Game
             Destroy(battleGo);
             _battle = null;
             yield return ShowAuction(events, slideIn: true);
+        }
+
+        /// <summary>Строка-причина для боя, оконченного по лимиту ходов (иначе пусто).</summary>
+        private string TurnLimitText(RoundEnded e)
+        {
+            if (e.Reason != BattleEndReason.TurnLimit || _match.Battle == null) return "";
+            var battle = _match.Battle.State;
+            int mine = battle.GetGeneral(_humanSide)?.Hp ?? 0;
+            int theirs = battle.GetGeneral(_humanSide.Opponent())?.Hp ?? 0;
+            string verdict = mine == theirs ? "поровну" : mine > theirs ? "больше у вас" : "больше у соперника";
+            return $"Лимит ходов ({_match.Rules.Battle.TurnLimit}): HP генералов {mine} : {theirs} — {verdict}.\n";
         }
 
         private string FirstName(PlayerId side) => side == _humanSide ? "вы" : _visualConfig.SideName(side).ToLowerInvariant();

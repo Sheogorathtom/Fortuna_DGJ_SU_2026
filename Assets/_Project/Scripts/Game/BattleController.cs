@@ -102,9 +102,7 @@ namespace Fortuna.Game
 
             var hud = BattleHud.Create(_visualConfig, rules, _helpText);
             hud.transform.SetParent(transform, false);
-            hud.SetRoundInfo(match.State.Attempt > 1
-                ? $"Раунд {match.State.RoundNumber} (переигровка {match.State.Attempt - 1})  ·  Счёт {match.State.WinsOf(PlayerId.Left)} : {match.State.WinsOf(PlayerId.Right)}"
-                : $"Раунд {match.State.RoundNumber}  ·  Счёт {match.State.WinsOf(PlayerId.Left)} : {match.State.WinsOf(PlayerId.Right)}");
+            hud.SetRoundInfo(RoundInfo(match, 0));
             var unitsRoot = new GameObject("Units").transform;
             unitsRoot.SetParent(transform, false);
             Presentation = new PresentationContext(_visualConfig, rules, board, hud, unitsRoot);
@@ -112,9 +110,21 @@ namespace Fortuna.Game
             Events = GetComponent<EventPlayer>();
             new UnitPresenters(Presentation).Install(Events);
             new HudPresenters(Presentation).Install(Events);
+            if (rules.TurnLimit > 0) Events.On<TurnStarted>(e => hud.SetRoundInfo(RoundInfo(match, e.TurnNumber)));
             Initialized?.Invoke(this);
 
             Events.Enqueue(startEvents);
+        }
+
+        /// <summary>«Раунд N · Счёт a : b», при лимите ходов — ещё «Ход t / limit».</summary>
+        private static string RoundInfo(MatchEngine match, int turn)
+        {
+            var s = match.State;
+            var text = s.Attempt > 1 ? $"Раунд {s.RoundNumber} (переигровка {s.Attempt - 1})" : $"Раунд {s.RoundNumber}";
+            text += $"  ·  Счёт {s.WinsOf(PlayerId.Left)} : {s.WinsOf(PlayerId.Right)}";
+            int limit = match.Rules.Battle.TurnLimit;
+            if (limit > 0) text += $"\nХод {turn} / {limit}";
+            return text;
         }
 
         /// <summary>Новая партия: перезагрузка сцены боя.</summary>

@@ -162,7 +162,7 @@ namespace Fortuna.Core.Match
                 State.Attempt++; // ничья: тот же раунд, тот же первый, новый аукцион
             }
 
-            events.Add(new RoundEnded(round, winner, State.WinsOf(PlayerId.Left), State.WinsOf(PlayerId.Right)));
+            events.Add(new RoundEnded(round, winner, State.WinsOf(PlayerId.Left), State.WinsOf(PlayerId.Right), Battle.State.EndReason));
 
             if (winner.HasValue && State.WinsOf(winner.Value) >= Rules.WinsNeeded)
             {

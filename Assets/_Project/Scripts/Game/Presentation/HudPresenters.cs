@@ -62,6 +62,7 @@ namespace Fortuna.Game.Presentation
         private IEnumerator OnGameOver(GameOver e)
         {
             var text = e.Winner.HasValue ? $"Победа: {_ctx.Config.SideName(e.Winner.Value)}" : "Ничья";
+            if (e.Reason == BattleEndReason.TurnLimit) text = $"Лимит ходов · {text}";
             var color = e.Winner.HasValue ? _ctx.Config.SideColor(e.Winner.Value) : Color.white;
             _ctx.Hud.Log(text);
             yield return _ctx.Hud.ShowBanner(text, color, _ctx.Config.BannerSeconds);

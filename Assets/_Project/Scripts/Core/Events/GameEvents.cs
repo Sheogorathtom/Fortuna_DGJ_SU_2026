@@ -152,14 +152,28 @@ namespace Fortuna.Core.Events
         public override string ToString() => $"UnitDied {UnitId} [{Owner}] at {Position}";
     }
 
+    /// <summary>Почему бой окончен.</summary>
+    public enum BattleEndReason
+    {
+        /// <summary>Пал генерал (или оба сразу — ничья).</summary>
+        GeneralKilled,
+        /// <summary>Сыгран последний ход лимита: победа по HP генерала, поровну — ничья.</summary>
+        TurnLimit,
+    }
+
     /// <summary>Матч окончен. Winner == null — ничья.</summary>
     public sealed class GameOver : IGameEvent
     {
         public PlayerId? Winner { get; }
+        public BattleEndReason Reason { get; }
 
-        public GameOver(PlayerId? winner) => Winner = winner;
+        public GameOver(PlayerId? winner, BattleEndReason reason = BattleEndReason.GeneralKilled)
+        {
+            Winner = winner;
+            Reason = reason;
+        }
 
-        public override string ToString() => Winner.HasValue ? $"GameOver winner {Winner}" : "GameOver draw";
+        public override string ToString() => (Winner.HasValue ? $"GameOver winner {Winner}" : "GameOver draw") + $" ({Reason})";
     }
 
     public sealed class TurnStarted : IGameEvent
