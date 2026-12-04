@@ -3,49 +3,23 @@ using Fortuna.Core.Cards;
 namespace Fortuna.Core.Events
 {
     /// <summary>
-    /// Карта пришла в руку. Ядро знает все карты; что показывать про руку бота — решает View.
+    /// Карта выдана в руку на старте боя (руки приходят из аукциона, добора в бою нет).
+    /// Карты обеих сторон открыты: по GDD карты соперника можно посмотреть.
     /// </summary>
-    public sealed class CardDrawn : IGameEvent
+    public sealed class CardDealt : IGameEvent
     {
         public PlayerId Player { get; }
         public CardInstanceId CardId { get; }
         public string DefinitionId { get; }
 
-        public CardDrawn(PlayerId player, CardInstanceId cardId, string definitionId)
+        public CardDealt(PlayerId player, CardInstanceId cardId, string definitionId)
         {
             Player = player;
             CardId = cardId;
             DefinitionId = definitionId;
         }
 
-        public override string ToString() => $"CardDrawn {Player} {DefinitionId}{CardId}";
-    }
-
-    /// <summary>Рука была полна — взятая карта сгорела.</summary>
-    public sealed class CardBurned : IGameEvent
-    {
-        public PlayerId Player { get; }
-        public CardInstanceId CardId { get; }
-        public string DefinitionId { get; }
-
-        public CardBurned(PlayerId player, CardInstanceId cardId, string definitionId)
-        {
-            Player = player;
-            CardId = cardId;
-            DefinitionId = definitionId;
-        }
-
-        public override string ToString() => $"CardBurned {Player} {DefinitionId}{CardId}";
-    }
-
-    /// <summary>Колода пуста — карту взять нельзя (за этим следует UnitDamaged генерала).</summary>
-    public sealed class CardDrawFailed : IGameEvent
-    {
-        public PlayerId Player { get; }
-
-        public CardDrawFailed(PlayerId player) => Player = player;
-
-        public override string ToString() => $"CardDrawFailed {Player}";
+        public override string ToString() => $"CardDealt {Player} {DefinitionId}{CardId}";
     }
 
     public sealed class CardPlayed : IGameEvent
@@ -70,26 +44,5 @@ namespace Fortuna.Core.Events
         }
 
         public override string ToString() => $"CardPlayed {Player} {DefinitionId}{CardId} cost {ManaCost}";
-    }
-
-    public sealed class CardReplaced : IGameEvent
-    {
-        public PlayerId Player { get; }
-        public CardInstanceId ReturnedCardId { get; }
-        public CardInstanceId DrawnCardId { get; }
-        public string DrawnDefinitionId { get; }
-        /// <summary>Позиция в руке: новая карта встаёт на место старой.</summary>
-        public int HandIndex { get; }
-
-        public CardReplaced(PlayerId player, CardInstanceId returnedCardId, CardInstanceId drawnCardId, string drawnDefinitionId, int handIndex)
-        {
-            Player = player;
-            ReturnedCardId = returnedCardId;
-            DrawnCardId = drawnCardId;
-            DrawnDefinitionId = drawnDefinitionId;
-            HandIndex = handIndex;
-        }
-
-        public override string ToString() => $"CardReplaced {Player} {ReturnedCardId} -> {DrawnDefinitionId}{DrawnCardId}";
     }
 }

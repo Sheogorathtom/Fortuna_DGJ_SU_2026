@@ -14,18 +14,19 @@ namespace Fortuna.Core.Tests
 
         public const int Seed = 12345;
 
-        public static GameEngine Start(GameRules rules = null, int seed = Seed)
+        /// <summary>Бой с примерными руками по 7 карт. По умолчанию первым ходит Right (как раунд 2 матча).</summary>
+        public static GameEngine Start(GameRules rules = null, int seed = Seed, PlayerId first = PlayerId.Right)
         {
             var engine = GameEngine.CreateNew(rules ?? new GameRules(), seed);
-            engine.StartMatch();
+            engine.StartBattle(Setup(first));
             return engine;
         }
 
-        /// <summary>Матч, в котором ходит Left (первым ходит Left, чтобы тесты движения были проще).</summary>
-        public static GameEngine StartLeftFirst()
-        {
-            return Start(new GameRules { FirstPlayer = PlayerId.Left });
-        }
+        public static BattleSetup Setup(PlayerId first) =>
+            new BattleSetup(first, DefaultCards.CreateSampleHand(), DefaultCards.CreateSampleHand());
+
+        /// <summary>Бой, в котором первым ходит Left (тестам движения так проще).</summary>
+        public static GameEngine StartLeftFirst(GameRules rules = null) => Start(rules, first: PlayerId.Left);
 
         public static Unit Spawn(this GameEngine engine, PlayerId owner, int col, int row, UnitStats stats = null, bool summoningSick = false) =>
             engine.State.SpawnUnit(owner, stats ?? Minion, new GridPos(col, row), summoningSick);

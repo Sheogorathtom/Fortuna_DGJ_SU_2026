@@ -24,18 +24,4 @@ namespace Fortuna.Core.Cards
         public CardDefinition Get(string id) =>
             _cards.TryGetValue(id, out var card) ? card : throw new KeyNotFoundException($"Card '{id}' is not in the catalog.");
     }
-
-    /// <summary>Строка состава колоды: какая карта и сколько копий.</summary>
-    public sealed class DeckEntry
-    {
-        public string CardId { get; }
-        public int Count { get; }
-
-        public DeckEntry(string cardId, int count)
-        {
-            if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
-            CardId = cardId;
-            Count = count;
-        }
-    }
 }

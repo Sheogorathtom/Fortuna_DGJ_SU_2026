@@ -4,12 +4,13 @@ using System.Linq;
 using Fortuna.Core;
 using Fortuna.Core.Cards;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Fortuna.Game.Data
 {
     /// <summary>
-    /// Правила матча как ассет: размер доски, мана, генерал, рука, состав колоды.
-    /// Значения по умолчанию совпадают с GameRules (предложения диздока). Баланс — здесь, без кода.
+    /// Правила боя как ассет: размер доски, мана, движение, генерал и пул карт.
+    /// Временный конфиг: на этапе 5 его заменит MatchConfig из GDD (монеты, лимиты, режим аукциона).
     /// </summary>
     [CreateAssetMenu(fileName = "Rules", menuName = "Fortuna/Rules")]
     public sealed class RulesAsset : ScriptableObject
@@ -17,7 +18,6 @@ namespace Fortuna.Game.Data
         [Header("Доска")]
         [Min(1)] public int BoardWidth = 9;
         [Min(1)] public int BoardHeight = 5;
-        public PlayerId FirstPlayer = PlayerId.Right;
 
         [Header("Мана")]
         [Min(0)] public int FirstPlayerStartingMana = 2;
@@ -39,25 +39,20 @@ namespace Fortuna.Game.Data
         public Vector2Int RightGeneralStart = new Vector2Int(8, 2);
 
         [Header("Карты")]
-        public List<DeckSlot> Deck = new List<DeckSlot>();
-        [Min(0)] public int StartingHandSize = 5;
-        [Min(0)] public int MaxHandSize = 6;
-        [Min(0)] public int CardsDrawnPerTurn = 1;
-        [Min(0)] public int ReplacesPerTurn = 1;
-        [Tooltip("Урон генералу за каждую карту, которую нельзя взять из пустой колоды.")]
-        [Min(0)] public int EmptyDeckDamage = 2;
+        [Tooltip("Пул карт боя. Пока нет аукциона, отладочные руки по 7 карт собираются отсюда случайно (Count — вес копий).")]
+        [FormerlySerializedAs("Deck")]
+        public List<DeckSlot> CardPool = new List<DeckSlot>();
 
         public GameRules ToRules()
         {
             var defaults = new GameRules();
-            var slots = Deck.Where(s => s != null && s.Card != null).ToList();
+            var slots = CardPool.Where(s => s != null && s.Card != null).ToList();
             var cards = slots.Select(s => s.Card).Distinct().Select(c => c.ToDefinition()).ToList();
 
             var rules = new GameRules
             {
                 BoardWidth = BoardWidth,
                 BoardHeight = BoardHeight,
-                FirstPlayer = FirstPlayer,
                 FirstPlayerStartingMana = FirstPlayerStartingMana,
                 SecondPlayerStartingMana = SecondPlayerStartingMana,
                 ManaGrowthPerTurn = ManaGrowthPerTurn,
@@ -70,15 +65,24 @@ namespace Fortuna.Game.Data
                 LeftGeneralStart = new GridPos(LeftGeneralStart.x, LeftGeneralStart.y),
                 RightGeneralStart = new GridPos(RightGeneralStart.x, RightGeneralStart.y),
                 Cards = new CardCatalog(cards),
-                DeckList = slots.Select(s => new DeckEntry(s.Card.Id, s.Count)).ToList(),
-                StartingHandSize = StartingHandSize,
-                MaxHandSize = MaxHandSize,
-                CardsDrawnPerTurn = CardsDrawnPerTurn,
-                ReplacesPerTurn = ReplacesPerTurn,
-                EmptyDeckDamage = EmptyDeckDamage,
             };
             rules.Validate();
             return rules;
+        }
+
+        /// <summary>Отладочная рука: случайные карты из пула с учётом числа копий (пока руки не приходят из аукциона).</summary>
+        public List<string> CreateDebugHand(System.Random random, int size)
+        {
+            var pool = CardPool.Where(s => s != null && s.Card != null)
+                .SelectMany(s => Enumerable.Repeat(s.Card.Id, s.Count)).ToList();
+            var hand = new List<string>();
+            for (int i = 0; i < size && pool.Count > 0; i++)
+            {
+                int index = random.Next(pool.Count);
+                hand.Add(pool[index]);
+                pool.RemoveAt(index);
+            }
+            return hand;
         }
     }
 

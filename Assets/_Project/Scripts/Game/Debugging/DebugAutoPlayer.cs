@@ -58,7 +58,7 @@ namespace Fortuna.Game.Debugging
             var actions = LegalActions.Enumerate(_battle.Engine);
             if (actions.Count == 0) return false;
 
-            var nonEnd = actions.Where(a => !(a is EndTurnCommand) && !(a is ReplaceCommand)).ToList();
+            var nonEnd = actions.Where(a => !(a is EndTurnCommand)).ToList();
             var action = nonEnd.Count > 0 && _random.NextDouble() > _endTurnChance
                 ? nonEnd[_random.Next(nonEnd.Count)]
                 : actions.First(a => a is EndTurnCommand);

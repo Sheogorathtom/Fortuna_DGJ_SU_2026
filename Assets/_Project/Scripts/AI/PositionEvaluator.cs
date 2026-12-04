@@ -19,8 +19,9 @@ namespace Fortuna.AI
 
             var myGeneral = state.GetGeneral(side);
             var enemyGeneral = state.GetGeneral(side.Opponent());
-            if (myGeneral == null || enemyGeneral == null) return 0; // до StartMatch
+            if (myGeneral == null || enemyGeneral == null) return 0; // до StartBattle
             double score = (myGeneral.Hp - enemyGeneral.Hp) * _w.GeneralHp;
+            score -= myGeneral.Position.ChebyshevDistanceTo(enemyGeneral.Position) * _w.GeneralDistanceToEnemyGeneral;
 
             foreach (var unit in state.Units)
             {

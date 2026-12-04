@@ -19,7 +19,7 @@ namespace Fortuna.Core.Interaction
         CardTarget,
         /// <summary>Способность без цели (Взрыв): подтвердить кликом.</summary>
         CardConfirm,
-        /// <summary>Карта выбрана, но на неё не хватает маны — доступен только Replace.</summary>
+        /// <summary>Карта выбрана, но на неё не хватает маны (только подсветка в руке).</summary>
         CardUnaffordable,
     }
 
@@ -68,10 +68,6 @@ namespace Fortuna.Core.Interaction
         /// <summary>На шаге цели можно сыграть карту без цели.</summary>
         public bool CanSkipTarget(GameEngine engine) =>
             Mode == InteractionMode.CardTarget && SelectedDefinition(engine)?.Target.Mode == TargetMode.Optional;
-
-        public bool CanReplace(GameEngine engine) =>
-            CanAct(engine) && !SelectedCard.IsNone && PendingPlacement == null
-            && engine.Validate(new ReplaceCommand(Side, SelectedCard)).IsValid;
 
         public void Cancel()
         {
@@ -175,9 +171,6 @@ namespace Fortuna.Core.Interaction
         /// <summary>Сыграть карту без цели (только для необязательной цели).</summary>
         public ICommand SkipTarget(GameEngine engine) =>
             CanSkipTarget(engine) ? Finish(BuildCardCommand(SelectedDefinition(engine), UnitId.None)) : null;
-
-        public ICommand Replace(GameEngine engine) =>
-            CanReplace(engine) ? Finish(new ReplaceCommand(Side, SelectedCard)) : null;
 
         public ICommand EndTurn(GameEngine engine)
         {

@@ -10,9 +10,8 @@ namespace Fortuna.Core.Tests
     public class VictoryTests
     {
         /// <summary>Генералы стоят рядом: Left (3,2), Right (4,2). Ходит Left.</summary>
-        private static GameEngine StartWithAdjacentGenerals() => Start(new GameRules
+        private static GameEngine StartWithAdjacentGenerals() => StartLeftFirst(new GameRules
         {
-            FirstPlayer = PlayerId.Left,
             LeftGeneralStart = P(3, 2),
             RightGeneralStart = P(4, 2),
         });

@@ -165,7 +165,7 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void UnaffordableCard_CanOnlyBeReplaced()
+        public void UnaffordableCard_IsSelected_WithoutHighlights()
         {
             var card = _engine.GiveCard(PlayerId.Left, CardIds.Minion);
             _engine.SetMana(PlayerId.Left, 0);
@@ -173,10 +173,7 @@ namespace Fortuna.Core.Tests
             _input.ClickCard(_engine, card.Id);
             Assert.AreEqual(InteractionMode.CardUnaffordable, _input.Mode);
             Assert.IsEmpty(_input.GetHighlights(_engine));
-            Assert.IsTrue(_input.CanReplace(_engine));
-
-            _engine.Execute(_input.Replace(_engine)).AssertAccepted();
-            Assert.IsFalse(_input.CanReplace(_engine));
+            Assert.IsNull(_input.ClickCell(_engine, P(1, 2)), "Нельзя призвать без маны.");
         }
 
         [Test]

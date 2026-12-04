@@ -6,13 +6,13 @@ using Fortuna.Core.Rules;
 
 namespace Fortuna.Core.Turns
 {
-    /// <summary>Шаг, выполняемый в начале хода игрока (мана, сброс юнитов, позже — добор карты).</summary>
+    /// <summary>Шаг, выполняемый в начале хода игрока (мана, сброс юнитов, позже — стан).</summary>
     public interface ITurnStartHook
     {
         void OnTurnStart(GameContext context, PlayerId player);
     }
 
-    /// <summary>Шаг, выполняемый в конце хода игрока (например, добор карты, если решим «в конце, как в Duelyst»).</summary>
+    /// <summary>Шаг, выполняемый в конце хода игрока.</summary>
     public interface ITurnEndHook
     {
         void OnTurnEnd(GameContext context, PlayerId player);
@@ -33,10 +33,10 @@ namespace Fortuna.Core.Turns
             _endHooks = new List<ITurnEndHook>(endHooks ?? throw new ArgumentNullException(nameof(endHooks)));
         }
 
-        /// <summary>Стандартный набор хуков по диздоку.</summary>
+        /// <summary>Стандартный набор хуков по GDD: сброс юнитов и мана. Добора нет.</summary>
         public static TurnSystem CreateDefault() => new TurnSystem(
-            new ITurnStartHook[] { new RefreshUnitsHook(), new ResetReplaceHook(), new ManaRefillHook() },
-            new ITurnEndHook[] { new DrawCardHook() });
+            new ITurnStartHook[] { new RefreshUnitsHook(), new ManaRefillHook() },
+            new ITurnEndHook[0]);
 
         public void StartTurn(GameContext context, PlayerId player)
         {
@@ -51,7 +51,7 @@ namespace Fortuna.Core.Turns
             {
                 if (state.IsOver) return;
                 hook.OnTurnStart(context, player);
-                StateChecks.Run(context); // хук мог нанести урон (например, пустая колода)
+                StateChecks.Run(context); // хук мог изменить юнитов
             }
         }
 

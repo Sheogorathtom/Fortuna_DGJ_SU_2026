@@ -53,10 +53,6 @@ namespace Fortuna.Core.Engine
                 }
             }
 
-            if (player.ReplacesUsedThisTurn < rules.ReplacesPerTurn)
-                foreach (var card in player.Hand)
-                    result.Add(new ReplaceCommand(me, card.Id));
-
             result.Add(new EndTurnCommand(me));
 
             return result.Where(command => engine.Validate(command).IsValid).ToList();

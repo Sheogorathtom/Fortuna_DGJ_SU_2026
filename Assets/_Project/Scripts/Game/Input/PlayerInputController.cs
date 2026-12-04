@@ -65,7 +65,6 @@ namespace Fortuna.Game.Input
 
             _actions = ActionPanel.Create(canvas, _config);
             _actions.EndTurnClicked += () => Submit(_interaction.EndTurn(battle.Engine));
-            _actions.ReplaceClicked += () => Submit(_interaction.Replace(battle.Engine));
             _actions.SkipTargetClicked += () => Submit(_interaction.SkipTarget(battle.Engine));
 
             _tooltip = UnitTooltip.Create(canvas, _config, battle.Engine.Rules);
@@ -146,7 +145,6 @@ namespace Fortuna.Game.Input
                 dimAll: engine.State.IsOver);
             _actions.Refresh(
                 canEndTurn: canAct,
-                canReplace: canAct && _interaction.CanReplace(engine),
                 canSkipTarget: canAct && _interaction.CanSkipTarget(engine),
                 prompt: Prompt(canAct));
         }
@@ -194,7 +192,7 @@ namespace Fortuna.Game.Input
                 case InteractionMode.CardTarget:
                     return _interaction.CanSkipTarget(_battle.Engine) ? "Выберите цель или «Без цели»" : "Выберите цель";
                 case InteractionMode.CardConfirm: return "Клик по доске или по карте — применить";
-                case InteractionMode.CardUnaffordable: return "Не хватает маны — карту можно заменить";
+                case InteractionMode.CardUnaffordable: return "Не хватает маны на эту карту";
                 default: return "Выберите юнита или карту";
             }
         }

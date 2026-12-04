@@ -36,13 +36,15 @@ namespace Fortuna.Core.Cards
                 new AreaDamageEffect(2)),
         });
 
-        /// <summary>Колода из 20 карт: 8 миньонов, 5 хилеров, 4 удара, 3 взрыва.</summary>
-        public static IReadOnlyList<DeckEntry> CreateDeckList() => new[]
+        /// <summary>
+        /// Пример руки из 7 карт для тестов и отладки, пока руки не приходят из аукциона.
+        /// Набор карт перерабатывается на этапе 2 (формы и пул способностей из GDD).
+        /// </summary>
+        public static IReadOnlyList<string> CreateSampleHand() => new[]
         {
-            new DeckEntry(CardIds.Minion, 8),
-            new DeckEntry(CardIds.Healer, 5),
-            new DeckEntry(CardIds.Strike, 4),
-            new DeckEntry(CardIds.Blast, 3),
+            CardIds.Minion, CardIds.Minion, CardIds.Minion,
+            CardIds.Healer, CardIds.Healer,
+            CardIds.Strike, CardIds.Blast,
         };
     }
 }

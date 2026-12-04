@@ -33,7 +33,7 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void Commands_BeforeStartMatch_AreRejected()
+        public void Commands_BeforeStartBattle_AreRejected()
         {
             var engine = Engine.GameEngine.CreateNew(new GameRules());
             engine.Execute(new EndTurnCommand(PlayerId.Right)).AssertRejected(RuleViolation.GameNotStarted);

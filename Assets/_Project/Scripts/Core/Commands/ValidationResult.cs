@@ -24,7 +24,6 @@ namespace Fortuna.Core.Commands
         InvalidSummonCell,
         TargetRequired,
         InvalidTarget,
-        ReplaceAlreadyUsed,
     }
 
     public readonly struct ValidationResult

@@ -282,7 +282,7 @@ namespace Fortuna.Core.Tests
             var fireball = CardDefinition.CreateSpell("fireball", "Огненный шар", 3,
                 TargetRequirement.Required(TargetFilter.AnyUnit), new Effects.DamageEffect(4));
             var cards = DefaultCards.CreateCatalog().All.Append(fireball);
-            var engine = Start(new GameRules { FirstPlayer = PlayerId.Left, Cards = new CardCatalog(cards) });
+            var engine = StartLeftFirst(new GameRules { Cards = new CardCatalog(cards) });
             engine.SetMana(PlayerId.Left, 6);
 
             engine.Cast(PlayerId.Left, engine.GiveCard(PlayerId.Left, "fireball"), engine.State.GetGeneral(PlayerId.Right))

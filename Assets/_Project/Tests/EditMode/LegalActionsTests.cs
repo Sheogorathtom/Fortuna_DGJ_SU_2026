@@ -11,14 +11,14 @@ namespace Fortuna.Core.Tests
     public class LegalActionsTests
     {
         [Test]
-        public void AtStart_IncludesEndTurn_GeneralMoves_AndReplace()
+        public void AtStart_IncludesEndTurn_GeneralMoves_AndAffordableCards()
         {
             var engine = Start();
             var actions = LegalActions.Enumerate(engine);
 
             Assert.IsTrue(actions.Any(a => a is EndTurnCommand));
             Assert.IsTrue(actions.OfType<MoveCommand>().Any());
-            Assert.AreEqual(5, actions.OfType<ReplaceCommand>().Count());
+            Assert.IsTrue(actions.OfType<PlayCardCommand>().Any(), "2 маны хватает хотя бы на хилера/удар/взрыв.");
             Assert.IsTrue(actions.All(a => a.Issuer == PlayerId.Right));
         }
 
@@ -85,7 +85,7 @@ namespace Fortuna.Core.Tests
                 AssertInvariants(engine.State, engine.Rules);
             }
 
-            Assert.IsTrue(engine.State.IsOver, "Пустая колода гарантирует конец партии.");
+            // Колоды больше нет, поэтому случайная партия не обязана закончиться: проверяем только инварианты.
         }
 
         private static void AssertInvariants(GameState state, GameRules rules)
@@ -102,7 +102,7 @@ namespace Fortuna.Core.Tests
             foreach (var id in new[] { PlayerId.Left, PlayerId.Right })
             {
                 var player = state.GetPlayer(id);
-                Assert.LessOrEqual(player.Hand.Count, rules.MaxHandSize);
+                Assert.LessOrEqual(player.Hand.Count, DefaultCards.CreateSampleHand().Count, "Руки только уменьшаются.");
                 Assert.GreaterOrEqual(player.Mana, 0);
                 Assert.LessOrEqual(player.MaxMana, rules.MaxMana);
             }

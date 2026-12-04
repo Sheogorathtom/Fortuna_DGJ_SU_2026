@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace Fortuna.Game.UI
 {
     /// <summary>
-    /// Рука одной стороны внизу экрана. Состав руки меняется только по событиям (CardDrawn/Played/Replaced),
+    /// Рука одной стороны внизу экрана. Состав руки меняется только по событиям (CardDealt/CardPlayed),
     /// поэтому карты появляются синхронно с анимациями. Доступность и выбор задаёт контроллер ввода через Refresh.
     /// </summary>
     public sealed class HandView : MonoBehaviour, IPresenterModule
@@ -53,14 +53,8 @@ namespace Fortuna.Game.UI
 
         public void Install(EventPlayer player)
         {
-            player.On<CardDrawn>(e => { if (e.Player == _side) Add(e.CardId, e.DefinitionId, _slots.Count); });
+            player.On<CardDealt>(e => { if (e.Player == _side) Add(e.CardId, e.DefinitionId, _slots.Count); });
             player.On<CardPlayed>(e => { if (e.Player == _side) Remove(e.CardId); });
-            player.On<CardReplaced>(e =>
-            {
-                if (e.Player != _side) return;
-                Remove(e.ReturnedCardId);
-                Add(e.DrawnCardId, e.DrawnDefinitionId, e.HandIndex);
-            });
         }
 
         /// <param name="isPlayable">Можно ли сыграть карту сейчас (хватает маны).</param>

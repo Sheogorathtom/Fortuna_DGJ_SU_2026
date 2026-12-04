@@ -22,6 +22,10 @@ namespace Fortuna.Game
         [SerializeField] private VisualConfig _visualConfig;
         [Tooltip("Правила и колода. Пусто — значения по умолчанию из GameRules.")]
         [SerializeField] private RulesAsset _rules;
+        [Tooltip("Кто ходит первым (по GDD это задаёт раунд матча: 1 — игрок, 2 — бот, 3 — игрок).")]
+        [SerializeField] private PlayerId _firstPlayer = PlayerId.Left;
+        [Tooltip("Размер отладочной руки, пока руки не приходят из аукциона.")]
+        [Min(0)] [SerializeField] private int _debugHandSize = 7;
         [SerializeField] private BoardCameraRig _cameraRig;
         [Tooltip("0 — случайная партия; любое другое число повторяет одну и ту же раздачу.")]
         [SerializeField] private int _seed;
@@ -65,7 +69,17 @@ namespace Fortuna.Game
             new HudPresenters(Presentation).Install(Events);
             Initialized?.Invoke(this);
 
-            Events.Enqueue(Engine.StartMatch());
+            Events.Enqueue(Engine.StartBattle(CreateDebugSetup(rules)));
+        }
+
+        /// <summary>Временные руки по 7 карт: из пула RulesAsset или примерная рука ядра. Уйдёт, когда появится аукцион.</summary>
+        private BattleSetup CreateDebugSetup(GameRules rules)
+        {
+            if (_rules == null)
+                return new BattleSetup(_firstPlayer, Fortuna.Core.Cards.DefaultCards.CreateSampleHand(), Fortuna.Core.Cards.DefaultCards.CreateSampleHand());
+
+            var random = _seed == 0 ? new System.Random() : new System.Random(_seed);
+            return new BattleSetup(_firstPlayer, _rules.CreateDebugHand(random, _debugHandSize), _rules.CreateDebugHand(random, _debugHandSize));
         }
 
         /// <summary>Новая партия: перезагрузка сцены боя.</summary>

@@ -167,7 +167,7 @@ namespace Fortuna.Core.Tests
         [Test]
         public void PassThroughAllies_CanBeDisabledInRules()
         {
-            var engine = Start(new GameRules { FirstPlayer = PlayerId.Left, CanPassThroughAllies = false });
+            var engine = StartLeftFirst(new GameRules { CanPassThroughAllies = false });
             var unit = engine.Spawn(PlayerId.Left, 2, 2);
             engine.Spawn(PlayerId.Left, 3, 2);
             engine.Move(unit, 4, 2).AssertRejected(RuleViolation.Unreachable);
@@ -188,10 +188,9 @@ namespace Fortuna.Core.Tests
         {
             var rules = new GameRules
             {
-                FirstPlayer = PlayerId.Left,
                 GeneralStats = new UnitStats("general", 25, 2, moveRange: 1, isGeneral: true),
             };
-            var engine = Start(rules);
+            var engine = StartLeftFirst(rules);
             var general = engine.State.GetGeneral(PlayerId.Left);
             Assert.AreEqual(3, engine.ReachableCells(general).Length); // (1,2), (0,1), (0,3)
         }

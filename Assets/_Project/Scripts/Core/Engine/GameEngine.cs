@@ -25,7 +25,7 @@ namespace Fortuna.Core.Engine
             _turns = turns ?? TurnSystem.CreateDefault();
         }
 
-        /// <summary>Новый матч: пустая доска нужного размера. Затем вызвать StartMatch().</summary>
+        /// <summary>Новый бой: пустая доска нужного размера. Затем вызвать StartBattle().</summary>
         /// <param name="seed">Зерно случайности; null — случайное. Одинаковое зерно → одинаковая партия.</param>
         public static GameEngine CreateNew(GameRules rules, int? seed = null, TurnSystem turns = null)
         {
@@ -36,15 +36,21 @@ namespace Fortuna.Core.Engine
         }
 
         /// <summary>
-        /// Расставляет генералов, тасует колоды, раздаёт стартовые руки и начинает первый ход.
+        /// Расставляет генералов, выдаёт руки из BattleSetup (все карты доступны сразу) и начинает первый ход.
         /// События — для начальной отрисовки.
         /// </summary>
-        public IReadOnlyList<IGameEvent> StartMatch()
+        public IReadOnlyList<IGameEvent> StartBattle(BattleSetup setup)
         {
-            if (State.TurnNumber != 0) throw new InvalidOperationException("Match already started.");
+            if (setup == null) throw new ArgumentNullException(nameof(setup));
+            if (State.TurnNumber != 0) throw new InvalidOperationException("Battle already started.");
+            foreach (PlayerId player in new[] { PlayerId.Left, PlayerId.Right })
+                foreach (var cardId in setup.HandOf(player))
+                    if (!Rules.Cards.TryGet(cardId, out _))
+                        throw new InvalidOperationException($"Card '{cardId}' in {player}'s hand is missing from the catalog.");
 
             var events = new List<IGameEvent>();
             var context = CreateContext(events);
+            State.FirstPlayer = setup.FirstPlayer;
 
             foreach (PlayerId player in new[] { PlayerId.Left, PlayerId.Right })
             {
@@ -52,13 +58,18 @@ namespace Fortuna.Core.Engine
                 context.Emit(new UnitSpawned(general.Id, player, general.DefinitionId, general.Position, general.Hp, general.Attack));
             }
 
-            var order = new[] { Rules.FirstPlayer, Rules.FirstPlayer.Opponent() };
-            foreach (var player in order) BuildDeck(player);
-            foreach (var player in order)
-                for (int i = 0; i < Rules.StartingHandSize; i++)
-                    CardDrawRules.Draw(context, player);
+            foreach (var player in new[] { setup.FirstPlayer, setup.FirstPlayer.Opponent() })
+            {
+                var hand = State.GetPlayer(player).HandCards;
+                foreach (var cardId in setup.HandOf(player))
+                {
+                    var card = State.CreateCard(Rules.Cards.Get(cardId));
+                    hand.Add(card);
+                    context.Emit(new CardDealt(player, card.Id, cardId));
+                }
+            }
 
-            _turns.StartTurn(context, Rules.FirstPlayer);
+            _turns.StartTurn(context, setup.FirstPlayer);
             return events;
         }
 
@@ -86,17 +97,6 @@ namespace Fortuna.Core.Engine
 
         /// <summary>Независимая копия для симуляции (бот «пробует» ходы, не трогая настоящий матч).</summary>
         public GameEngine CloneForSimulation() => new GameEngine(State.Clone(), Rules, _turns);
-
-        private void BuildDeck(PlayerId player)
-        {
-            var deck = State.GetPlayer(player).DeckCards;
-            foreach (var entry in Rules.DeckList)
-            {
-                var definition = Rules.Cards.Get(entry.CardId);
-                for (int i = 0; i < entry.Count; i++) deck.Add(State.CreateCard(definition));
-            }
-            State.Random.Shuffle(deck);
-        }
 
         private GameContext CreateContext(List<IGameEvent> events) => new GameContext(State, Rules, _turns, events);
     }

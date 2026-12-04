@@ -17,9 +17,12 @@ namespace Fortuna.Core
 
         public Board Board { get; }
 
-        /// <summary>Единственный источник случайности матча (тасование, Replace).</summary>
+        /// <summary>Единственный источник случайности боя.</summary>
         public GameRandom Random { get; private set; }
         public PlayerId CurrentPlayer { get; internal set; }
+
+        /// <summary>Кто ходит первым в этом бою (задаёт раунд матча). От него зависит стартовая мана.</summary>
+        public PlayerId FirstPlayer { get; internal set; }
 
         /// <summary>Общий счётчик ходов обеих сторон (1 — первый ход матча, 0 — матч ещё не начат).</summary>
         public int TurnNumber { get; internal set; }
@@ -111,6 +114,7 @@ namespace Fortuna.Core
                 _lastUnitId = _lastUnitId,
                 _lastCardId = _lastCardId,
                 CurrentPlayer = CurrentPlayer,
+                FirstPlayer = FirstPlayer,
                 TurnNumber = TurnNumber,
                 IsOver = IsOver,
                 Winner = Winner,

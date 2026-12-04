@@ -16,6 +16,11 @@ namespace Fortuna.AI
         private const double MinImprovement = 0.01;
         /// <summary>При равной оценке прямое действие лучше, чем «подойти и потом ударить».</summary>
         private const double LookaheadDiscount = 0.05;
+        /// <summary>
+        /// Равный размен лучше бездействия: без колоды и добора иначе бой может застыть,
+        /// когда ни одной стороне не выгодно бить первой.
+        /// </summary>
+        private const double AttackTieBreak = 0.02;
         private readonly PositionEvaluator _evaluator;
 
         public GreedyBot(BotWeights weights = null) => _evaluator = new PositionEvaluator(weights);
@@ -30,10 +35,11 @@ namespace Fortuna.AI
 
             foreach (var action in LegalActions.Enumerate(engine))
             {
-                // Replace и конец хода не меняют доску — их ценность жадная оценка не видит.
-                if (action is EndTurnCommand || action is ReplaceCommand) continue;
+                // Конец хода не меняет доску — его выбираем, только если ничего не улучшает позицию.
+                if (action is EndTurnCommand) continue;
 
                 double score = Score(engine, action, side);
+                if (action is AttackCommand) score += AttackTieBreak;
                 if (score > best)
                 {
                     best = score;

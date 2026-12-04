@@ -21,7 +21,6 @@ namespace Fortuna.Game.UI
             public TextMeshProUGUI Mana;
             public TextMeshProUGUI Cards;
             public int HandCount;
-            public int DeckCount;
         }
 
         private readonly Dictionary<PlayerId, SidePanel> _panels = new Dictionary<PlayerId, SidePanel>();
@@ -50,11 +49,8 @@ namespace Fortuna.Game.UI
         private void Build(VisualConfig config, GameRules rules, string helpText)
         {
             _config = config;
-            int deckSize = 0;
-            foreach (var entry in rules.DeckList) deckSize += entry.Count;
-
-            _panels[PlayerId.Left] = CreatePanel(PlayerId.Left, new Vector2(0, 1), new Vector2(40, -30), TextAlignmentOptions.TopLeft, deckSize);
-            _panels[PlayerId.Right] = CreatePanel(PlayerId.Right, new Vector2(1, 1), new Vector2(-40, -30), TextAlignmentOptions.TopRight, deckSize);
+            _panels[PlayerId.Left] = CreatePanel(PlayerId.Left, new Vector2(0, 1), new Vector2(40, -30), TextAlignmentOptions.TopLeft);
+            _panels[PlayerId.Right] = CreatePanel(PlayerId.Right, new Vector2(1, 1), new Vector2(-40, -30), TextAlignmentOptions.TopRight);
 
             _banner = CreateText("Banner", new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(1400, 120), 64, TextAlignmentOptions.Center);
             _banner.fontStyle = FontStyles.Bold;
@@ -71,10 +67,10 @@ namespace Fortuna.Game.UI
             _help.text = helpText;
         }
 
-        private SidePanel CreatePanel(PlayerId side, Vector2 anchor, Vector2 offset, TextAlignmentOptions alignment, int deckSize)
+        private SidePanel CreatePanel(PlayerId side, Vector2 anchor, Vector2 offset, TextAlignmentOptions alignment)
         {
             var color = _config.SideColor(side);
-            var panel = new SidePanel { DeckCount = deckSize };
+            var panel = new SidePanel();
             float y = offset.y;
 
             panel.Title = CreateText($"{side} Title", anchor, new Vector2(offset.x, y), new Vector2(500, 50), 36, alignment);
@@ -130,16 +126,15 @@ namespace Fortuna.Game.UI
             _panels[side].Mana.text = $"Мана {mana}/{maxMana}  {filled}{empty}";
         }
 
-        public void ChangeCards(PlayerId side, int handDelta, int deckDelta)
+        public void ChangeCards(PlayerId side, int handDelta)
         {
             var panel = _panels[side];
             panel.HandCount += handDelta;
-            panel.DeckCount += deckDelta;
             RefreshCards(panel);
         }
 
         private static void RefreshCards(SidePanel panel) =>
-            panel.Cards.text = $"Рука {panel.HandCount}   Колода {panel.DeckCount}";
+            panel.Cards.text = $"Карт в руке: {panel.HandCount}";
 
         public void SetActiveSide(PlayerId side)
         {
