@@ -181,6 +181,64 @@ namespace Fortuna.Core.Interaction
             }
         }
 
+        /// <summary>
+        /// Клик по клетке с учётом атаки в один клик: враг не рядом, а юнит может подойти — вернуть «подойти + ударить».
+        /// Без переключателя — как ClickCell (одна команда или ничего).
+        /// </summary>
+        public IReadOnlyList<ICommand> ClickCellCommands(GameEngine engine, GridPos cell)
+        {
+            if (CanAct(engine) && Mode == InteractionMode.UnitSelected && engine.Rules.Experimental.OneClickAttack)
+            {
+                var clicked = engine.State.GetUnitAt(cell);
+                if (clicked != null && clicked.Owner != Side)
+                {
+                    var plan = AttackPlanner.Plan(engine, Side, SelectedUnit, clicked.Id);
+                    if (plan != null) { Cancel(); return plan; }
+                }
+            }
+            var command = ClickCell(engine, cell);
+            return command == null ? new ICommand[0] : new[] { command };
+        }
+
+        /// <summary>
+        /// Что произойдёт при клике по hover (предпросмотр урона, FIXES_v2 §7.1). Состояние и выбор не меняет;
+        /// выключено переключателем DamagePreview — пусто.
+        /// </summary>
+        public ActionPreview GetActionPreview(GameEngine engine, GridPos? hover)
+        {
+            if (!engine.Rules.Experimental.DamagePreview || !hover.HasValue || !CanAct(engine)) return ActionPreview.None;
+            var state = engine.State;
+            var cell = hover.Value;
+
+            switch (Mode)
+            {
+                case InteractionMode.UnitSelected:
+                {
+                    var target = state.GetUnitAt(cell);
+                    if (target == null || target.Owner == Side || !state.TryGetUnit(SelectedUnit, out var unit)) return ActionPreview.None;
+                    bool adjacent = AttackRules.GetAttackableTargets(state, unit).Contains(target);
+                    if (!adjacent && !engine.Rules.Experimental.OneClickAttack) return ActionPreview.None;
+                    return PreviewRules.Simulate(engine, AttackPlanner.Plan(engine, Side, unit.Id, target.Id), unit.Id);
+                }
+                case InteractionMode.CardTarget:
+                {
+                    var definition = SelectedDefinition(engine);
+                    if (definition == null || !definition.Target.Accepts(state, Side, cell)) return ActionPreview.None;
+                    return PreviewRules.Simulate(engine, new[] { BuildCardCommand(definition, cell) });
+                }
+                case InteractionMode.CardPlacement:
+                {
+                    var definition = SelectedDefinition(engine);
+                    if (definition == null || definition.Target.IsRequired || !SummonRules.IsValidSummonCell(state, Side, cell)) return ActionPreview.None;
+                    return PreviewRules.Simulate(engine, new ICommand[] { PlayCardCommand.Summon(Side, SelectedCard, cell) });
+                }
+                case InteractionMode.CardConfirm:
+                    return PreviewRules.Simulate(engine, new ICommand[] { PlayCardCommand.Cast(Side, SelectedCard, null, Variant) });
+                default:
+                    return ActionPreview.None;
+            }
+        }
+
         public ICommand ClickCard(GameEngine engine, CardInstanceId cardId)
         {
             if (!CanAct(engine)) return null;

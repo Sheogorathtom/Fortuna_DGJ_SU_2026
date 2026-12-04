@@ -1,5 +1,6 @@
 using System;
 using Fortuna.Core.Auction;
+using Fortuna.Core.Match;
 
 namespace Fortuna.Core.Interaction
 {
@@ -30,10 +31,39 @@ namespace Fortuna.Core.Interaction
     {
         public PlayerId Side { get; }
 
-        /// <summary>Набранная полная ставка (ещё не отправлена).</summary>
-        public int Amount { get; private set; }
+        /// <summary>FromZero — каждый ход торгов с нуля; KeepMyLast — в пределах лота с моей прошлой ставки (FIXES_v2 §5).</summary>
+        public BidMode Mode { get; }
 
-        public AuctionBidInput(PlayerId side) => Side = side;
+        private int _added;
+        private int _baseline;
+        private int _lotNumber = -1;
+        private int _lastBid;
+
+        /// <summary>Набранная полная ставка (ещё не отправлена): точка отсчёта + нажатые кнопки.</summary>
+        public int Amount => _baseline + _added;
+
+        public AuctionBidInput(PlayerId side, BidMode mode = BidMode.FromZero)
+        {
+            Side = side;
+            Mode = mode;
+        }
+
+        /// <summary>
+        /// Начало своего хода торгов (или нового лота): точка отсчёта — 0, а в KeepMyLast на том же лоте — моя прошлая ставка.
+        /// </summary>
+        public void BeginTurn(AuctionEngine engine)
+        {
+            int lot = engine.State.LotNumber;
+            if (lot != _lotNumber) { _lotNumber = lot; _lastBid = 0; }
+            _baseline = Mode == BidMode.KeepMyLast ? _lastBid : 0;
+            _added = 0;
+        }
+
+        /// <summary>Вызвать сразу после отправки ставки: запоминает её как «мою прошлую» для этого лота.</summary>
+        public void NotePlaced(AuctionEngine engine)
+        {
+            if (!IsFreeChoice(engine)) _lastBid = Amount;
+        }
 
         public bool IsMyDecision(AuctionEngine engine) => engine.State.IsWaitingFor(Side);
 
@@ -49,10 +79,11 @@ namespace Fortuna.Core.Interaction
         public void Add(AuctionEngine engine, int amount)
         {
             if (!CanAdd(engine, amount)) throw new InvalidOperationException($"Cannot add {amount}.");
-            Amount += amount;
+            _added += amount;
         }
 
-        public void Reset() => Amount = 0;
+        /// <summary>«Сброс»: убирает только набранное сейчас; точка отсчёта (0 или моя прошлая ставка) остаётся.</summary>
+        public void Reset() => _added = 0;
 
         /// <summary>Хватает ли монет перебить текущую ставку хотя бы на 1 (иначе остаётся только пас).</summary>
         public bool CanOutbid(AuctionEngine engine)

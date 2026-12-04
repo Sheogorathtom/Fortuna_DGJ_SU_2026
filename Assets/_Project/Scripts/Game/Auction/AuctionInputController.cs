@@ -24,12 +24,12 @@ namespace Fortuna.Game.Auction
         private void Awake()
         {
             _controller = GetComponent<AuctionController>();
-            _input = new AuctionBidInput(_side);
             _controller.Initialized += Wire;
         }
 
         private void Wire(AuctionController controller)
         {
+            _input = new AuctionBidInput(_side, controller.Match.Rules.Experimental.BidMode);
             var hud = controller.Hud;
             hud.Plus1.onClick.AddListener(() => Raise(1));
             hud.Plus2.onClick.AddListener(() => Raise(2));
@@ -45,7 +45,7 @@ namespace Fortuna.Game.Auction
         {
             var engine = _controller.Engine;
             var hud = _controller.Hud;
-            if (engine == null || hud == null) return;
+            if (engine == null || hud == null || _input == null) return;
 
             // Новый лот или новый ход торгов — набранная сумма снова 0, сколько бы ни поставил соперник.
             var state = engine.State;
@@ -53,7 +53,7 @@ namespace Fortuna.Game.Auction
             if (key != _lotKey)
             {
                 _lotKey = key;
-                _input.Reset();
+                _input.BeginTurn(engine);
             }
 
             var keyboard = Keyboard.current;
@@ -119,6 +119,7 @@ namespace Fortuna.Game.Auction
                 return;
             }
             _controller.Execute(_input.PlaceCommand(engine));
+            _input.NotePlaced(engine);
             _input.Reset();
         }
 

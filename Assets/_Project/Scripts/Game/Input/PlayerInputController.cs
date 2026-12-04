@@ -31,6 +31,7 @@ namespace Fortuna.Game.Input
         private HandView _hand;
         private ActionPanel _actions;
         private UnitTooltip _tooltip;
+        private PreviewOverlay _preview;
         private GameOverPanel _gameOver;
         private VisualConfig _config;
         private GridPos? _hover;
@@ -70,6 +71,10 @@ namespace Fortuna.Game.Input
             _actions.RotateClicked += Rotate;
 
             _tooltip = UnitTooltip.Create(canvas, _config, battle.Engine.Rules);
+            var experimental = battle.Engine.Rules.Experimental;
+            if (experimental.DamagePreview) _preview = PreviewOverlay.Create(canvas, _config);
+            if (experimental.OpponentDeckButton)
+                new OpponentCardsPanel(canvas, _config, _side.Opponent(), () => battle.Engine.State.GetPlayer(_side.Opponent()));
             if (battle.Standalone) // в сцене матча итог раунда показывает MatchController
             {
                 _gameOver = GameOverPanel.Create(canvas, _config);
@@ -118,7 +123,7 @@ namespace Fortuna.Game.Input
             if (keyboard != null && keyboard.qKey.wasPressedThisFrame) Rotate();
 
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && hover.HasValue && !IsPointerOverUi())
-                Submit(_interaction.ClickCell(_battle.Engine, hover.Value));
+                SubmitAll(_interaction.ClickCellCommands(_battle.Engine, hover.Value));
         }
 
         private void Rotate()
@@ -126,6 +131,15 @@ namespace Fortuna.Game.Input
             if (!CanAct) return;
             _interaction.CycleVariant(_battle.Engine);
             _dirty = true;
+        }
+
+        /// <summary>Несколько команд подряд («подойти и ударить»): проверка очереди один раз, дальше команды идут одна за другой.</summary>
+        private void SubmitAll(IReadOnlyList<ICommand> commands)
+        {
+            _dirty = true;
+            if (commands == null || commands.Count == 0 || !CanAct) return;
+            foreach (var command in commands)
+                if (!_battle.Execute(command).IsAccepted) break;
         }
 
         private void Submit(ICommand command)
@@ -143,6 +157,7 @@ namespace Fortuna.Game.Input
             var engine = _battle.Engine;
             var board = _battle.Presentation.Board;
             board.ClearHighlights();
+            _preview?.Hide();
 
             if (canAct) _interaction.Sync(engine);
             if (!_battle.IsBusy && !engine.State.IsOver)
@@ -157,6 +172,7 @@ namespace Fortuna.Game.Input
                         preview.IsOwn ? _config.RegionOwnOutline : _config.RegionEnemyOutline);
 
                 if (canAct) DrawSelection(engine, board, preview);
+                if (canAct && _preview != null) DrawActionPreview(engine, board);
             }
             UpdateExhausted(canAct);
 
@@ -187,6 +203,15 @@ namespace Fortuna.Game.Input
             board.ShowRegion(_interaction.GetAreaPreview(engine, _hover.Value), _config.RegionAreaFill, _config.RegionTargetOutline);
             if (preview.IsPinned)
                 board.ShowArrow(preview.Origin, _interaction.GetPathPreview(engine, _hover.Value), _config.ArrowColor);
+        }
+
+        /// <summary>Исход клика по клетке под мышью: подход (жёлтая клетка) и цифры над юнитами.</summary>
+        private void DrawActionPreview(Core.Engine.GameEngine engine, Board.BoardView board)
+        {
+            var preview = _interaction.GetActionPreview(engine, _hover);
+            if (preview.IsNone) return;
+            if (preview.Approach.HasValue) board.ShowRegion(new[] { preview.Approach.Value }, _config.RegionTargetFill, _config.RegionTargetOutline);
+            _preview.Show(preview, board, _camera);
         }
 
         /// <summary>В свой ход тускнеют кольца своих юнитов, которые уже сделали всё возможное.</summary>

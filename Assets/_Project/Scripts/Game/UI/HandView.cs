@@ -33,12 +33,17 @@ namespace Fortuna.Game.UI
         private static readonly Vector2 CardSize = CardFace.Size;
         private const float Spacing = 14f;
         private const float SelectedLift = 28f;
+        private const float ZoomScale = 1.7f;
+        private const float ZoomLift = 150f;
 
         private readonly List<CardSlot> _slots = new List<CardSlot>();
         private VisualConfig _config;
         private GameRules _rules;
         private PlayerId _side;
         private bool _interactive;
+        private bool _top;
+        private bool _zoom;
+        private CardSlot _hovered;
         private RectTransform _row;
 
         /// <summary>Клик по карте (передаётся контроллеру ввода).</summary>
@@ -62,6 +67,8 @@ namespace Fortuna.Game.UI
             view._rules = rules;
             view._side = side;
             view._interactive = interactive;
+            view._top = top;
+            view._zoom = rules.Experimental.CardZoom;
             view._row = row;
             return view;
         }
@@ -88,6 +95,8 @@ namespace Fortuna.Game.UI
             Layout(selected);
         }
 
+        private CardInstanceId _lastSelected;
+
         private void Add(CardInstanceId id, string definitionId, int index)
         {
             if (!_rules.Cards.TryGet(definitionId, out var definition)) return;
@@ -111,6 +120,12 @@ namespace Fortuna.Game.UI
             }
 
             var slot = new CardSlot { Id = id, Definition = definition, Root = root, Button = button, Background = background, Outline = outline };
+            if (_zoom)
+            {
+                var hover = root.gameObject.AddComponent<CardHover>();
+                hover.Entered = () => { _hovered = slot; Layout(CardInstanceId.None, keepSelection: true); };
+                hover.Exited = () => { if (_hovered == slot) _hovered = null; Layout(CardInstanceId.None, keepSelection: true); };
+            }
             _slots.Insert(Mathf.Clamp(index, 0, _slots.Count), slot);
             Layout(CardInstanceId.None);
         }
@@ -119,25 +134,44 @@ namespace Fortuna.Game.UI
         {
             var slot = _slots.Find(s => s.Id == id);
             if (slot == null) return;
+            if (_hovered == slot) _hovered = null;
             _slots.Remove(slot);
             Destroy(slot.Root.gameObject);
             Layout(CardInstanceId.None);
         }
 
-        private void Layout(CardInstanceId selected)
+        private void Layout(CardInstanceId selected, bool keepSelection = false)
         {
+            if (keepSelection) selected = _lastSelected; else _lastSelected = selected;
             float step = CardSize.x + Spacing;
             float start = -(_slots.Count - 1) * step * 0.5f;
             for (int i = 0; i < _slots.Count; i++)
             {
                 var slot = _slots[i];
-                slot.Root.anchoredPosition = new Vector2(start + i * step, slot.Id == selected ? SelectedLift : 0f);
+                bool hovered = _zoom && slot == _hovered;
+                float lift = slot.Id == selected ? SelectedLift : 0f;
+                if (hovered) lift += (_top ? -1f : 1f) * ZoomLift;
+                slot.Root.anchoredPosition = new Vector2(start + i * step, lift);
+                slot.Root.localScale = Vector3.one * (hovered ? ZoomScale : 1f);
                 slot.Root.SetSiblingIndex(i);
             }
+            if (_hovered != null && _slots.Contains(_hovered)) _hovered.Root.SetAsLastSibling();
         }
 
         private Color Paper(bool dim) => WithAlpha(dim ? Color.Lerp(_config.PaperColor, Color.black, 0.45f) : _config.PaperColor, 1f);
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
+    }
+}
+
+namespace Fortuna.Game.UI
+{
+    /// <summary>Сообщает руке, что мышь наведена на карту / ушла с неё (увеличение карты, FIXES_v2 §5).</summary>
+    public sealed class CardHover : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler
+    {
+        public System.Action Entered;
+        public System.Action Exited;
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData eventData) => Entered?.Invoke();
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData eventData) => Exited?.Invoke();
     }
 }
