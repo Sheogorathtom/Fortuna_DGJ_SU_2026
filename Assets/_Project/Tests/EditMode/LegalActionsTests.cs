@@ -1,0 +1,111 @@
+using System;
+using System.Linq;
+using Fortuna.Core.Cards;
+using Fortuna.Core.Commands;
+using Fortuna.Core.Engine;
+using NUnit.Framework;
+using static Fortuna.Core.Tests.TestGame;
+
+namespace Fortuna.Core.Tests
+{
+    public class LegalActionsTests
+    {
+        [Test]
+        public void AtStart_IncludesEndTurn_GeneralMoves_AndReplace()
+        {
+            var engine = Start();
+            var actions = LegalActions.Enumerate(engine);
+
+            Assert.IsTrue(actions.Any(a => a is EndTurnCommand));
+            Assert.IsTrue(actions.OfType<MoveCommand>().Any());
+            Assert.AreEqual(5, actions.OfType<ReplaceCommand>().Count());
+            Assert.IsTrue(actions.All(a => a.Issuer == PlayerId.Right));
+        }
+
+        [Test]
+        public void EveryListedAction_IsAcceptedByEngine()
+        {
+            var engine = StartLeftFirst();
+            engine.SetMana(PlayerId.Left, 6);
+            engine.GiveCard(PlayerId.Left, CardIds.Healer);
+            engine.Spawn(PlayerId.Right, 1, 3);
+
+            foreach (var action in LegalActions.Enumerate(engine))
+            {
+                var sim = engine.CloneForSimulation();
+                Assert.IsTrue(sim.Execute(action).IsAccepted, action.GetType().Name);
+            }
+        }
+
+        [Test]
+        public void Healer_HasOptionWithoutTarget()
+        {
+            var engine = StartLeftFirst();
+            var healer = engine.GiveCard(PlayerId.Left, CardIds.Healer);
+            var summons = LegalActions.Enumerate(engine).OfType<PlayCardCommand>().Where(c => c.CardId == healer.Id).ToList();
+
+            Assert.IsTrue(summons.Any(c => c.TargetId.IsNone));
+            Assert.IsTrue(summons.Any(c => !c.TargetId.IsNone));
+        }
+
+        [Test]
+        public void GameOver_HasNoActions()
+        {
+            var engine = StartLeftFirst();
+            engine.State.IsOver = true;
+            Assert.IsEmpty(LegalActions.Enumerate(engine));
+        }
+
+        /// <summary>
+        /// Fuzz: обе стороны делают случайные разрешённые действия до конца партии.
+        /// Ловит исключения и рассинхрон доски и юнитов на тысячах реальных ситуаций.
+        /// </summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        public void RandomGames_RunToTheEnd_WithoutBreakingInvariants(int seed)
+        {
+            var engine = Start(seed: seed);
+            var random = new Random(seed);
+
+            for (int step = 0; step < 3000 && !engine.State.IsOver; step++)
+            {
+                var actions = LegalActions.Enumerate(engine);
+                Assert.IsNotEmpty(actions, "У текущего игрока всегда есть хотя бы «Дальше».");
+
+                // Чаще действуем, реже заканчиваем ход — партия получается насыщенной.
+                var nonEnd = actions.Where(a => !(a is EndTurnCommand)).ToList();
+                var action = nonEnd.Count > 0 && random.NextDouble() < 0.85
+                    ? nonEnd[random.Next(nonEnd.Count)]
+                    : actions.First(a => a is EndTurnCommand);
+
+                engine.Execute(action).AssertAccepted();
+                AssertInvariants(engine.State, engine.Rules);
+            }
+
+            Assert.IsTrue(engine.State.IsOver, "Пустая колода гарантирует конец партии.");
+        }
+
+        private static void AssertInvariants(GameState state, GameRules rules)
+        {
+            foreach (var unit in state.Units)
+            {
+                Assert.IsTrue(unit.IsAlive, $"{unit} should have been removed.");
+                Assert.LessOrEqual(unit.Hp, unit.MaxHp);
+                Assert.AreEqual(unit.Id, state.Board.GetUnitIdAt(unit.Position));
+            }
+            int occupied = state.Board.AllCells().Count(c => !state.Board.IsEmpty(c));
+            Assert.AreEqual(state.Units.Count(), occupied);
+
+            foreach (var id in new[] { PlayerId.Left, PlayerId.Right })
+            {
+                var player = state.GetPlayer(id);
+                Assert.LessOrEqual(player.Hand.Count, rules.MaxHandSize);
+                Assert.GreaterOrEqual(player.Mana, 0);
+                Assert.LessOrEqual(player.MaxMana, rules.MaxMana);
+            }
+        }
+    }
+}

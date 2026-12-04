@@ -1,0 +1,19 @@
+{
+    "name": "Fortuna.Game",
+    "rootNamespace": "Fortuna.Game",
+    "references": [
+        "Fortuna.Core",
+        "Fortuna.AI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

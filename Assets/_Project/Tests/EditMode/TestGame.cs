@@ -1,0 +1,74 @@
+using System.Linq;
+using Fortuna.Core.Cards;
+using Fortuna.Core.Commands;
+using Fortuna.Core.Engine;
+using NUnit.Framework;
+
+namespace Fortuna.Core.Tests
+{
+    /// <summary>Короткие хелперы для сценариев: старт матча, спавн юнитов, выполнение команд.</summary>
+    internal static class TestGame
+    {
+        public static readonly UnitStats Minion = new UnitStats("minion", maxHp: 3, attack: 4, moveRange: 2);
+        public static readonly UnitStats Healer = new UnitStats("healer", maxHp: 3, attack: 2, moveRange: 2);
+
+        public const int Seed = 12345;
+
+        public static GameEngine Start(GameRules rules = null, int seed = Seed)
+        {
+            var engine = GameEngine.CreateNew(rules ?? new GameRules(), seed);
+            engine.StartMatch();
+            return engine;
+        }
+
+        /// <summary>Матч, в котором ходит Left (первым ходит Left, чтобы тесты движения были проще).</summary>
+        public static GameEngine StartLeftFirst()
+        {
+            return Start(new GameRules { FirstPlayer = PlayerId.Left });
+        }
+
+        public static Unit Spawn(this GameEngine engine, PlayerId owner, int col, int row, UnitStats stats = null, bool summoningSick = false) =>
+            engine.State.SpawnUnit(owner, stats ?? Minion, new GridPos(col, row), summoningSick);
+
+        public static CommandResult Move(this GameEngine engine, Unit unit, int col, int row) =>
+            engine.Execute(new MoveCommand(unit.Owner, unit.Id, new GridPos(col, row)));
+
+        public static CommandResult Attack(this GameEngine engine, Unit attacker, Unit target) =>
+            engine.Execute(new AttackCommand(attacker.Owner, attacker.Id, target.Id));
+
+        /// <summary>Положить в руку конкретную карту (колода случайна — тестам нужна определённость).</summary>
+        public static CardInstance GiveCard(this GameEngine engine, PlayerId player, string cardId)
+        {
+            var card = engine.State.CreateCard(engine.Rules.Cards.Get(cardId));
+            engine.State.GetPlayer(player).HandCards.Add(card);
+            return card;
+        }
+
+        public static void SetMana(this GameEngine engine, PlayerId player, int mana) =>
+            engine.State.GetPlayer(player).RefillMana(mana);
+
+        public static CommandResult Summon(this GameEngine engine, PlayerId player, CardInstance card, int col, int row, Unit target = null) =>
+            engine.Execute(PlayCardCommand.Summon(player, card.Id, P(col, row), target?.Id ?? UnitId.None));
+
+        public static CommandResult Cast(this GameEngine engine, PlayerId player, CardInstance card, Unit target = null) =>
+            engine.Execute(PlayCardCommand.Cast(player, card.Id, target?.Id ?? UnitId.None));
+
+        public static CommandResult EndTurn(this GameEngine engine) =>
+            engine.Execute(new EndTurnCommand(engine.State.CurrentPlayer));
+
+        public static void AssertAccepted(this CommandResult result) =>
+            Assert.IsTrue(result.IsAccepted, result.ToString());
+
+        public static void AssertRejected(this CommandResult result, RuleViolation expected)
+        {
+            Assert.IsFalse(result.IsAccepted, "Command was expected to be rejected.");
+            Assert.AreEqual(expected, result.Validation.Violation, result.ToString());
+            Assert.IsEmpty(result.Events, "Rejected commands must not emit events.");
+        }
+
+        public static GridPos[] ReachableCells(this GameEngine engine, Unit unit) =>
+            Rules.MovementRules.GetReachableCells(engine.State, engine.Rules, unit).Keys.ToArray();
+
+        public static GridPos P(int col, int row) => new GridPos(col, row);
+    }
+}

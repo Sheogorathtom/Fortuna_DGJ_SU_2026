@@ -1,0 +1,63 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Fortuna.Core.Events;
+using UnityEngine;
+
+namespace Fortuna.Game.Presentation
+{
+    /// <summary>
+    /// Очередь событий ядра. Проигрывает их строго по одному: каждое событие ждёт,
+    /// пока закончатся анимации предыдущего. Так ход бота виден по шагам, а не мгновенно.
+    /// На один тип события можно подписать несколько обработчиков (юниты, HUD, звук…).
+    /// </summary>
+    public sealed class EventPlayer : MonoBehaviour
+    {
+        private readonly Queue<IGameEvent> _queue = new Queue<IGameEvent>();
+        private readonly Dictionary<Type, List<Func<IGameEvent, IEnumerator>>> _handlers =
+            new Dictionary<Type, List<Func<IGameEvent, IEnumerator>>>();
+        private bool _running;
+
+        /// <summary>Идут анимации или есть непроигранные события — ввод в это время блокируется.</summary>
+        public bool IsBusy => _running || _queue.Count > 0;
+
+        /// <summary>Очередь опустела.</summary>
+        public event Action Idle;
+
+        /// <summary>Подписать обработчик-корутину на тип события.</summary>
+        public void On<T>(Func<T, IEnumerator> handler) where T : IGameEvent
+        {
+            if (!_handlers.TryGetValue(typeof(T), out var list))
+                _handlers[typeof(T)] = list = new List<Func<IGameEvent, IEnumerator>>();
+            list.Add(e => handler((T)e));
+        }
+
+        /// <summary>Подписать мгновенный обработчик (без ожидания).</summary>
+        public void On<T>(Action<T> handler) where T : IGameEvent =>
+            On<T>(e => { handler(e); return null; });
+
+        public void Enqueue(IEnumerable<IGameEvent> events)
+        {
+            foreach (var gameEvent in events) _queue.Enqueue(gameEvent);
+            if (!_running && _queue.Count > 0) StartCoroutine(Run());
+        }
+
+        private IEnumerator Run()
+        {
+            _running = true;
+            while (_queue.Count > 0)
+            {
+                var gameEvent = _queue.Dequeue();
+                if (!_handlers.TryGetValue(gameEvent.GetType(), out var list)) continue;
+
+                foreach (var handler in list)
+                {
+                    var routine = handler(gameEvent);
+                    if (routine != null) yield return StartCoroutine(routine);
+                }
+            }
+            _running = false;
+            Idle?.Invoke();
+        }
+    }
+}

@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Fortuna.Core;
+using Fortuna.Core.Cards;
+using Fortuna.Core.Commands;
+using Fortuna.Core.Events;
+using Fortuna.Core.Interaction;
+using Fortuna.Game.Config;
+using Fortuna.Game.UI;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+
+namespace Fortuna.Game.Input
+{
+    /// <summary>
+    /// Мышь и UI → TurnInteraction (чистая логика в Core) → ICommand → BattleController.Execute.
+    /// Здесь только «железо»: луч из камеры в клетку, кнопки, перерисовка подсветки и руки.
+    /// Пока проигрываются анимации или ходит противник, ввод игнорируется.
+    /// </summary>
+    [RequireComponent(typeof(BattleController))]
+    public sealed class PlayerInputController : MonoBehaviour
+    {
+        [SerializeField] private PlayerId _side = PlayerId.Left;
+        [SerializeField] private Camera _camera;
+
+        private BattleController _battle;
+        private TurnInteraction _interaction;
+        private HandView _hand;
+        private ActionPanel _actions;
+        private UnitTooltip _tooltip;
+        private GameOverPanel _gameOver;
+        private VisualConfig _config;
+        private GridPos? _hover;
+        private bool _lastCanAct;
+        private bool _dirty = true;
+
+        public PlayerId Side => _side;
+
+        private void Awake()
+        {
+            _battle = GetComponent<BattleController>();
+            _battle.Initialized += OnBattleInitialized;
+        }
+
+        private void OnDestroy()
+        {
+            if (_battle != null) _battle.Initialized -= OnBattleInitialized;
+        }
+
+        private void OnBattleInitialized(BattleController battle)
+        {
+            if (_camera == null) _camera = Camera.main;
+            EnsureEventSystem();
+
+            _config = battle.Presentation.Config;
+            _interaction = new TurnInteraction(_side);
+            var canvas = battle.Presentation.Hud.transform;
+
+            _hand = HandView.Create(canvas, _config, battle.Engine.Rules, _side);
+            _hand.Install(battle.Events);
+            _hand.CardClicked += id => Submit(_interaction.ClickCard(battle.Engine, id));
+
+            _actions = ActionPanel.Create(canvas, _config);
+            _actions.EndTurnClicked += () => Submit(_interaction.EndTurn(battle.Engine));
+            _actions.ReplaceClicked += () => Submit(_interaction.Replace(battle.Engine));
+            _actions.SkipTargetClicked += () => Submit(_interaction.SkipTarget(battle.Engine));
+
+            _tooltip = UnitTooltip.Create(canvas, _config, battle.Engine.Rules);
+            _gameOver = GameOverPanel.Create(canvas, _config);
+            _gameOver.RestartClicked += battle.Restart;
+            battle.Events.On<GameOver>(e => _gameOver.Show(e.Winner, _side, battle.Engine.State.TurnNumber));
+
+            battle.Events.Idle += () => _dirty = true;
+        }
+
+        private void Update()
+        {
+            if (_interaction == null || _battle.Engine == null) return;
+
+            bool canAct = CanAct;
+            if (canAct != _lastCanAct) { _lastCanAct = canAct; _dirty = true; }
+
+            var hover = PointerCell();
+            if (!Nullable.Equals(hover, _hover)) { _hover = hover; _dirty = true; }
+
+            if (canAct) HandleInput(hover);
+            if (_dirty) Redraw(canAct);
+            UpdateTooltip(hover);
+        }
+
+        /// <summary>Подсказка показывается, только когда анимации доиграли (иначе состояние ядра опережает картинку).</summary>
+        private void UpdateTooltip(GridPos? hover)
+        {
+            var state = _battle.Engine.State;
+            var unit = hover.HasValue && !_battle.IsBusy && !state.IsOver ? state.GetUnitAt(hover.Value) : null;
+            if (unit == null || Mouse.current == null) { _tooltip.Hide(); return; }
+            _tooltip.Show(unit, state, Mouse.current.position.ReadValue());
+        }
+
+        private bool CanAct => !_battle.IsBusy && _interaction.CanAct(_battle.Engine);
+
+        private void HandleInput(GridPos? hover)
+        {
+            var mouse = Mouse.current;
+            var keyboard = Keyboard.current;
+
+            bool cancel = (mouse != null && mouse.rightButton.wasPressedThisFrame)
+                          || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame);
+            if (cancel) { _interaction.Cancel(); _dirty = true; return; }
+
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && hover.HasValue && !IsPointerOverUi())
+                Submit(_interaction.ClickCell(_battle.Engine, hover.Value));
+        }
+
+        private void Submit(ICommand command)
+        {
+            _dirty = true;
+            if (command == null || !CanAct) return;
+            _battle.Execute(command);
+        }
+
+        // ---------- Отрисовка ----------
+
+        private void Redraw(bool canAct)
+        {
+            _dirty = false;
+            var engine = _battle.Engine;
+            var board = _battle.Presentation.Board;
+            board.ClearHighlights();
+
+            if (canAct)
+            {
+                _interaction.Sync(engine);
+                if (_hover.HasValue) board.Highlight(new[] { _hover.Value }, _config.HighlightHover);
+                foreach (var group in _interaction.GetHighlights(engine).GroupBy(h => h.Kind))
+                    board.Highlight(group.Select(h => h.Cell), HighlightColor(group.Key));
+                if (_hover.HasValue) board.Highlight(_interaction.GetPathPreview(engine, _hover.Value), _config.HighlightPath);
+            }
+            UpdateExhausted(canAct);
+
+            var player = engine.State.GetPlayer(_side);
+            _hand.Refresh(id => IsAffordable(player, id), canAct ? _interaction.SelectedCard : CardInstanceId.None, canAct,
+                dimAll: engine.State.IsOver);
+            _actions.Refresh(
+                canEndTurn: canAct,
+                canReplace: canAct && _interaction.CanReplace(engine),
+                canSkipTarget: canAct && _interaction.CanSkipTarget(engine),
+                prompt: Prompt(canAct));
+        }
+
+        /// <summary>В свой ход тускнеют кольца своих юнитов, которые уже сделали всё возможное.</summary>
+        private void UpdateExhausted(bool canAct)
+        {
+            var state = _battle.Engine.State;
+            foreach (var pair in _battle.Presentation.Units)
+            {
+                bool exhausted = canAct && state.TryGetUnit(pair.Key, out var unit) && unit.Owner == _side
+                                 && !unit.CanMove && !unit.CanAttack;
+                pair.Value.SetExhausted(exhausted);
+            }
+        }
+
+        private static bool IsAffordable(PlayerState player, CardInstanceId id)
+        {
+            var card = player.FindInHand(id);
+            return card != null && player.CanAfford(card.Definition.ManaCost);
+        }
+
+        private Color HighlightColor(HighlightKind kind)
+        {
+            switch (kind)
+            {
+                case HighlightKind.Selected: return _config.HighlightSelected;
+                case HighlightKind.Move: return _config.HighlightMove;
+                case HighlightKind.Attack: return _config.HighlightAttack;
+                case HighlightKind.Summon: return _config.HighlightSummon;
+                default: return _config.HighlightTarget;
+            }
+        }
+
+        private string Prompt(bool canAct)
+        {
+            var state = _battle.Engine.State;
+            if (state.IsOver) return "Партия окончена — R для новой";
+            if (!canAct) return state.CurrentPlayer == _side ? "" : "Ход противника…";
+
+            switch (_interaction.Mode)
+            {
+                case InteractionMode.UnitSelected: return "Клетка — ход, враг рядом — атака";
+                case InteractionMode.CardPlacement: return "Выберите клетку для призыва (рядом со своими)";
+                case InteractionMode.CardTarget:
+                    return _interaction.CanSkipTarget(_battle.Engine) ? "Выберите цель или «Без цели»" : "Выберите цель";
+                case InteractionMode.CardConfirm: return "Клик по доске или по карте — применить";
+                case InteractionMode.CardUnaffordable: return "Не хватает маны — карту можно заменить";
+                default: return "Выберите юнита или карту";
+            }
+        }
+
+        // ---------- Мышь ----------
+
+        private GridPos? PointerCell()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || _camera == null || IsPointerOverUi()) return null;
+
+            var board = _battle.Presentation.Board;
+            var ray = _camera.ScreenPointToRay(mouse.position.ReadValue());
+            var plane = new Plane(Vector3.up, board.Center);
+            if (!plane.Raycast(ray, out float distance)) return null;
+            return board.TryWorldToGrid(ray.GetPoint(distance), out var cell) ? cell : (GridPos?)null;
+        }
+
+        private static bool IsPointerOverUi() =>
+            EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+        private static void EnsureEventSystem()
+        {
+            if (EventSystem.current != null || FindFirstObjectByType<EventSystem>() != null) return;
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        }
+    }
+}

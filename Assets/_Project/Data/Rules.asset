@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05c37bf1b6f0845459fe000be3ab1c1a, type: 3}
+  m_Name: Rules
+  m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.RulesAsset
+  BoardWidth: 9
+  BoardHeight: 5
+  FirstPlayer: 1
+  FirstPlayerStartingMana: 2
+  SecondPlayerStartingMana: 3
+  ManaGrowthPerTurn: 1
+  MaxMana: 6
+  OrthogonalStepCost: 1
+  DiagonalStepCost: 2
+  CanPassThroughAllies: 1
+  CanPassThroughEnemies: 0
+  GeneralHp: 25
+  GeneralAttack: 2
+  GeneralMoveRange: 3
+  LeftGeneralStart: {x: 0, y: 2}
+  RightGeneralStart: {x: 8, y: 2}
+  Deck:
+  - Card: {fileID: 11400000, guid: ccef20898629d0649aad070d951c35a7, type: 2}
+    Count: 8
+  - Card: {fileID: 11400000, guid: d2da8402a1516de439664bf1def3d7e7, type: 2}
+    Count: 5
+  - Card: {fileID: 11400000, guid: 409736b320a556647a1dab7b2a6ade6b, type: 2}
+    Count: 4
+  - Card: {fileID: 11400000, guid: 53b962ed19672ce469faa10693844977, type: 2}
+    Count: 3
+  StartingHandSize: 5
+  MaxHandSize: 6
+  CardsDrawnPerTurn: 1
+  ReplacesPerTurn: 1
+  EmptyDeckDamage: 2
