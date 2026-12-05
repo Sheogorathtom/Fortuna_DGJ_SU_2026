@@ -56,6 +56,10 @@ namespace Fortuna.Game.Config
         public Vector3 CardBackModelRotation = new Vector3(-90f, 0f, 0f);
         [Tooltip("Угол переворота карты «рубашкой вверх» вокруг её продольной оси (0 — лицом вверх, 180 — рубашкой).")]
         [Range(-360f, 360f)] public float CardFaceDownRoll = 180f;
+        [Tooltip("Поворот карты вокруг вертикали (Y), когда она лежит лицом вверх (лот). Меняет, куда смотрит текст.")]
+        [Range(-360f, 360f)] public float CardFaceUpYaw = 180f;
+        [Tooltip("Поворот карты вокруг вертикали (Y), когда она лежит рубашкой вверх (колода).")]
+        [Range(-360f, 360f)] public float CardFaceDownYaw = 0f;
 
         public Texture2D ArtFor(string id)
         {

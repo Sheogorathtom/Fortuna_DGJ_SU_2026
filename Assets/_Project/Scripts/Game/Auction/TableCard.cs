@@ -25,6 +25,8 @@ namespace Fortuna.Game.Auction
         private Transform _model;
         private bool _faceUp;
         private float _faceDownRoll = 180f; // из VisualConfig.CardFaceDownRoll
+        private float _faceUpYaw = 180f;    // из VisualConfig.CardFaceUpYaw
+        private float _faceDownYaw = 0f;    // из VisualConfig.CardFaceDownYaw
 
         public string CardId { get; private set; }
 
@@ -35,6 +37,8 @@ namespace Fortuna.Game.Auction
             root.transform.SetParent(parent, false);
             var card = root.AddComponent<TableCard>();
             card._faceDownRoll = config.CardFaceDownRoll;
+            card._faceUpYaw = config.CardFaceUpYaw;
+            card._faceDownYaw = config.CardFaceDownYaw;
 
             var body = MaterialFactory.Primitive(PrimitiveType.Cube, "Body", root.transform, MaterialFactory.Matte(config.PaperColor));
             body.transform.localScale = new Vector3(Size.x, Thickness, Size.y);
@@ -101,7 +105,7 @@ namespace Fortuna.Game.Auction
         public void SetFaceUp(bool faceUp)
         {
             _faceUp = faceUp;
-            transform.localRotation = Quaternion.Euler(0f, transform.localEulerAngles.y, faceUp ? 0f : _faceDownRoll);
+            transform.localRotation = Quaternion.Euler(0f, faceUp ? _faceUpYaw : _faceDownYaw, faceUp ? 0f : _faceDownRoll);
             if (_model != null) _model.gameObject.SetActive(faceUp);
         }
 
@@ -113,6 +117,8 @@ namespace Fortuna.Game.Auction
             float startRoll = _faceUp ? 0f : _faceDownRoll;
             bool targetFace = faceUp ?? _faceUp;
             float endRoll = targetFace ? 0f : _faceDownRoll;
+            float startYaw = _faceUp ? _faceUpYaw : _faceDownYaw;
+            float endYaw = targetFace ? _faceUpYaw : _faceDownYaw;
             bool flips = targetFace != _faceUp;
 
             for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, seconds))
@@ -122,7 +128,7 @@ namespace Fortuna.Game.Auction
                 transform.localScale = Vector3.one * Mathf.Lerp(startScale, scale, k);
                 if (flips)
                 {
-                    transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startRoll, endRoll, k));
+                    transform.localRotation = Quaternion.Euler(0f, Mathf.Lerp(startYaw, endYaw, k), Mathf.Lerp(startRoll, endRoll, k));
                     if (_model != null) _model.gameObject.SetActive(targetFace ? k > 0.5f : k < 0.5f);
                 }
                 yield return null;
