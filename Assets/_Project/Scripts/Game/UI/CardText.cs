@@ -34,6 +34,61 @@ namespace Fortuna.Game.UI
             return "сразу";
         }
 
+        /// <summary>Короткая строка для карты: главное число способности (урон, лечение, бафф, ходы стана, число миньонов).</summary>
+        public static string MainNumber(CardData card)
+        {
+            var effect = card.Effects.FirstOrDefault();
+            switch (effect)
+            {
+                case DamageEffect damage: return damage.Amount.ToString();
+                case HealEffect heal: return heal.Amount.ToString();
+                case AttackBuffEffect buff: return "+" + buff.Amount;
+                case StunEffect stun: return stun.Turns.ToString();
+                case SummonEffect summon: return summon.Count.ToString();
+                default: return "";
+            }
+        }
+
+        /// <summary>Короткое слово: что делает способность.</summary>
+        public static string ShortLabel(CardData card)
+        {
+            switch (card.Effects.FirstOrDefault())
+            {
+                case DamageEffect _: return "урон";
+                case HealEffect _: return "лечение";
+                case AttackBuffEffect _: return "атака";
+                case StunEffect _: return "стан";
+                case SummonEffect _: return "миньоны";
+                default: return "";
+            }
+        }
+
+        /// <summary>Короткое слово: область (клетка, ряд, 3×3…).</summary>
+        public static string ShortArea(CardData card)
+        {
+            switch (card.Area)
+            {
+                case null: return "";
+                case PointShape _: return "клетка";
+                case RowShape _: return "ряд";
+                case ColumnShape _: return "столбец";
+                case DiagonalShape _: return "диаг.";
+                case SquareShape square: return square.Radius == 1 ? "3×3" : $"{square.Radius * 2 + 1}×{square.Radius * 2 + 1}";
+                case WholeBoardShape _: return "поле";
+                case CrossShape _: return "крест";
+                default: return "";
+            }
+        }
+
+        /// <summary>Короткая длительность: «N ход(а)», «бой» или «сразу».</summary>
+        public static string ShortDuration(CardData card)
+        {
+            var stun = card.Effects.OfType<StunEffect>().FirstOrDefault();
+            if (stun != null) return $"{stun.Turns} {Turns(stun.Turns)}";
+            if (card.Effects.OfType<AttackBuffEffect>().Any()) return "бой";
+            return "сразу";
+        }
+
         private static string Turns(int count)
         {
             int last = count % 10, tens = count % 100;

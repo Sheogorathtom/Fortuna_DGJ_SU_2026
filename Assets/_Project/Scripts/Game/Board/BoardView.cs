@@ -60,10 +60,7 @@ namespace Fortuna.Game.Board
                     _columnObjects[col].Add(tile.gameObject);
                 }
 
-                var parity = (col + row) % 2;
-                var cellMaterial = config.BoardTexture != null
-                    ? MaterialFactory.Textured(config.BoardTexture, new Vector2(0.5f, 0.5f), parity == 0 ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0f))
-                    : MaterialFactory.Transparent(parity == 0 ? config.CellTintA : config.CellTintB);
+                var cellMaterial = MaterialFactory.Lit((col + row) % 2 == 0 ? config.CellLightColor : config.CellDarkColor);
                 var cellQuad = MaterialFactory.Primitive(PrimitiveType.Quad, $"Cell {cell}", cells, cellMaterial);
                 cellQuad.transform.position = GridToWorld(cell) + Vector3.up * 0.01f;
                 cellQuad.transform.rotation = Quaternion.Euler(90f, 0f, 0f);

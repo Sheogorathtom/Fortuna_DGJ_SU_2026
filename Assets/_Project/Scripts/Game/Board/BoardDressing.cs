@@ -6,7 +6,8 @@ namespace Fortuna.Game.Board
 {
     /// <summary>
     /// Стены вокруг доски (FIXES «Визуал и аудио» §3): сзади и по бокам, спереди (со стороны камеры) нет.
-    /// Чисто вид: случайность не влияет на правила. Дети корня доски — едут вместе с ней.
+    /// Стоят впритык к краю доски (WallGap) и уменьшены (WallScale). Чисто вид: случайность не влияет на правила.
+    /// Дети корня доски — едут вместе с ней.
     /// </summary>
     public static class BoardDressing
     {
@@ -18,22 +19,21 @@ namespace Fortuna.Game.Board
             var root = new GameObject("Walls").transform;
             root.SetParent(board, false);
             var rng = new System.Random();
-            float halfW = boardSize.x * 0.5f + config.WallGap;
-            float halfD = boardSize.y * 0.5f + config.WallGap;
+            var sample = Measure(config.WallModels[0], config.WallScale);
+            float halfW = boardSize.x * 0.5f + config.WallGap + sample.thickness * 0.5f;
+            float halfD = boardSize.y * 0.5f + config.WallGap + sample.thickness * 0.5f;
 
             // Задняя стена (дальняя от камеры, z+) — вдоль X; боковые (x±) — вдоль Z.
-            Line(root, config.WallModels, rng, new Vector3(-halfW, 0f, halfD), new Vector3(halfW, 0f, halfD), alongX: true);
-            Line(root, config.WallModels, rng, new Vector3(-halfW, 0f, -halfD), new Vector3(-halfW, 0f, halfD), alongX: false);
-            Line(root, config.WallModels, rng, new Vector3(halfW, 0f, -halfD), new Vector3(halfW, 0f, halfD), alongX: false);
+            Line(root, config, rng, new Vector3(-halfW, 0f, halfD), new Vector3(halfW, 0f, halfD), alongX: true);
+            Line(root, config, rng, new Vector3(-halfW, 0f, -halfD), new Vector3(-halfW, 0f, halfD), alongX: false);
+            Line(root, config, rng, new Vector3(halfW, 0f, -halfD), new Vector3(halfW, 0f, halfD), alongX: false);
         }
 
-        private static void Line(Transform root, IReadOnlyList<GameObject> models, System.Random rng, Vector3 from, Vector3 to, bool alongX)
+        private static void Line(Transform root, VisualConfig config, System.Random rng, Vector3 from, Vector3 to, bool alongX)
         {
+            var models = config.WallModels;
             float total = Vector3.Distance(from, to);
-            var first = Object.Instantiate(models[0], root);
-            float length = Mathf.Max(0.5f, Length(first));
-            Object.Destroy(first);
-
+            float length = Mathf.Max(0.1f, Measure(models[0], config.WallScale).length);
             int count = Mathf.Max(1, Mathf.CeilToInt(total / length));
             Vector3 dir = (to - from).normalized;
             int previous = -1;
@@ -43,6 +43,7 @@ namespace Fortuna.Game.Board
                 previous = pick;
                 var wall = Object.Instantiate(models[pick], root);
                 wall.name = $"Wall {pick + 1}";
+                wall.transform.localScale = Vector3.one * config.WallScale;
                 wall.transform.localPosition = from + dir * (total * (i + 0.5f) / count);
                 wall.transform.localRotation = alongX ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f);
             }
@@ -57,14 +58,16 @@ namespace Fortuna.Game.Board
             return pick;
         }
 
-        /// <summary>Длина модели по её собственной оси X (до поворота): стена — длинная сторона, толщина — по Z.</summary>
-        private static float Length(GameObject instance)
+        /// <summary>Размеры модели в мире при данном масштабе: length — по X (длина стены), thickness — по Z.</summary>
+        private static (float length, float thickness) Measure(GameObject model, float scale)
         {
-            var renderers = instance.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0) return 1f;
-            var bounds = renderers[0].bounds;
+            var probe = Object.Instantiate(model);
+            probe.transform.localScale = Vector3.one * scale;
+            var renderers = probe.GetComponentsInChildren<Renderer>();
+            var bounds = renderers.Length > 0 ? renderers[0].bounds : new Bounds();
             for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
-            return bounds.size.x;
+            Object.Destroy(probe);
+            return renderers.Length == 0 ? (1f, 0.2f) : (bounds.size.x, bounds.size.z);
         }
     }
 }

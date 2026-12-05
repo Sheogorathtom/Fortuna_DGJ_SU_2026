@@ -170,7 +170,7 @@ namespace Fortuna.Game.UI
             if (_hovered != null && _slots.Contains(_hovered)) _hovered.Root.SetAsLastSibling();
         }
 
-        private static Color ArtTint(bool dim) => dim ? new Color(0.5f, 0.5f, 0.5f, 1f) : Color.white;
+        private static Color ArtTint(bool dim) => dim ? new Color(0.72f, 0.72f, 0.72f, 1f) : Color.white;
 
         private Color Paper(bool dim) => WithAlpha(dim ? Color.Lerp(_config.PaperColor, Color.black, 0.45f) : _config.PaperColor, 1f);
 

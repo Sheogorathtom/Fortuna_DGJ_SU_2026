@@ -23,7 +23,9 @@ namespace Fortuna.Game.Config
         [Header("Стены и инкубаторы (только вид)")]
         [Tooltip("Модели стен (4 шт.): ставятся сзади и по бокам доски, одинаковые не рядом. Спереди стен нет.")]
         public List<GameObject> WallModels = new List<GameObject>();
-        [Min(0f)] public float WallGap = 0.6f;
+        [Min(0f)] public float WallGap = 0f;
+        [Tooltip("Масштаб стен (уменьшены относительно модели).")]
+        [Range(0.1f, 1f)] public float WallScale = 0.5f;
         [Tooltip("Целый инкубатор — по одному на жизнь (жизни = WinsNeeded); при проигранном раунде один заменяется сломанным.")]
         public GameObject IncubatorModel;
         public GameObject IncubatorBrokenModel;
@@ -32,6 +34,8 @@ namespace Fortuna.Game.Config
         [Min(0.1f)] public float IncubatorSpacing = 1.1f;
 
         [Header("Карты (вид, только картинка и текст)")]
+        [Tooltip("Осветление картинки карты (0 — как в файле, 0.3 — заметно светлее).")]
+        [Range(0f, 0.6f)] public float CardBrightness = 0.25f;
         [Tooltip("Цвет всех надписей и схемы области на карте.")]
         public Color CardInkColor = Color.black;
         [Tooltip("Доля ширины текстуры, занятая лицом карты (левая часть; правая — рубашка).")]
@@ -46,8 +50,9 @@ namespace Fortuna.Game.Config
             return null;
         }
 
-        [Tooltip("Тайловая текстура доски (2×2 плитки, шахматно). Пусто — только полупрозрачные заливки.")]
-        public Texture2D BoardTexture;
+        [Tooltip("Шахматная доска: светлые и тёмные клетки. Зазор между клетками — цвет стола.")]
+        public Color CellLightColor = new Color(0.9f, 0.86f, 0.76f);
+        public Color CellDarkColor = new Color(0.14f, 0.12f, 0.1f);
 
         [Header("Подсветка клеток")]
         public Color HighlightMove = new Color(0.2f, 0.55f, 1f, 0.55f);
