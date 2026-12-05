@@ -117,6 +117,7 @@ namespace Fortuna.Game
             new HudPresenters(Presentation).Install(Events);
             new BattleClockPresenters(Presentation).Install(Events);
             if (rules.Experimental.GameFeel) new GameFeelPresenters(Presentation).Install(Events);
+            new SoundPresenters(new SoundPlayer(_visualConfig.Sounds, transform), _visualConfig.Sounds).Install(Events);
             AnimationSpeedControl.Install(gameObject, _visualConfig, Events, hud, Showcase);
             if (rules.TurnLimit > 0) Events.On<TurnStarted>(e => hud.SetRoundInfo(RoundInfo(match, e.TurnNumber)));
             Initialized?.Invoke(this);

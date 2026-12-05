@@ -94,6 +94,7 @@ namespace Fortuna.Game.Auction
 
             Events = GetComponent<EventPlayer>();
             new AuctionPresenters(this, _visualConfig).Install(Events);
+            new SoundPresenters(new SoundPlayer(_visualConfig.Sounds, transform), _visualConfig.Sounds).Install(Events);
             Initialized?.Invoke(this);
 
             Events.Enqueue(startEvents);

@@ -55,6 +55,7 @@ namespace Fortuna.Game
         private Transform _table;
         private LifeTokens _lives;
         private int _livesLost;
+        private SoundPlayer _sound;
 
         public MatchEngine Match => _match;
         public AuctionController Auction => _auction;
@@ -84,6 +85,8 @@ namespace Fortuna.Game
             var rules = _config != null ? _config.ToMatchRules() : new MatchRules();
             _match = new MatchEngine(rules, _seed == 0 ? (int?)null : _seed);
             _lives = new LifeTokens(_table, _visualConfig, rules.WinsNeeded);
+            _sound = new SoundPlayer(_visualConfig.Sounds, transform);
+            _sound.StartMusic();
             if (_config != null && _config.LogEnabled) _logWriter = new MatchLogWriter(_match, _config); // до Start(): первые события тоже в лог
             StartCoroutine(ShowAuction(_match.Start(), slideIn: false));
         }
@@ -181,13 +184,23 @@ namespace Fortuna.Game
             yield return new WaitUntil(() => !_battle.Events.IsBusy);
             yield return new WaitForSecondsRealtime(_visualConfig.RoundResultDelay);
 
+            var sounds = _visualConfig.Sounds;
             if (e.Winner.HasValue && e.Winner.Value != _humanSide) // ничья жизни не отнимает
             {
                 _livesLost++;
                 _lives?.SetLost(_livesLost);
+                if (sounds != null) _sound?.Play(sounds.IncubatorBreak);
             }
 
             var state = _match.State;
+            if (sounds != null && _sound != null && e.Winner.HasValue) // ничья — без звука победы/поражения
+            {
+                bool humanWon = e.Winner.Value == _humanSide;
+                bool matchOver = state.Phase == MatchPhase.Over;
+                _sound.Play(matchOver
+                    ? (humanWon ? sounds.MatchWin : sounds.MatchLose)
+                    : (humanWon ? sounds.RoundWin : sounds.RoundLose));
+            }
             string score = $"Счёт  {state.WinsOf(_humanSide)} : {state.WinsOf(_humanSide.Opponent())}";
             string limit = TurnLimitText(e);
             if (state.Phase == MatchPhase.Over)

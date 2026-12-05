@@ -29,6 +29,8 @@ namespace Fortuna.Game.Config
         [Tooltip("Целый инкубатор — по одному на жизнь (жизни = WinsNeeded); при проигранном раунде один заменяется сломанным.")]
         public GameObject IncubatorModel;
         public GameObject IncubatorBrokenModel;
+        [Tooltip("Все звуки игры и громкости (SoundConfig.asset). Пусто — игра без звука.")]
+        public SoundConfig Sounds;
         [Tooltip("Текстура инкубаторов (бесшовная). Если пусто — материалы модели без изменений.")]
         public Texture2D IncubatorTexture;
         [Tooltip("Первый инкубатор слева от доски (локально к центру доски). Ряд идёт вдоль Z.")]
