@@ -28,6 +28,39 @@ MonoBehaviour:
   IncubatorBrokenModel: {fileID: 919132149155446097, guid: 2ac17df27cae9274eba26fecfc2feb6e, type: 3}
   IncubatorOrigin: {x: -7.2, y: 0, z: -3.9}
   IncubatorSpacing: 1.1
+  CardInkColor: {r: 0, g: 0, b: 0, a: 1}
+  CardArtFrontWidth: 0.487
+  CardArt:
+  - Id: minion
+    Art: {fileID: 2800000, guid: 08bd8e17d196fbd4b8197b4780929f93, type: 3}
+  - Id: healer
+    Art: {fileID: 2800000, guid: d91573330265ae846b675ac59b8c3aa4, type: 3}
+  - Id: mage
+    Art: {fileID: 2800000, guid: 546a3b2662067034d8bf43d29c452343, type: 3}
+  - Id: mage-minion
+    Art: {fileID: 2800000, guid: 02c1c6dc811e270488b53038afc8d689, type: 3}
+  - Id: fireball-point
+    Art: {fileID: 2800000, guid: 6ca3cfcc06242ff47a5b4e8f1baa59a6, type: 3}
+  - Id: fireball-column
+    Art: {fileID: 2800000, guid: 6ca3cfcc06242ff47a5b4e8f1baa59a6, type: 3}
+  - Id: fireball-square
+    Art: {fileID: 2800000, guid: 6ca3cfcc06242ff47a5b4e8f1baa59a6, type: 3}
+  - Id: heal-point
+    Art: {fileID: 2800000, guid: 5a2e0517733a0ef4990d4f627a748435, type: 3}
+  - Id: heal-diagonal
+    Art: {fileID: 2800000, guid: 5a2e0517733a0ef4990d4f627a748435, type: 3}
+  - Id: heal-board
+    Art: {fileID: 2800000, guid: 5a2e0517733a0ef4990d4f627a748435, type: 3}
+  - Id: stun-point
+    Art: {fileID: 2800000, guid: 7194e6c619db5f14daf8bd5d60df3089, type: 3}
+  - Id: stun-row
+    Art: {fileID: 2800000, guid: 7194e6c619db5f14daf8bd5d60df3089, type: 3}
+  - Id: stun-square
+    Art: {fileID: 2800000, guid: 7194e6c619db5f14daf8bd5d60df3089, type: 3}
+  - Id: buff-attack-2
+    Art: {fileID: 2800000, guid: 363b54315392e534ca9b205c91b9d033, type: 3}
+  - Id: buff-attack-3
+    Art: {fileID: 2800000, guid: 363b54315392e534ca9b205c91b9d033, type: 3}
   BoardTexture: {fileID: 2800000, guid: 3cb36129548934a4cbad2502f80a1688, type: 3}
   HighlightMove: {r: 0.2, g: 0.55, b: 1, a: 0.55}
   HighlightAttack: {r: 1, g: 0.2, b: 0.15, a: 0.6}
@@ -130,27 +163,6 @@ MonoBehaviour:
   CandleLightColor: {r: 1, g: 0.68, b: 0.32, a: 1}
   CoinModel: {fileID: 0}
   CoinScale: 0.6
-  AuctionDecor:
-  - Model: {fileID: 919132149155446097, guid: 13849add3e9661348acdf05fc94c2087, type: 3}
-    Position: {x: -8.35, y: 0, z: -1.2}
-    RotationY: 20
-    Scale: 1.6
-  - Model: {fileID: 919132149155446097, guid: f3716b088ae712640af1fe691041ed6f, type: 3}
-    Position: {x: 8.3, y: 0, z: -0.9}
-    RotationY: -75
-    Scale: 1.3
-  - Model: {fileID: 919132149155446097, guid: a7c03ff771b576f4fba294f53d586a57, type: 3}
-    Position: {x: -10.6, y: -0.8, z: 3.5}
-    RotationY: 0
-    Scale: 2
-  - Model: {fileID: 919132149155446097, guid: b2c7436bb6014564fa7d44add7e2c77d, type: 3}
-    Position: {x: 10.4, y: -0.8, z: 2.8}
-    RotationY: 30
-    Scale: 2
-  - Model: {fileID: 919132149155446097, guid: 7b26c8cc7fd434345b57eb6713960f45, type: 3}
-    Position: {x: -8.2, y: 0.05, z: -3.8}
-    RotationY: 70
-    Scale: 1.2
   CandlePositions: []
   ShuffleSeconds: 1.8
   CardMoveSeconds: 0.45

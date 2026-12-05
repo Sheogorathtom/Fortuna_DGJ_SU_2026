@@ -26,7 +26,7 @@ namespace Fortuna.Game.UI
             public CardData Definition;
             public RectTransform Root;
             public Button Button;
-            public Image Background;
+            public Graphic Background;
             public Outline Outline;
             public CardFace Face;
         }
@@ -45,6 +45,7 @@ namespace Fortuna.Game.UI
         private bool _top;
         private bool _zoom;
         private CardSlot _hovered;
+        private CardPopup _popup;
         private RectTransform _row;
 
         /// <summary>Клик по карте (передаётся контроллеру ввода).</summary>
@@ -71,6 +72,7 @@ namespace Fortuna.Game.UI
             view._top = top;
             view._zoom = rules.Experimental.CardZoom;
             view._row = row;
+            view._popup = view._interactive ? CardPopup.Create(canvas, config) : null;
             return view;
         }
 
@@ -90,7 +92,7 @@ namespace Fortuna.Game.UI
             {
                 if (costOf != null) slot.Face.SetCost(costOf(slot.Id), slot.Definition.ManaCost);
                 bool dim = dimAll || (interactable && !isPlayable(slot.Id));
-                slot.Background.color = Paper(dim);
+                slot.Background.color = slot.Face.HasArt ? ArtTint(dim) : Paper(dim);
                 if (slot.Button != null) slot.Button.interactable = interactable;
                 slot.Outline.enabled = slot.Id == selected;
             }
@@ -106,7 +108,7 @@ namespace Fortuna.Game.UI
             var root = face.Root;
             var frame = face.Frame;
             var background = face.Background;
-            background.color = Paper(false);
+            background.color = face.HasArt ? ArtTint(false) : Paper(false);
 
             var outline = root.gameObject.AddComponent<Outline>();
             outline.effectColor = _config.CardSelectedColor;
@@ -122,12 +124,20 @@ namespace Fortuna.Game.UI
             }
 
             var slot = new CardSlot { Id = id, Definition = definition, Root = root, Button = button, Background = background, Outline = outline, Face = face };
-            if (_zoom)
+            // Наведение нужно и для всплывающего окна юнита; увеличение карты — только при включённом CardZoom.
+            var hover = root.gameObject.AddComponent<CardHover>();
+            hover.Entered = () =>
             {
-                var hover = root.gameObject.AddComponent<CardHover>();
-                hover.Entered = () => { _hovered = slot; Layout(CardInstanceId.None, keepSelection: true); };
-                hover.Exited = () => { if (_hovered == slot) _hovered = null; Layout(CardInstanceId.None, keepSelection: true); };
-            }
+                if (_zoom) { _hovered = slot; Layout(CardInstanceId.None, keepSelection: true); }
+                _popup?.Show(definition, root.position + Vector3.up * root.lossyScale.y * (CardFace.Size.y * 0.5f + 20f));
+            };
+            hover.Exited = () =>
+            {
+                _popup?.Hide();
+                if (!_zoom) return;
+                if (_hovered == slot) _hovered = null;
+                Layout(CardInstanceId.None, keepSelection: true);
+            };
             _slots.Insert(Mathf.Clamp(index, 0, _slots.Count), slot);
             Layout(CardInstanceId.None);
         }
@@ -159,6 +169,8 @@ namespace Fortuna.Game.UI
             }
             if (_hovered != null && _slots.Contains(_hovered)) _hovered.Root.SetAsLastSibling();
         }
+
+        private static Color ArtTint(bool dim) => dim ? new Color(0.5f, 0.5f, 0.5f, 1f) : Color.white;
 
         private Color Paper(bool dim) => WithAlpha(dim ? Color.Lerp(_config.PaperColor, Color.black, 0.45f) : _config.PaperColor, 1f);
 

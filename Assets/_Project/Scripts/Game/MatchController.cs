@@ -44,7 +44,6 @@ namespace Fortuna.Game
         [Min(0.01f)] [SerializeField] private float _hudFadeSeconds = 0.35f;
         [Tooltip("На сколько уезжают аукцион и доска (единицы мира).")]
         [SerializeField] private float _slideDistance = 24f;
-        [Min(0f)] [SerializeField] private float _resultDelay = 0.8f;
         [TextArea] [SerializeField] private string _battleHelp = "ЛКМ — выбрать / действие\nПКМ, Esc — отмена\nQ — повернуть область";
 
         private MatchEngine _match;

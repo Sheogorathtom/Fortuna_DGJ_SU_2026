@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Fortuna.Core.Cards;
 using Fortuna.Core.Effects;
 using Fortuna.Core.Shapes;
@@ -22,6 +23,23 @@ namespace Fortuna.Game.UI
 
             if (card.Kind == CardKind.Unit && lines.Count == 0) lines.Add($"Ход {card.UnitStats.MoveRange}");
             return string.Join("\n", lines);
+        }
+
+        /// <summary>Длительность: «на N ходов», «до конца боя» или «сразу» (по эффектам карты).</summary>
+        public static string Duration(CardData card)
+        {
+            var stun = card.Effects.OfType<StunEffect>().FirstOrDefault();
+            if (stun != null) return $"на {stun.Turns} {Turns(stun.Turns)}";
+            if (card.Effects.OfType<AttackBuffEffect>().Any()) return "до конца боя";
+            return "сразу";
+        }
+
+        private static string Turns(int count)
+        {
+            int last = count % 10, tens = count % 100;
+            if (tens >= 11 && tens <= 14) return "ходов";
+            if (last == 1) return "ход";
+            return last >= 2 && last <= 4 ? "хода" : "ходов";
         }
 
         private static string DescribeEffect(IEffect effect, CardData card)

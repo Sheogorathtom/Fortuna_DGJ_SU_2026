@@ -31,6 +31,21 @@ namespace Fortuna.Game.Config
         public Vector3 IncubatorOrigin = new Vector3(-7.2f, 0f, -3.9f);
         [Min(0.1f)] public float IncubatorSpacing = 1.1f;
 
+        [Header("Карты (вид, только картинка и текст)")]
+        [Tooltip("Цвет всех надписей и схемы области на карте.")]
+        public Color CardInkColor = Color.black;
+        [Tooltip("Доля ширины текстуры, занятая лицом карты (левая часть; правая — рубашка).")]
+        [Range(0.3f, 1f)] public float CardArtFrontWidth = 0.487f;
+        [Tooltip("Картинка для каждого Id карты. Нет записи — карта рисуется на бумаге, как раньше.")]
+        public List<CardArtEntry> CardArt = new List<CardArtEntry>();
+
+        public Texture2D ArtFor(string id)
+        {
+            foreach (var entry in CardArt)
+                if (entry != null && entry.Id == id && entry.Art != null) return entry.Art;
+            return null;
+        }
+
         [Tooltip("Тайловая текстура доски (2×2 плитки, шахматно). Пусто — только полупрозрачные заливки.")]
         public Texture2D BoardTexture;
 
@@ -178,6 +193,12 @@ namespace Fortuna.Game.Config
     }
 
     [Serializable]
+    public sealed class CardArtEntry
+    {
+        public string Id;
+        public Texture2D Art;
+    }
+
     public sealed class DecorItem
     {
         public GameObject Model;
