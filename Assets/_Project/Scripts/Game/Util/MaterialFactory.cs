@@ -11,6 +11,21 @@ namespace Fortuna.Game.Util
         /// <summary>Непрозрачный материал с освещением (URP Lit).</summary>
         public static Material Lit(Color color) => Get("Universal Render Pipeline/Lit", color, "_BaseColor");
 
+        private static readonly Dictionary<int, Material> TexturedCache = new Dictionary<int, Material>();
+
+        /// <summary>Освещённый материал с текстурой плитки (белый тинт, текстура как есть).</summary>
+        public static Material LitTextured(Texture2D texture)
+        {
+            if (TexturedCache.TryGetValue(texture.GetInstanceID(), out var cached) && cached != null) return cached;
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) { Debug.LogError("Shader 'Universal Render Pipeline/Lit' not found."); return Lit(Color.gray); }
+            var material = new Material(shader) { name = "Tile " + texture.name };
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_BaseMap", texture);
+            TexturedCache[texture.GetInstanceID()] = material;
+            return material;
+        }
+
         /// <summary>Неосвещённый, поддерживает прозрачность (для подсветки клеток и фона значков).</summary>
         public static Material Transparent(Color color) => Get("Sprites/Default", color, "_Color");
 

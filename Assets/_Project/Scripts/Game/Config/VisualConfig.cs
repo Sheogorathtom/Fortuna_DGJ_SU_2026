@@ -34,8 +34,8 @@ namespace Fortuna.Game.Config
         [Min(0.1f)] public float IncubatorSpacing = 1.1f;
 
         [Header("Карты (вид, только картинка и текст)")]
-        [Tooltip("Осветление картинки карты (0 — как в файле, 0.3 — заметно светлее).")]
-        [Range(0f, 0.6f)] public float CardBrightness = 0.25f;
+        [Tooltip("Свет лампы над столом: сверху карта светлее, снизу темнее (0 — выключено, 1 — сильно).")]
+        [Range(0f, 1f)] public float CardLampStrength = 0.5f;
         [Tooltip("Цвет всех надписей и схемы области на карте.")]
         public Color CardInkColor = Color.black;
         [Tooltip("Доля ширины текстуры, занятая лицом карты (левая часть; правая — рубашка).")]
@@ -50,7 +50,9 @@ namespace Fortuna.Game.Config
             return null;
         }
 
-        [Tooltip("Шахматная доска: светлые и тёмные клетки. Зазор между клетками — цвет стола.")]
+        [Tooltip("Плитки доски из паков: светлая и тёмная клетка. Пусто — берутся цвета ниже.")]
+        public Texture2D CellLightTexture;
+        public Texture2D CellDarkTexture;
         public Color CellLightColor = new Color(0.9f, 0.86f, 0.76f);
         public Color CellDarkColor = new Color(0.14f, 0.12f, 0.1f);
 

@@ -55,10 +55,19 @@ namespace Fortuna.Game.UI
                 raw.raycastTarget = false;
                 face.Background = raw;
                 face.HasArt = true;
-                // Лёгкая подсветка поверх картинки: карта светлее, надписи читаются.
-                var glow = UiFactory.Panel("Glow", face.Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Size - new Vector2(10, 10),
-                    new Color(1f, 1f, 1f, config.CardBrightness));
-                glow.raycastTarget = false;
+                // Свет лампы над столом: сверху чуть светлее, снизу темнее — карта выглядит частью освещённого стола.
+                if (config.CardLampStrength > 0f)
+                {
+                    var lamp = new GameObject("Lamp", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                    lamp.rectTransform.SetParent(face.Root, false);
+                    lamp.rectTransform.anchorMin = Vector2.zero;
+                    lamp.rectTransform.anchorMax = Vector2.one;
+                    lamp.rectTransform.offsetMin = new Vector2(5, 5);
+                    lamp.rectTransform.offsetMax = new Vector2(-5, -5);
+                    lamp.texture = LampTexture();
+                    lamp.color = new Color(1f, 1f, 1f, config.CardLampStrength);
+                    lamp.raycastTarget = false;
+                }
             }
             else
             {
@@ -96,6 +105,23 @@ namespace Fortuna.Game.UI
                 InkText(config, face.Root, "Detail", detail, At(textX, 0.935f), new Vector2(width, 16), 12, false);
             }
             return face;
+        }
+
+        private static Texture2D _lamp;
+
+        /// <summary>Градиент освещения: сверху белый лёгкий свет, снизу тень. Строится один раз.</summary>
+        private static Texture2D LampTexture()
+        {
+            if (_lamp != null) return _lamp;
+            _lamp = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            for (int y = 0; y < 64; y++)
+            {
+                float t = y / 63f; // 0 — низ, 1 — верх
+                float alpha = t > 0.5f ? Mathf.Lerp(0f, 0.22f, (t - 0.5f) * 2f) : Mathf.Lerp(0.45f, 0f, t * 2f);
+                _lamp.SetPixel(0, y, t > 0.5f ? new Color(1f, 0.97f, 0.9f, alpha) : new Color(0f, 0f, 0f, alpha));
+            }
+            _lamp.Apply();
+            return _lamp;
         }
 
         /// <summary>Положение на картинке: u, v в долях от левого верхнего угла (v сверху вниз).</summary>
