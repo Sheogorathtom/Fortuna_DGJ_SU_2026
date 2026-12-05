@@ -64,8 +64,13 @@ namespace Fortuna.Game.Auction
             front.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
             var ink = config.PaperInkColor;
-            Quad(front, "Frame", Vector2.zero, Size * 0.92f, ink * 0.6f + config.PaperColor * 0.4f);
-            Quad(front, "Paper", Vector2.zero, Size * 0.88f, config.PaperColor, 0.0005f);
+            var material = config.MaterialFor(card.Id);
+            if (material != null) ArtFace(front, material);
+            else
+            {
+                Quad(front, "Frame", Vector2.zero, Size * 0.92f, ink * 0.6f + config.PaperColor * 0.4f);
+                Quad(front, "Paper", Vector2.zero, Size * 0.88f, config.PaperColor, 0.0005f);
+            }
 
             Quad(front, "CostBadge", new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), config.CostBadgeColor, 0.001f);
             Text(front, "Cost", card.ManaCost.ToString(), new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), 2.2f, Color.white, true);
@@ -75,8 +80,9 @@ namespace Fortuna.Game.Auction
             Text(front, "Stats", card.Kind == CardKind.Unit ? $"АТК {card.UnitStats.Attack}  |  HP {card.UnitStats.MaxHp}" : "Способность",
                 new Vector2(0f, -0.56f), new Vector2(0.84f, 0.16f), 1.3f, ink, true, 0.7f);
 
-            if (card.Kind == CardKind.Unit) CreateModel(card, config);
-            else CreateAreaDiagram(front, card, config);
+            // Карта с картинкой — без анимированной модели: картинка и есть иллюстрация.
+            if (card.Kind == CardKind.Unit && material == null) CreateModel(card, config);
+            else if (card.Kind != CardKind.Unit) CreateAreaDiagram(front, card, config);
 
             SetFaceUp(_faceUp);
         }
@@ -114,6 +120,14 @@ namespace Fortuna.Game.Auction
             transform.position = worldPosition;
             transform.localScale = Vector3.one * scale;
             SetFaceUp(targetFace);
+        }
+
+        /// <summary>Лицо — материал карты как есть (тайлинг и смещение — в .mat, код их не трогает).</summary>
+        private static void ArtFace(Transform front, Material material)
+        {
+            var quad = MaterialFactory.Primitive(PrimitiveType.Quad, "Art", front, material);
+            quad.transform.localPosition = new Vector3(0f, 0f, -0.0005f);
+            quad.transform.localScale = new Vector3(Size.x * 0.96f, Size.y * 0.96f, 1f);
         }
 
         private void CreateModel(CardData card, VisualConfig config)

@@ -42,7 +42,7 @@ namespace Fortuna.Game.Config
         [Range(0f, 1f)] public float CardLampStrength = 0.5f;
         [Tooltip("Цвет всех надписей и схемы области на карте.")]
         public Color CardInkColor = Color.black;
-        [Tooltip("Доля ширины текстуры, занятая лицом карты (левая часть; правая — рубашка).")]
+        [Tooltip("Только для руки в бою: доля ширины текстуры, занятая лицом карты (левая часть; правая — рубашка). Аукцион это не читает — его тайлинг в материале.")]
         [Range(0.3f, 1f)] public float CardArtFrontWidth = 0.487f;
         [Tooltip("Картинка для каждого Id карты. Нет записи — карта рисуется на бумаге, как раньше.")]
         public List<CardArtEntry> CardArt = new List<CardArtEntry>();
@@ -51,6 +51,14 @@ namespace Fortuna.Game.Config
         {
             foreach (var entry in CardArt)
                 if (entry != null && entry.Id == id && entry.Art != null) return entry.Art;
+            return null;
+        }
+
+        /// <summary>Материал лица карты для аукциона (Assets/_Project/Art/Cards/Materials). Нет записи — null.</summary>
+        public Material MaterialFor(string id)
+        {
+            foreach (var entry in CardArt)
+                if (entry != null && entry.Id == id && entry.Material != null) return entry.Material;
             return null;
         }
 
@@ -207,7 +215,10 @@ namespace Fortuna.Game.Config
     public sealed class CardArtEntry
     {
         public string Id;
+        [Tooltip("Картинка лица карты (PNG из Assets/Assets/Cards) — для руки в бою.")]
         public Texture2D Art;
+        [Tooltip("Материал этой карты на аукционе. Тайлинг меняется в самом .mat, а не в коде.")]
+        public Material Material;
     }
 
     public sealed class DecorItem
