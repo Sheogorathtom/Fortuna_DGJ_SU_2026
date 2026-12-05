@@ -24,9 +24,6 @@ namespace Fortuna.Game.Auction
 
         private Transform _model;
         private bool _faceUp;
-        private float _faceDownRoll = 180f; // из VisualConfig.CardFaceDownRoll
-        private float _faceUpYaw = 180f;    // из VisualConfig.CardFaceUpYaw
-        private float _faceDownYaw = 0f;    // из VisualConfig.CardFaceDownYaw
 
         public string CardId { get; private set; }
 
@@ -36,9 +33,6 @@ namespace Fortuna.Game.Auction
             var root = new GameObject("Card (hidden)");
             root.transform.SetParent(parent, false);
             var card = root.AddComponent<TableCard>();
-            card._faceDownRoll = config.CardFaceDownRoll;
-            card._faceUpYaw = config.CardFaceUpYaw;
-            card._faceDownYaw = config.CardFaceDownYaw;
 
             var body = MaterialFactory.Primitive(PrimitiveType.Cube, "Body", root.transform, MaterialFactory.Matte(config.PaperColor));
             body.transform.localScale = new Vector3(Size.x, Thickness, Size.y);
@@ -47,19 +41,12 @@ namespace Fortuna.Game.Auction
             back.SetParent(root.transform, false);
             back.localPosition = Vector3.down * (Thickness * 0.5f + 0.001f);
             back.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            if (config.CardModel != null && config.CardBackMaterial != null)
-            {
-                CardMesh(back, config, config.CardBackMaterial, config.CardBackModelRotation); // рубашка из модели карты и материала
-            }
-            else
-            {
-                Quad(back, "Fill", Vector2.zero, Size * 0.94f, config.CardBackColor);
-                Quad(back, "Frame", Vector2.zero, Size * 0.8f, config.CardBackOrnamentColor, 0.0005f);
-                Quad(back, "Inner", Vector2.zero, Size * 0.76f, config.CardBackColor, 0.001f);
-                var eye = Quad(back, "Eye", Vector2.zero, new Vector2(0.36f, 0.36f), config.CardBackOrnamentColor, 0.0015f);
-                eye.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                Quad(back, "Pupil", Vector2.zero, new Vector2(0.14f, 0.14f), config.CardBackColor, 0.002f);
-            }
+            Quad(back, "Fill", Vector2.zero, Size * 0.94f, config.CardBackColor);
+            Quad(back, "Frame", Vector2.zero, Size * 0.8f, config.CardBackOrnamentColor, 0.0005f);
+            Quad(back, "Inner", Vector2.zero, Size * 0.76f, config.CardBackColor, 0.001f);
+            var eye = Quad(back, "Eye", Vector2.zero, new Vector2(0.36f, 0.36f), config.CardBackOrnamentColor, 0.0015f);
+            eye.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Quad(back, "Pupil", Vector2.zero, new Vector2(0.14f, 0.14f), config.CardBackColor, 0.002f);
 
             card.SetFaceUp(false);
             return card;
@@ -77,15 +64,8 @@ namespace Fortuna.Game.Auction
             front.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
             var ink = config.PaperInkColor;
-            var art = config.ArtFor(card.Id);
-            var faceMaterial = config.MaterialFor(card.Id);
-            if (config.CardModel != null && faceMaterial != null) CardMesh(front, config, faceMaterial, config.CardFaceModelRotation);
-            else if (art != null) ArtFace(front, art, config);
-            else
-            {
-                Quad(front, "Frame", Vector2.zero, Size * 0.92f, ink * 0.6f + config.PaperColor * 0.4f);
-                Quad(front, "Paper", Vector2.zero, Size * 0.88f, config.PaperColor, 0.0005f);
-            }
+            Quad(front, "Frame", Vector2.zero, Size * 0.92f, ink * 0.6f + config.PaperColor * 0.4f);
+            Quad(front, "Paper", Vector2.zero, Size * 0.88f, config.PaperColor, 0.0005f);
 
             Quad(front, "CostBadge", new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), config.CostBadgeColor, 0.001f);
             Text(front, "Cost", card.ManaCost.ToString(), new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), 2.2f, Color.white, true);
@@ -95,9 +75,8 @@ namespace Fortuna.Game.Auction
             Text(front, "Stats", card.Kind == CardKind.Unit ? $"АТК {card.UnitStats.Attack}  |  HP {card.UnitStats.MaxHp}" : "Способность",
                 new Vector2(0f, -0.56f), new Vector2(0.84f, 0.16f), 1.3f, ink, true, 0.7f);
 
-            // Карта из присланных картинок — без анимированной модели: картинка и есть иллюстрация.
-            if (card.Kind == CardKind.Unit && art == null) CreateModel(card, config);
-            else if (card.Kind != CardKind.Unit) CreateAreaDiagram(front, card, config);
+            if (card.Kind == CardKind.Unit) CreateModel(card, config);
+            else CreateAreaDiagram(front, card, config);
 
             SetFaceUp(_faceUp);
         }
@@ -105,7 +84,7 @@ namespace Fortuna.Game.Auction
         public void SetFaceUp(bool faceUp)
         {
             _faceUp = faceUp;
-            transform.localRotation = Quaternion.Euler(0f, faceUp ? _faceUpYaw : _faceDownYaw, faceUp ? 0f : _faceDownRoll);
+            transform.localRotation = Quaternion.Euler(0f, transform.localEulerAngles.y, faceUp ? 0f : 180f);
             if (_model != null) _model.gameObject.SetActive(faceUp);
         }
 
@@ -114,11 +93,9 @@ namespace Fortuna.Game.Auction
         {
             var startPos = transform.position;
             var startScale = transform.localScale.x;
-            float startRoll = _faceUp ? 0f : _faceDownRoll;
+            float startRoll = _faceUp ? 0f : 180f;
             bool targetFace = faceUp ?? _faceUp;
-            float endRoll = targetFace ? 0f : _faceDownRoll;
-            float startYaw = _faceUp ? _faceUpYaw : _faceDownYaw;
-            float endYaw = targetFace ? _faceUpYaw : _faceDownYaw;
+            float endRoll = targetFace ? 0f : 180f;
             bool flips = targetFace != _faceUp;
 
             for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, seconds))
@@ -128,7 +105,7 @@ namespace Fortuna.Game.Auction
                 transform.localScale = Vector3.one * Mathf.Lerp(startScale, scale, k);
                 if (flips)
                 {
-                    transform.localRotation = Quaternion.Euler(0f, Mathf.Lerp(startYaw, endYaw, k), Mathf.Lerp(startRoll, endRoll, k));
+                    transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startRoll, endRoll, k));
                     if (_model != null) _model.gameObject.SetActive(targetFace ? k > 0.5f : k < 0.5f);
                 }
                 yield return null;
@@ -137,31 +114,6 @@ namespace Fortuna.Game.Auction
             transform.position = worldPosition;
             transform.localScale = Vector3.one * scale;
             SetFaceUp(targetFace);
-        }
-
-        /// <summary>
-        /// Модель карты (card.fbx) как плоская пластина размером Size; материал задаёт лицо или рубашку.
-        /// Поворот внутри родителя: плоскость модели совпадает с плоскостью родителя (лицо вверх/вниз по его оси).
-        /// </summary>
-        private static void CardMesh(Transform parent, VisualConfig config, Material material, Vector3 rotation)
-        {
-            var model = UnityEngine.Object.Instantiate(config.CardModel, parent);
-            model.name = "CardModel";
-            model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = Quaternion.Euler(rotation);
-            var filter = model.GetComponentInChildren<MeshFilter>();
-            var size = filter != null && filter.sharedMesh != null ? filter.sharedMesh.bounds.size : new Vector3(0.13f, 0f, 0.2f);
-            model.transform.localScale = new Vector3(Size.x / size.x, 1f, Size.y / size.z);
-            foreach (var renderer in model.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = material;
-        }
-
-        /// <summary>Лицо — картинка карты из Assets/Assets/Cards. Берётся левая часть текстуры (правая — рубашка), как в руке.</summary>
-        private static void ArtFace(Transform front, Texture2D art, VisualConfig config)
-        {
-            var quad = MaterialFactory.Primitive(PrimitiveType.Quad, "Art", front, MaterialFactory.LitTextured(art));
-            quad.transform.localPosition = new Vector3(0f, 0f, -0.0005f);
-            quad.transform.localScale = new Vector3(Size.x * 0.96f, Size.y * 0.96f, 1f);
-            quad.GetComponent<Renderer>().material.mainTextureScale = new Vector2(config.CardArtFrontWidth, 1f);
         }
 
         private void CreateModel(CardData card, VisualConfig config)

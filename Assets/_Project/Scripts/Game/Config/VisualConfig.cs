@@ -46,33 +46,11 @@ namespace Fortuna.Game.Config
         [Range(0.3f, 1f)] public float CardArtFrontWidth = 0.487f;
         [Tooltip("Картинка для каждого Id карты. Нет записи — карта рисуется на бумаге, как раньше.")]
         public List<CardArtEntry> CardArt = new List<CardArtEntry>();
-        [Tooltip("Модель карты (префаб из card.fbx): плоская карта, на которую ложится материал лица.")]
-        public GameObject CardModel;
-        [Tooltip("Материал рубашки карты (правая половина текстуры). Один на все карты.")]
-        public Material CardBackMaterial;
-        [Tooltip("Поворот модели карты внутри лица (градусы X/Y/Z). Если лицо лежит не той стороной или повёрнуто — меняйте здесь.")]
-        public Vector3 CardFaceModelRotation = new Vector3(-90f, 0f, 0f);
-        [Tooltip("Поворот модели карты внутри рубашки (градусы X/Y/Z).")]
-        public Vector3 CardBackModelRotation = new Vector3(-90f, 0f, 0f);
-        [Tooltip("Угол переворота карты «рубашкой вверх» вокруг её продольной оси (0 — лицом вверх, 180 — рубашкой).")]
-        [Range(-360f, 360f)] public float CardFaceDownRoll = 180f;
-        [Tooltip("Поворот карты вокруг вертикали (Y), когда она лежит лицом вверх (лот). Меняет, куда смотрит текст.")]
-        [Range(-360f, 360f)] public float CardFaceUpYaw = 180f;
-        [Tooltip("Поворот карты вокруг вертикали (Y), когда она лежит рубашкой вверх (колода).")]
-        [Range(-360f, 360f)] public float CardFaceDownYaw = 0f;
 
         public Texture2D ArtFor(string id)
         {
             foreach (var entry in CardArt)
                 if (entry != null && entry.Id == id && entry.Art != null) return entry.Art;
-            return null;
-        }
-
-        /// <summary>Материал лица карты (Assets/_Project/Art/Cards/Materials). Нет записи — null.</summary>
-        public Material MaterialFor(string id)
-        {
-            foreach (var entry in CardArt)
-                if (entry != null && entry.Id == id && entry.Material != null) return entry.Material;
             return null;
         }
 
@@ -229,10 +207,7 @@ namespace Fortuna.Game.Config
     public sealed class CardArtEntry
     {
         public string Id;
-        [Tooltip("Картинка лица карты (PNG из Assets/Assets/Cards).")]
         public Texture2D Art;
-        [Tooltip("Материал этой карты: по нему карта выглядит на столе и в модели. Меняется здесь или в самом .mat.")]
-        public Material Material;
     }
 
     public sealed class DecorItem
