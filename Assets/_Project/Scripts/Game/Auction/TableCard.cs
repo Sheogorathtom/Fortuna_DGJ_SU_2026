@@ -24,6 +24,7 @@ namespace Fortuna.Game.Auction
 
         private Transform _model;
         private bool _faceUp;
+        private float _faceDownRoll = 180f; // из VisualConfig.CardFaceDownRoll
 
         public string CardId { get; private set; }
 
@@ -33,6 +34,7 @@ namespace Fortuna.Game.Auction
             var root = new GameObject("Card (hidden)");
             root.transform.SetParent(parent, false);
             var card = root.AddComponent<TableCard>();
+            card._faceDownRoll = config.CardFaceDownRoll;
 
             var body = MaterialFactory.Primitive(PrimitiveType.Cube, "Body", root.transform, MaterialFactory.Matte(config.PaperColor));
             body.transform.localScale = new Vector3(Size.x, Thickness, Size.y);
@@ -43,7 +45,7 @@ namespace Fortuna.Game.Auction
             back.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             if (config.CardModel != null && config.CardBackMaterial != null)
             {
-                CardMesh(back, config, config.CardBackMaterial); // рубашка из модели карты и материала
+                CardMesh(back, config, config.CardBackMaterial, config.CardBackModelRotation); // рубашка из модели карты и материала
             }
             else
             {
@@ -73,7 +75,7 @@ namespace Fortuna.Game.Auction
             var ink = config.PaperInkColor;
             var art = config.ArtFor(card.Id);
             var faceMaterial = config.MaterialFor(card.Id);
-            if (config.CardModel != null && faceMaterial != null) CardMesh(front, config, faceMaterial);
+            if (config.CardModel != null && faceMaterial != null) CardMesh(front, config, faceMaterial, config.CardFaceModelRotation);
             else if (art != null) ArtFace(front, art, config);
             else
             {
@@ -99,7 +101,7 @@ namespace Fortuna.Game.Auction
         public void SetFaceUp(bool faceUp)
         {
             _faceUp = faceUp;
-            transform.localRotation = Quaternion.Euler(0f, transform.localEulerAngles.y, faceUp ? 0f : 180f);
+            transform.localRotation = Quaternion.Euler(0f, transform.localEulerAngles.y, faceUp ? 0f : _faceDownRoll);
             if (_model != null) _model.gameObject.SetActive(faceUp);
         }
 
@@ -108,9 +110,9 @@ namespace Fortuna.Game.Auction
         {
             var startPos = transform.position;
             var startScale = transform.localScale.x;
-            float startRoll = _faceUp ? 0f : 180f;
+            float startRoll = _faceUp ? 0f : _faceDownRoll;
             bool targetFace = faceUp ?? _faceUp;
-            float endRoll = targetFace ? 0f : 180f;
+            float endRoll = targetFace ? 0f : _faceDownRoll;
             bool flips = targetFace != _faceUp;
 
             for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, seconds))
@@ -135,12 +137,12 @@ namespace Fortuna.Game.Auction
         /// Модель карты (card.fbx) как плоская пластина размером Size; материал задаёт лицо или рубашку.
         /// Поворот внутри родителя: плоскость модели совпадает с плоскостью родителя (лицо вверх/вниз по его оси).
         /// </summary>
-        private static void CardMesh(Transform parent, VisualConfig config, Material material)
+        private static void CardMesh(Transform parent, VisualConfig config, Material material, Vector3 rotation)
         {
             var model = UnityEngine.Object.Instantiate(config.CardModel, parent);
             model.name = "CardModel";
             model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            model.transform.localRotation = Quaternion.Euler(rotation);
             var filter = model.GetComponentInChildren<MeshFilter>();
             var size = filter != null && filter.sharedMesh != null ? filter.sharedMesh.bounds.size : new Vector3(0.13f, 0f, 0.2f);
             model.transform.localScale = new Vector3(Size.x / size.x, 1f, Size.y / size.z);

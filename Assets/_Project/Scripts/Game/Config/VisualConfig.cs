@@ -50,6 +50,12 @@ namespace Fortuna.Game.Config
         public GameObject CardModel;
         [Tooltip("Материал рубашки карты (правая половина текстуры). Один на все карты.")]
         public Material CardBackMaterial;
+        [Tooltip("Поворот модели карты внутри лица (градусы X/Y/Z). Если лицо лежит не той стороной или повёрнуто — меняйте здесь.")]
+        public Vector3 CardFaceModelRotation = new Vector3(-90f, 0f, 0f);
+        [Tooltip("Поворот модели карты внутри рубашки (градусы X/Y/Z).")]
+        public Vector3 CardBackModelRotation = new Vector3(-90f, 0f, 0f);
+        [Tooltip("Угол переворота карты «рубашкой вверх» вокруг её продольной оси (0 — лицом вверх, 180 — рубашкой).")]
+        [Range(-360f, 360f)] public float CardFaceDownRoll = 180f;
 
         public Texture2D ArtFor(string id)
         {
