@@ -35,7 +35,6 @@ namespace Fortuna.Game.UI
         private const float Spacing = 14f;
         private const float SelectedLift = 28f;
         private const float ZoomScale = 1.7f;
-        private const float ZoomLift = 150f;
 
         private readonly List<CardSlot> _slots = new List<CardSlot>();
         private VisualConfig _config;
@@ -121,6 +120,7 @@ namespace Fortuna.Game.UI
                 button = root.gameObject.AddComponent<Button>();
                 button.targetGraphic = frame;
                 button.onClick.AddListener(() => CardClicked?.Invoke(id));
+                root.gameObject.AddComponent<Presentation.UiButtonSound>().PlayClick = false; // наведение звучит, клик — CardPick
             }
 
             var slot = new CardSlot { Id = id, Definition = definition, Root = root, Button = button, Background = background, Outline = outline, Face = face };
@@ -129,7 +129,7 @@ namespace Fortuna.Game.UI
             hover.Entered = () =>
             {
                 if (_zoom) { _hovered = slot; Layout(CardInstanceId.None, keepSelection: true); }
-                _popup?.Show(definition, root.position + Vector3.up * root.lossyScale.y * (CardFace.Size.y * 0.5f + 20f));
+                _popup?.Show(definition, root.position + Vector3.up * root.lossyScale.y * (CardFace.Size.y * 0.5f + 20f), _rules.Experimental);
             };
             hover.Exited = () =>
             {
@@ -162,7 +162,9 @@ namespace Fortuna.Game.UI
                 var slot = _slots[i];
                 bool hovered = _zoom && slot == _hovered;
                 float lift = slot.Id == selected ? SelectedLift : 0f;
-                if (hovered) lift += (_top ? -1f : 1f) * ZoomLift;
+                // Увеличенная карта растёт от своего внутреннего края (у нижней руки — вверх), не сдвигаясь:
+                // курсор остаётся внутри карты и не возникает цикл «навели — увеличилась — ушли — уменьшилась».
+                if (hovered) lift += (_top ? -1f : 1f) * (ZoomScale - 1f) * CardSize.y * 0.5f;
                 slot.Root.anchoredPosition = new Vector2(start + i * step, lift);
                 slot.Root.localScale = Vector3.one * (hovered ? ZoomScale : 1f);
                 slot.Root.SetSiblingIndex(i);

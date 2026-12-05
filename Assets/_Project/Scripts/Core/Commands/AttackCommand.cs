@@ -54,10 +54,12 @@ namespace Fortuna.Core.Commands
 
             // Фиксируем урон обеих сторон ДО применения — так удар и ответ одновременны.
             int damageToTarget = attacker.Attack;
-            int counterDamage = target.Attack;
+            // Оглушённый защитник не контратакует (решение пользователя): ответного удара нет.
+            bool counters = !target.IsStunned;
+            int counterDamage = counters ? target.Attack : 0;
 
             DamageRules.Deal(context, target, damageToTarget, attacker.Id);
-            DamageRules.Deal(context, attacker, counterDamage, target.Id);
+            if (counters) DamageRules.Deal(context, attacker, counterDamage, target.Id);
 
             // Занять клетку убитого (FIXES_v2 §4): убил атакой и сам выжил. Убитый уходит сразу, чтобы клетка освободилась.
             if (context.Rules.Experimental.OccupyKilledCell && !target.IsAlive && attacker.IsAlive && !target.IsGeneral)

@@ -44,7 +44,7 @@ namespace Fortuna.Game.Presentation
 
             var face = CardFace.Build(layer, $"Showcase {definition.Id}", definition, config, e.Player);
             var label = UiFactory.Text("Who", face.Root, new Vector2(0.5f, 1f), new Vector2(0, 26), new Vector2(240, 30), 22, TMPro.TextAlignmentOptions.Center);
-            label.text = e.Player == BottomSide ? "Вы играете" : "Соперник играет";
+            label.text = e.Player == BottomSide ? "You play" : "Opponent plays";
 
             bool bottom = e.Player == BottomSide;
             var from = new Vector2(0f, bottom ? -420f : 420f);

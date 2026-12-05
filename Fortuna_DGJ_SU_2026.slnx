@@ -1,2 +1,8 @@
 ﻿<Solution>
+  <Project Path="Fortuna.Game.csproj" />
+  <Project Path="Fortuna.Core.Tests.csproj" />
+  <Project Path="Fortuna.Core.csproj" />
+  <Project Path="Fortuna.AI.csproj" />
+  <Project Path="Fortuna.Editor.csproj" />
+  <Project Path="Fortuna.Game.Tests.csproj" />
 </Solution>

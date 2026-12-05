@@ -37,13 +37,15 @@ namespace Fortuna.Game
         [SerializeField] private Vector2 _tableMargin = new Vector2(2.2f, 1.8f);
         [Tooltip("Отдельная сцена боя: сама проводит аукцион ботами и показывает итог. В сцене матча выключено.")]
         [SerializeField] private bool _standalone = true;
-        [TextArea] [SerializeField] private string _helpText = "ЛКМ — выбрать / действие   ·   ПКМ, Esc — отмена   ·   Q — повернуть   ·   R — новая партия";
+        [TextArea] [SerializeField] private string _helpText = "LMB — select / act   ·   RMB, Esc — cancel   ·   Q — rotate   ·   R — new match";
 
         public MatchConfig Config => _config;
         public MatchEngine Match { get; private set; }
         public GameEngine Engine => Match?.Battle;
         public EventPlayer Events { get; private set; }
         public PresentationContext Presentation { get; private set; }
+        /// <summary>Звуки боя: события — через SoundPresenters, клик по карте — из ввода.</summary>
+        public SoundPlayer Sound { get; private set; }
         /// <summary>Показ разыгранной карты крупным планом (итерация 2, §2.3).</summary>
         public CardShowcasePresenter Showcase { get; private set; }
 
@@ -68,6 +70,7 @@ namespace Fortuna.Game
             _config = config;
             _cameraRig = cameraRig;
             _helpText = helpText;
+            UiFactory.Use(visual);
             _standalone = false;
         }
 
@@ -80,6 +83,7 @@ namespace Fortuna.Game
                 enabled = false;
                 return;
             }
+            UiFactory.Use(_visualConfig); // отдельная сцена боя: спрайты UI задаём здесь
 
             var rules = _config != null ? _config.ToMatchRules() : new MatchRules();
             var match = new MatchEngine(rules, _seed == 0 ? (int?)null : _seed);
@@ -117,7 +121,8 @@ namespace Fortuna.Game
             new HudPresenters(Presentation).Install(Events);
             new BattleClockPresenters(Presentation).Install(Events);
             if (rules.Experimental.GameFeel) new GameFeelPresenters(Presentation).Install(Events);
-            new SoundPresenters(new SoundPlayer(_visualConfig.Sounds, transform), _visualConfig.Sounds).Install(Events);
+            Sound = new SoundPlayer(_visualConfig.Sounds, transform);
+            new SoundPresenters(Sound, _visualConfig.Sounds).Install(Events);
             AnimationSpeedControl.Install(gameObject, _visualConfig, Events, hud, Showcase);
             if (rules.TurnLimit > 0) Events.On<TurnStarted>(e => hud.SetRoundInfo(RoundInfo(match, e.TurnNumber)));
             Initialized?.Invoke(this);
@@ -129,14 +134,14 @@ namespace Fortuna.Game
         private static string RoundInfo(MatchEngine match, int turn)
         {
             var s = match.State;
-            var text = s.Attempt > 1 ? $"Раунд {s.RoundNumber} (переигровка {s.Attempt - 1})" : $"Раунд {s.RoundNumber}";
-            text += $"  ·  Счёт {s.WinsOf(PlayerId.Left)} : {s.WinsOf(PlayerId.Right)}";
+            var text = s.Attempt > 1 ? $"Round {s.RoundNumber} (replay {s.Attempt - 1})" : $"Round {s.RoundNumber}";
+            text += $"  ·  Score {s.WinsOf(PlayerId.Left)} : {s.WinsOf(PlayerId.Right)}";
             var battleRules = match.Battle != null ? match.Battle.Rules : match.Rules.Battle;
             if (match.Rules.Experimental.RoundGrowth)
-                text += "\nМана " + battleRules.FirstPlayerStartingMana + "/" + battleRules.SecondPlayerStartingMana + ", максимум " + battleRules.MaxMana;
-            if (s.ActivePerk != null) text += "\nПерк: " + Game.UI.PerkPanel.NameOf(s.ActivePerk.Perk);
+                text += "\nMana " + battleRules.FirstPlayerStartingMana + "/" + battleRules.SecondPlayerStartingMana + ", max " + battleRules.MaxMana;
+            if (s.ActivePerk != null) text += "\nPerk: " + Game.UI.PerkPanel.NameOf(s.ActivePerk.Perk);
             int limit = match.Rules.Battle.TurnLimit;
-            if (limit > 0) text += $"\nХод {turn} / {limit}";
+            if (limit > 0) text += $"\nTurn {turn} / {limit}";
             return text;
         }
 

@@ -33,17 +33,32 @@ namespace Fortuna.Game.Config
         public SoundConfig Sounds;
         [Tooltip("Текстура инкубаторов (бесшовная). Если пусто — материалы модели без изменений.")]
         public Texture2D IncubatorTexture;
+        [Tooltip("Материал инкубатора (Incubator_Albedo + Incubator_Emission, светится). Пусто — IncubatorTexture. Стекло не заменяется.")]
+        public Material IncubatorMaterial;
+        [Tooltip("Поворот модели инкубатора вокруг вертикали, градусы.")]
+        public float IncubatorYaw = 180f;
         [Tooltip("Первый инкубатор слева от доски (локально к центру доски). Ряд идёт вдоль Z.")]
         public Vector3 IncubatorOrigin = new Vector3(-5.8f, 0f, -0.55f);
-        [Min(0.1f)] public float IncubatorSpacing = 1.1f;
+        [Tooltip("Шаг между инкубаторами вдоль Z; отрицательный — первый сверху, дальше вниз.")]
+        public float IncubatorSpacing = -1.3f;
+        [Tooltip("X ряда инкубаторов в бою (на аукционе — X из IncubatorOrigin): в бою кадр уже, ряд ближе к доске.")]
+        public float IncubatorBattleX = -6.3f;
+        [Tooltip("Размер инкубаторов на столе (модель маленькая, 0.5 м).")]
+        [Min(0.1f)] public float IncubatorScale = 2.2f;
+        [Tooltip("Цвет подсветки активного инкубатора снизу.")]
+        public Color IncubatorGlowColor = new Color(1f, 0.72f, 0.3f, 1f);
 
         [Header("Карты (вид, только картинка и текст)")]
-        [Tooltip("Свет лампы над столом: сверху карта светлее, снизу темнее (0 — выключено, 1 — сильно).")]
-        [Range(0f, 1f)] public float CardLampStrength = 0.5f;
         [Tooltip("Цвет всех надписей и схемы области на карте.")]
         public Color CardInkColor = Color.black;
         [Tooltip("Только для руки в бою: доля ширины текстуры, занятая лицом карты (левая часть; правая — рубашка). Аукцион это не читает — его тайлинг в материале.")]
         [Range(0.3f, 1f)] public float CardArtFrontWidth = 0.487f;
+        [Tooltip("Аукцион: смещение по X для рубашки карты (правая половина текстуры начинается с 0.5).")]
+        [Range(0f, 1f)] public float CardArtBackOffsetX = 0.5f;
+        [Tooltip("Шрифт надписей на картах аукциона (TMP). Пусто — шрифт TMP по умолчанию.")]
+        public TMPro.TMP_FontAsset CardFont;
+        [Tooltip("Рубашка колоды и карт на аукционе: Card_Back (картинка, правая половина текстуры). Пусто — старый рисунок.")]
+        public Material CardBackMaterial;
         [Tooltip("Картинка для каждого Id карты. Нет записи — карта рисуется на бумаге, как раньше.")]
         public List<CardArtEntry> CardArt = new List<CardArtEntry>();
 
@@ -119,6 +134,20 @@ namespace Fortuna.Game.Config
         [Tooltip("Ширина и длина наконечника в долях клетки.")]
         [Range(0.1f, 1f)] public float ArrowHeadSize = 0.4f;
 
+        [Header("UI: спрайты из Assets/Assets/UI (9-slice, тонируются цветом элемента)")]
+        [Tooltip("Подложка всех окон, плашек и кнопок (panel-000). Пусто — плоский цвет.")]
+        public Sprite UiPanel;
+        [Tooltip("Декоративная рамка поверх панели (panel-border-000). Пусто — без рамки.")]
+        public Sprite UiFrame;
+        [Tooltip("Разделитель внутри плашек (divider-000). Пусто — без разделителя.")]
+        public Sprite UiDivider;
+        [Tooltip("Цвет рамки поверх панели.")]
+        public Color UiFrameColor = new Color(0.35f, 0.22f, 0.12f, 1f);
+        [Tooltip("Во сколько раз крупнее рисуются спрайты UI (орнамент рамки). 1 — как в паке, 2 — заметно крупнее.")]
+        [Range(0.5f, 4f)] public float UiSpriteScale = 2f;
+        [Tooltip("Цвет рамки кнопок (золото по умолчанию): кнопки темнее плашек, рамка читается.")]
+        public Color UiButtonFrameColor = new Color(0.92f, 0.72f, 0.32f, 1f);
+
         [Header("Рука и кнопки")]
         public Color CardUnitColor = new Color(0.2f, 0.3f, 0.45f);
         public Color CardSpellColor = new Color(0.4f, 0.22f, 0.45f);
@@ -135,8 +164,8 @@ namespace Fortuna.Game.Config
         [Header("Стороны")]
         public Color LeftColor = new Color(0.25f, 0.55f, 1f);
         public Color RightColor = new Color(1f, 0.3f, 0.25f);
-        public string LeftName = "Игрок";
-        public string RightName = "Бот";
+        public string LeftName = "You";
+        public string RightName = "Devil";
 
         [Header("Анимации (общий скелет Kenney Mini Characters)")]
         public AnimationClip Idle;
@@ -147,6 +176,15 @@ namespace Fortuna.Game.Config
         [Header("Значки и всплывающие числа")]
         public Color AttackBadgeColor = new Color(1f, 0.85f, 0.2f);
         public Color HpBadgeColor = new Color(1f, 0.3f, 0.3f);
+        [Header("Вступление и меню (дьявол)")]
+        [Tooltip("3 кадра головы дьявола: рот чередует их, пока он говорит.")] public Sprite[] DevilFrames;
+        public Sprite VesselSprite;
+        public Sprite VesselBrokenSprite;
+        [Tooltip("Играет один раз в начале каждой строки монолога.")] public AudioClip DevilVoice;
+        [Range(0f, 1f)] public float DevilVoiceVolume = 0.8f;
+        public Color DialogueBoxColor = new Color(0.32f, 0.04f, 0.05f, 0.96f);
+        public Color DialogueTextColor = new Color(0.97f, 0.9f, 0.82f);
+
         [Header("Game feel (FIXES_v2 §7.5, только при включённом переключателе)")]
         [Min(0f)] public float KillPauseSeconds = 0.3f;
         [Min(0.5f)] public float StreakSeconds = 2.5f;
@@ -171,6 +209,12 @@ namespace Fortuna.Game.Config
         [Header("Аукцион: стол и карты")]
         public Color TableColor = new Color(0.2f, 0.12f, 0.07f);
         public Color TableFeltColor = new Color(0.13f, 0.08f, 0.05f);
+        [Tooltip("Текстура дерева столешницы (Assets/Assets/Wood). Пусто — однотонный TableColor.")]
+        public Texture2D TableTexture;
+        [Tooltip("Сколько метров стола занимает одно повторение текстуры.")]
+        [Min(0.5f)] public float TableTextureTile = 4f;
+        [Tooltip("На сколько стол длиннее по краям слева и справа (в метрах, суммарно).")]
+        [Min(0f)] public float TableExtraWidth = 8f;
         public Color PaperColor = new Color(0.85f, 0.72f, 0.5f);
         public Color PaperInkColor = new Color(0.2f, 0.11f, 0.05f);
         public Color CostBadgeColor = new Color(0.45f, 0.33f, 0.45f);
@@ -191,6 +235,12 @@ namespace Fortuna.Game.Config
         [Min(0.01f)] public float CardMoveSeconds = 0.45f;
         [Min(0.01f)] public float CoinFlySeconds = 0.3f;
         [Min(0f)] public float AuctionPauseSeconds = 0.35f;
+
+        [Header("Юниты: цвет стороны")]
+        [Tooltip("Насколько модель юнита окрашена в цвет стороны (синий/красный). 0 — цвета модели без изменений.")]
+        [Range(0f, 1f)] public float SideTintStrength = 0.4f;
+        [Tooltip("Слабое свечение модели цветом стороны, чтобы тёмные модели читались. 0 — выключено.")]
+        [Range(0f, 1f)] public float SideGlowStrength = 0.25f;
 
         public Color SideColor(PlayerId side) => side == PlayerId.Left ? LeftColor : RightColor;
         public string SideName(PlayerId side) => side == PlayerId.Left ? LeftName : RightName;

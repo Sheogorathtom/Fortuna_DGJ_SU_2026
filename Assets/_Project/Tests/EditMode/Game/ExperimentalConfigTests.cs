@@ -19,12 +19,12 @@ namespace Fortuna.Game.Tests
         }
 
         [Test]
-        public void ProjectConfig_IsClassic_AndAllOff()
+        public void ProjectConfig_IsExperimental_AndRulesChanged()
         {
             var config = Load();
-            Assert.AreEqual(MechanicsProfile.Classic, config.Profile, "После Setup активен Classic.");
-            Assert.IsFalse(config.ToExperimentalRules().AnyRuleChange);
-            Assert.IsFalse(config.ToMatchRules().Experimental.AnyRuleChange);
+            Assert.AreEqual(MechanicsProfile.Classic2, config.Profile, "Проектный профиль — Classic2 (основной).");
+            Assert.IsTrue(config.ToExperimentalRules().AnyRuleChange);
+            Assert.IsTrue(config.ToMatchRules().Experimental.AnyRuleChange);
         }
 
         [Test]

@@ -12,7 +12,19 @@ namespace Fortuna.Game.Util
     {
         public static Transform Tabletop(Transform parent, Vector3 center, Vector2 size, VisualConfig config)
         {
-            var table = MaterialFactory.Primitive(PrimitiveType.Cube, "Table", parent, MaterialFactory.Lit(config.TableColor));
+            size.x += config.TableExtraWidth;
+            Material material;
+            if (config.TableTexture != null)
+            {
+                // Своя копия материала: повторение зависит от размера этого стола. Матовый, как всё в ретро-виде.
+                material = new Material(MaterialFactory.LitTextured(config.TableTexture)) { name = "Table " + config.TableTexture.name };
+                float tile = Mathf.Max(0.5f, config.TableTextureTile);
+                material.SetTextureScale("_BaseMap", new Vector2(size.x / tile, size.y / tile));
+                material.SetFloat("_Smoothness", 0.05f);
+                material.SetFloat("_Metallic", 0f);
+            }
+            else material = MaterialFactory.Lit(config.TableColor);
+            var table = MaterialFactory.Primitive(PrimitiveType.Cube, "Table", parent, material);
             table.transform.localPosition = center + Vector3.down * 0.15f;
             table.transform.localScale = new Vector3(size.x, 0.3f, size.y);
 

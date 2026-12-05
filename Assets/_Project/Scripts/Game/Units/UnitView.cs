@@ -62,7 +62,10 @@ namespace Fortuna.Game.Units
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
                 model.transform.localScale = Vector3.one * (visual?.Scale ?? 1f);
-                if (visual != null) TableProps.Tint(model, visual.Tint(spawned.Owner));
+                // Сторона видна по цвету модели: синие — игрок, красные — бот (сила — SideTintStrength).
+                var sideTint = Color.Lerp(Color.white, config.SideColor(spawned.Owner), config.SideTintStrength);
+                TableProps.Tint(model, (visual != null ? visual.Tint(spawned.Owner) : Color.white) * sideTint);
+                GlowSide(model, config.SideColor(spawned.Owner) * config.SideGlowStrength);
                 _animator = model.AddComponent<UnitAnimator>();
                 _animator.Init();
                 _animator.Play(config.Idle, loop: true);
@@ -74,6 +77,20 @@ namespace Fortuna.Game.Units
             _ring = ring.GetComponent<Renderer>();
 
             CreateBadges(spawned.Attack, spawned.Hp);
+        }
+
+        /// <summary>Слабое свечение цвета стороны: тёмная текстура (синий игрок) иначе не окрашивается умножением.</summary>
+        private static void GlowSide(GameObject model, Color glow)
+        {
+            var block = new MaterialPropertyBlock();
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            {
+                foreach (var material in renderer.sharedMaterials)
+                    if (material != null && material.HasProperty("_EmissionColor")) material.EnableKeyword("_EMISSION");
+                renderer.GetPropertyBlock(block);
+                block.SetColor("_EmissionColor", glow);
+                renderer.SetPropertyBlock(block);
+            }
         }
 
         private void CreateBadges(int attack, int hp)
@@ -96,7 +113,7 @@ namespace Fortuna.Game.Units
             _stunText.color = _config.StunColor;
             _stunText.outlineWidth = 0.25f;
             _stunText.outlineColor = new Color32(0, 0, 0, 220);
-            _stunText.text = "СТАН";
+            _stunText.text = "STUN";
             _stunText.gameObject.SetActive(false);
         }
 

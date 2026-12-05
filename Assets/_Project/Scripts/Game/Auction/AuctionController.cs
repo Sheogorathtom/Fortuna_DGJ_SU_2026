@@ -9,6 +9,7 @@ using Fortuna.Core.Match;
 using Fortuna.Game.Config;
 using Fortuna.Game.Data;
 using Fortuna.Game.Presentation;
+using Fortuna.Game.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -39,6 +40,8 @@ namespace Fortuna.Game.Auction
         public AuctionTableView Table { get; private set; }
         public AuctionHud Hud { get; private set; }
         public bool Standalone => _standalone;
+        /// <summary>Звуки аукциона: события — через SoundPresenters, клики по кнопкам — из ввода.</summary>
+        public SoundPlayer Sound { get; private set; }
 
         /// <summary>Ввод заблокирован извне (переход между фазами): игрок и бот ждут.</summary>
         public bool Locked { get; set; }
@@ -59,6 +62,7 @@ namespace Fortuna.Game.Auction
             _config = config;
             _cameraRig = cameraRig;
             _standalone = false;
+            UiFactory.Use(visual);
         }
 
         private void Start()
@@ -70,6 +74,7 @@ namespace Fortuna.Game.Auction
                 enabled = false;
                 return;
             }
+            UiFactory.Use(_visualConfig); // отдельная сцена аукциона: спрайты UI задаём здесь
 
             var rules = _config != null ? _config.ToMatchRules() : new MatchRules();
             var match = new MatchEngine(rules, _seed == 0 ? (int?)null : _seed);
@@ -94,7 +99,8 @@ namespace Fortuna.Game.Auction
 
             Events = GetComponent<EventPlayer>();
             new AuctionPresenters(this, _visualConfig).Install(Events);
-            new SoundPresenters(new SoundPlayer(_visualConfig.Sounds, transform), _visualConfig.Sounds).Install(Events);
+            Sound = new SoundPlayer(_visualConfig.Sounds, transform);
+            new SoundPresenters(Sound, _visualConfig.Sounds).Install(Events);
             Initialized?.Invoke(this);
 
             Events.Enqueue(startEvents);

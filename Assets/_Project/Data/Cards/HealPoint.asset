@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HealPoint
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: heal-point
-  DisplayName: "\u0425\u0438\u043B: \u0442\u043E\u0447\u043A\u0430"
+  DisplayName: "Heal: point"
   ManaCost: 2
   Kind: 1
   MaxHp: 3

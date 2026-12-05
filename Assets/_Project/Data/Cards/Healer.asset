@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Healer
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: healer
-  DisplayName: "\u0425\u0438\u043B\u0435\u0440"
+  DisplayName: "Healer"
   ManaCost: 4
   Kind: 0
   MaxHp: 3

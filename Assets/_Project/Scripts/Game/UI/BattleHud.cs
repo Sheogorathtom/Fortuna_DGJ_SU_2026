@@ -75,7 +75,7 @@ namespace Fortuna.Game.UI
             var color = _config.SideColor(side);
             var plate = UiFactory.Panel($"{side} Plate", transform, anchor, anchor, offset, new Vector2(330, 214), _config.PaperColor);
             plate.raycastTarget = false;
-            var stripe = UiFactory.Panel("Stripe", plate.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(330, 8), color);
+            var stripe = UiFactory.Divider("Stripe", plate.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(330, 16), color);
             stripe.raycastTarget = false;
 
             var panel = new SidePanel
@@ -86,7 +86,7 @@ namespace Fortuna.Game.UI
                 Cards = PlateText(plate.transform, "Cards", -74, 26, false),
             };
             panel.Title.text = _config.SideName(side).ToUpperInvariant();
-            panel.Title.color = Color.Lerp(_config.PaperInkColor, color, 0.45f);
+            panel.Title.color = Color.Lerp(_config.PaperInkColor, color, 0.75f); // You — синий, Devil — красный
             panel.Hp.color = new Color(0.55f, 0.1f, 0.06f);
             panel.Mana.color = new Color(0.12f, 0.25f, 0.5f);
 
@@ -133,23 +133,24 @@ namespace Fortuna.Game.UI
         {
             if (_round == null)
             {
-                var plate = UiFactory.Panel("Round", transform, Vector2.zero, Vector2.zero, new Vector2(28, 24), new Vector2(280, 76), _config.PaperColor);
+                // Ширина как у кнопки Speed (300), текст по центру плашки с отступами.
+                var plate = UiFactory.Panel("Round", transform, Vector2.zero, Vector2.zero, new Vector2(28, 24), new Vector2(300, 90), _config.PaperColor);
                 plate.raycastTarget = false;
-                _round = UiFactory.FillText("Text", plate.transform, 24, TextAlignmentOptions.Center, 6f);
+                _round = UiFactory.FillText("Text", plate.transform, 22, TextAlignmentOptions.Center, 14f);
                 _round.color = _config.PaperInkColor;
                 _round.outlineWidth = 0f;
                 _round.enableAutoSizing = true;
-                _round.fontSizeMin = 14;
-                _round.fontSizeMax = 24;
+                _round.fontSizeMin = 12;
+                _round.fontSizeMax = 22;
             }
             _round.text = text;
         }
 
-        public void SetGeneralHp(PlayerId side, int hp) => _panels[side].Hp.text = $"Генерал  {hp} HP";
+        public void SetGeneralHp(PlayerId side, int hp) => _panels[side].Hp.text = $"{hp} HP";
 
         public void SetMana(PlayerId side, int mana, int maxMana)
         {
-            _panels[side].Mana.text = $"Мана  <b>{mana}</b> / {maxMana}";
+            _panels[side].Mana.text = $"Mana  <b>{mana}</b> / {maxMana}";
         }
 
         public void ChangeCards(PlayerId side, int handDelta)
@@ -160,7 +161,7 @@ namespace Fortuna.Game.UI
         }
 
         private static void RefreshCards(SidePanel panel) =>
-            panel.Cards.text = $"Карт в руке:  {panel.HandCount}";
+            panel.Cards.text = $"Cards in hand:  {panel.HandCount}";
 
         public void SetActiveSide(PlayerId side)
         {

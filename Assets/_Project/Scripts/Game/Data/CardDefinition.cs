@@ -18,7 +18,7 @@ namespace Fortuna.Game.Data
     {
         [Tooltip("Уникальный id. По нему VisualConfig подбирает модель юнита.")]
         public string Id = "new-card";
-        public string DisplayName = "Новая карта";
+        public string DisplayName = "New card";
         [Min(0)] public int ManaCost = 1;
         public CardKind Kind = CardKind.Unit;
 

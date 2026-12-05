@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Fortuna.Core;
@@ -6,6 +7,7 @@ using Fortuna.Core.Auction;
 using Fortuna.Core.Match;
 using Fortuna.Game.Config;
 using Fortuna.Game.Presentation;
+using Fortuna.Game.UI;
 using Fortuna.Game.Util;
 using UnityEngine;
 
@@ -54,9 +56,9 @@ namespace Fortuna.Game.Auction
             }
             Hud.SetActive(null);
             Hud.SetHint(e.Mode == AuctionMode.Restricted
-                ? "Ограниченный режим: сначала юниты, затем способности. Каждому 3 юнита и 4 способности."
-                : "Делайте ставки, чтобы получить карту. Побеждает наивысшая ставка.");
-            Hud.ShowStatus("Карты тасуются…");
+                ? "Limited mode: units first, then abilities. Each player gets 3 units and 4 abilities."
+                : "Place bids to get the card. The highest bid wins.");
+            Hud.ShowStatus("Shuffling cards…");
             Hud.SetBids(0, 0, false);
             yield return Table.Shuffle(e.DeckSize);
         }
@@ -65,10 +67,10 @@ namespace Fortuna.Game.Auction
         {
             Hud.SetBids(0, 0, false);
             bool hidden = e.IsSecret && _controller.Match.Auction.State.Scout != PlayerId.Left; // Разведка видит тайные лоты
-            string opener = e.Opener == PlayerId.Left ? "открываете вы" : "открывает бот";
-            string name = hidden ? "тайный лот — " + (_controller.Match.Rules.Battle.Cards.TryGet(e.CardId, out var d) && d.Kind == Fortuna.Core.Cards.CardKind.Unit ? "юнит" : "способность")
-                                 : $"«{CardName(e.CardId)}»" + (e.IsSecret ? " (тайный, видите вы)" : "");
-            Hud.ShowStatus($"Лот {e.LotNumber}: {name}, {opener}");
+            string opener = e.Opener == PlayerId.Left ? "you open" : "bot opens";
+            string name = hidden ? "secret lot — " + (_controller.Match.Rules.Battle.Cards.TryGet(e.CardId, out var d) && d.Kind == Fortuna.Core.Cards.CardKind.Unit ? "unit" : "ability")
+                                 : $"«{CardName(e.CardId)}»" + (e.IsSecret ? " (secret, you see it)" : "");
+            Hud.ShowStatus($"Lot {e.LotNumber}: {name}, {opener}");
             yield return Table.OpenLot(e.CardId, e.DeckRemaining, hidden);
         }
 
@@ -76,34 +78,34 @@ namespace Fortuna.Game.Auction
         {
             Hud.SetBids(e.Amount, e.Amount, false);
             Hud.SetActive(e.Player.Opponent());
-            Hud.ShowStatus($"{Who(e.Player)}: ставка {e.Amount}", _config.SideColor(e.Player));
+            Hud.ShowStatus($"{Who(e.Player)}: bid {e.Amount}", _config.SideColor(e.Player));
             FloatingText.Spawn($"{e.Amount}", _config.CardBackOrnamentColor, Table.CoinCenter(e.Player) + Vector3.up * 0.8f, _config.PopupSeconds);
             yield return new WaitForSeconds(_config.AuctionPauseSeconds);
         }
 
         private IEnumerator OnPass(BidPassed e)
         {
-            Hud.ShowStatus($"{Who(e.Player)}: пас", _config.SideColor(e.Player));
-            FloatingText.Spawn("Пас", _config.PaperColor, Table.CoinCenter(e.Player) + Vector3.up * 0.8f, _config.PopupSeconds);
+            Hud.ShowStatus($"{Who(e.Player)}: pass", _config.SideColor(e.Player));
+            FloatingText.Spawn("Pass", _config.PaperColor, Table.CoinCenter(e.Player) + Vector3.up * 0.8f, _config.PopupSeconds);
             yield return new WaitForSeconds(_config.AuctionPauseSeconds);
         }
 
         private IEnumerator OnAwarded(LotAwarded e)
         {
             string card = $"«{CardName(e.CardId)}»";
-            string to = e.Winner == PlayerId.Left ? "вам" : "боту";
+            string to = e.Winner == PlayerId.Left ? "you" : "bot";
             switch (e.Reason)
             {
-                case AwardReason.Bid: Hud.ShowStatus($"{card} — {to} за {e.Price}", _config.SideColor(e.Winner)); break;
-                case AwardReason.FreeTake: Hud.ShowStatus($"{card} — {to} бесплатно: у соперника нет монет", _config.SideColor(e.Winner)); break;
-                case AwardReason.PassedToMoneyless: Hud.ShowStatus($"{card} — {to} бесплатно после паса", _config.SideColor(e.Winner)); break;
-                case AwardReason.OpponentAtLimit: Hud.ShowStatus($"{card} — {to} бесплатно: у соперника лимит", _config.SideColor(e.Winner)); break;
-                default: Hud.ShowStatus($"{card} — {to} бесплатно: монет нет ни у кого", _config.SideColor(e.Winner)); break;
+                case AwardReason.Bid: Hud.ShowStatus($"{card} — {to} for {e.Price}", _config.SideColor(e.Winner)); break;
+                case AwardReason.FreeTake: Hud.ShowStatus($"{card} — {to} free: opponent has no coins", _config.SideColor(e.Winner)); break;
+                case AwardReason.PassedToMoneyless: Hud.ShowStatus($"{card} — {to} free after pass", _config.SideColor(e.Winner)); break;
+                case AwardReason.OpponentAtLimit: Hud.ShowStatus($"{card} — {to} free: opponent is at the limit", _config.SideColor(e.Winner)); break;
+                default: Hud.ShowStatus($"{card} — {to} free: nobody has coins", _config.SideColor(e.Winner)); break;
             }
 
             yield return Table.RevealLot(e.CardId);
             if (_controller.Match.Rules.Experimental.GameFeel)
-                FloatingText.Spawn("ПРОДАНО", _config.SideColor(e.Winner), Table.LotWorldPosition + Vector3.up * 1.2f, _config.PopupSeconds * 2.5f, 2.5f);
+                FloatingText.Spawn("SOLD", _config.SideColor(e.Winner), Table.LotWorldPosition + Vector3.up * 1.2f, _config.PopupSeconds * 2.5f, 2.5f);
             if (e.Price > 0) yield return Table.PayCoins(e.Winner, e.Price, Table.LotWorldPosition);
             Hud.SetCoins(e.Winner, e.CoinsAfter);
             yield return Table.AwardLot(e.Winner);
@@ -114,8 +116,8 @@ namespace Fortuna.Game.Auction
         private IEnumerator OnEnded(AuctionEnded e)
         {
             Hud.SetActive(null);
-            Hud.SetHint("Аукцион окончен: у каждого по 7 карт, остаток монет сгорает.");
-            if (e.LeftCoinsBurned + e.RightCoinsBurned > 0) Hud.ShowStatus("Остаток монет сгорает");
+            Hud.SetHint("Auction over: each player has 7 cards, leftover coins burn.");
+            if (e.LeftCoinsBurned + e.RightCoinsBurned > 0) Hud.ShowStatus("Leftover coins burn");
             if (e.LeftCoinsBurned > 0) Table.StartCoroutine(Table.PayCoins(PlayerId.Left, e.LeftCoinsBurned, Table.CoinCenter(PlayerId.Left) + Vector3.up * 1.5f));
             if (e.RightCoinsBurned > 0) yield return Table.PayCoins(PlayerId.Right, e.RightCoinsBurned, Table.CoinCenter(PlayerId.Right) + Vector3.up * 1.5f);
             else yield return new WaitForSeconds(_config.CoinFlySeconds + 0.3f);
@@ -127,27 +129,38 @@ namespace Fortuna.Game.Auction
         {
             yield return new WaitForSeconds(0.6f);
             var engine = _controller.Engine;
-            var text = new StringBuilder();
-            text.AppendLine("<size=48><b>Аукцион окончен</b></size>\n");
-            foreach (var side in new[] { PlayerId.Left, PlayerId.Right })
-            {
-                var names = engine.CardsOf(side).Select(CardName);
-                text.AppendLine($"<b>{_config.SideName(side)}</b>: {string.Join(", ", names)}\n");
-            }
+            var left = Column(engine.CardsOf(PlayerId.Left), PlayerId.Left);
+            var right = Column(engine.CardsOf(PlayerId.Right), PlayerId.Right);
             if (_controller.Standalone)
-            {
-                text.AppendLine("<size=26>Отдельная сцена аукциона: бой — в сцене матча (Match.unity).</size>");
-                Hud.ShowSummary(text.ToString(), "Новый аукцион");
-            }
+                Hud.ShowSummary("Auction over", left, right, "Standalone auction scene: battle is in the match scene (Match.unity).", "New auction");
             else
+                Hud.ShowSummary("Auction over", left, right, "Leftover coins burned. Next — battle with these cards.", "To battle");
+        }
+
+        /// <summary>Столбец итога: заголовок стороны и каждая карта с ценой и характеристиками.</summary>
+        private string Column(IEnumerable<string> cardIds, PlayerId side)
+        {
+            var ids = cardIds.ToList();
+            var text = new StringBuilder();
+            text.AppendLine($"<b>{_config.SideName(side)}</b>  <size=18>({ids.Count} cards)</size>");
+            foreach (var id in ids)
             {
-                text.AppendLine("<size=26>Остаток монет сгорел. Дальше — бой этими картами.</size>");
-                Hud.ShowSummary(text.ToString(), "К бою");
+                if (!_controller.Catalog.TryGet(id, out var card))
+                {
+                    text.AppendLine(id);
+                    continue;
+                }
+                // Одна строка на карту: название, стоимость и короткие характеристики (умещается в столбец).
+                var info = card.Kind == Fortuna.Core.Cards.CardKind.Unit
+                    ? CardText.Stats(card)
+                    : $"{CardText.EffectCode(card)} {CardText.MainNumber(card)} {CardText.AreaCode(card)}";
+                text.AppendLine($"<b>{card.DisplayName}</b>  <size=18>{card.ManaCost} mana · {info}</size>");
             }
+            return text.ToString();
         }
 
         private string CardName(string id) => _controller.Catalog.TryGet(id, out var card) ? card.DisplayName : id;
 
-        private string Who(PlayerId side) => side == PlayerId.Left ? "Вы" : "Бот";
+        private string Who(PlayerId side) => side == PlayerId.Left ? "You" : "Devil";
     }
 }

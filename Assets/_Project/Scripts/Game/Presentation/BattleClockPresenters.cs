@@ -22,16 +22,15 @@ namespace Fortuna.Game.Presentation
 
         private IEnumerator OnWarning(ShrinkWarning e)
         {
-            _ctx.Board.ShowShrinkWarning(e.LeftColumn, e.RightColumn);
-            const string text = "Крайние колонки исчезнут в конце раунда";
-            _ctx.Hud.Log(text);
-            yield return _ctx.Hud.ShowBanner(text, _ctx.Config.ShrinkWarningColor + new Color(0f, 0.25f, 0.25f, 0.55f), _ctx.Config.BannerSeconds);
+            // Без красной подсветки и без баннера: предупреждение только в журнале (Hud.Log).
+            _ctx.Hud.Log("The outer columns will vanish at the end of the round");
+            yield break;
         }
 
         private IEnumerator OnShrunk(BoardShrunk e)
         {
             _ctx.Board.ApplyShrink(e.MinCol, e.MaxCol);
-            _ctx.Hud.Log("Поле сузилось");
+            _ctx.Hud.Log("The board shrank");
             yield return new WaitForSeconds(_ctx.Config.HitSeconds);
         }
 
@@ -44,9 +43,9 @@ namespace Fortuna.Game.Presentation
 
         private IEnumerator OnStorm(StormHit e)
         {
-            var text = $"Буря: оба генерала −{e.Damage}";
-            _ctx.Hud.Log(text);
-            yield return _ctx.Hud.ShowBanner(text, new Color(0.75f, 0.55f, 1f), _ctx.Config.BannerSeconds);
+            // Без баннера: удар Бури только в журнале (урон генералов виден на доске).
+            _ctx.Hud.Log($"Storm: both generals −{e.Damage}");
+            yield break;
         }
     }
 }

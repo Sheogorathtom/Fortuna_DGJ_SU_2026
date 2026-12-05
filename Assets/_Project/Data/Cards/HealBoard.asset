@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HealBoard
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: heal-board
-  DisplayName: "\u0425\u0438\u043B: \u0432\u0441\u0451 \u043F\u043E\u043B\u0435"
+  DisplayName: "Heal: whole board"
   ManaCost: 4
   Kind: 1
   MaxHp: 3

@@ -154,12 +154,10 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void Perks_ScoutingOffered_WhenSecretLotsOn()
+        public void Perks_Scouting_NeverOffered()
         {
-            bool seen = false;
-            for (int seed = 1; seed <= 12 && !seen; seed++)
-                seen = ToPerkChoice(PerksOn(secret: true), seed).State.PerkOptions.Contains(PerkId.Scouting);
-            Assert.IsTrue(seen, "С тайными лотами Разведка попадает в выбор.");
+            for (int seed = 1; seed <= 12; seed++)
+                Assert.IsFalse(ToPerkChoice(PerksOn(secret: true), seed).State.PerkOptions.Contains(PerkId.Scouting), "Разведка убрана из пула перков.");
         }
 
         [Test]

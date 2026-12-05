@@ -32,7 +32,7 @@ namespace Fortuna.Game.Tests
             Assert.IsTrue(report.Changed);
             var config = AssetDatabase.LoadAssetAtPath<MatchConfig>(Temp + "/MatchConfig.asset");
             Assert.IsNotNull(config);
-            Assert.AreEqual(MechanicsProfile.Classic, config.Profile);
+            Assert.AreEqual(MechanicsProfile.Classic2, config.Profile);
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Game.Config.VisualConfig>(Temp + "/VisualConfig.asset"));
             Assert.AreEqual(CardIds.Units.Count, config.Units.Count);
             Assert.AreEqual(CardIds.Abilities.Count, config.AbilityPool.Abilities.Count);
@@ -118,7 +118,7 @@ namespace Fortuna.Game.Tests
 
             config = AssetDatabase.LoadAssetAtPath<MatchConfig>(Temp + "/MatchConfig.asset");
             Assert.AreEqual(20, config.StartingCoins);
-            Assert.AreEqual(MechanicsProfile.Classic, config.Profile);
+            Assert.AreEqual(MechanicsProfile.Classic2, config.Profile);
             Assert.AreEqual(5, AssetDatabase.LoadAssetAtPath<CardDefinition>(Temp + "/Cards/Mage.asset").ManaCost);
             Assert.AreEqual(CardIds.Units.Count, config.Units.Count);
             Assert.IsNotNull(config.AbilityPool);

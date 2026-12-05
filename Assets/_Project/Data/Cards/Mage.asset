@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mage
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: mage
-  DisplayName: "\u041C\u0430\u0433"
+  DisplayName: "Mage"
   ManaCost: 5
   Kind: 0
   MaxHp: 1

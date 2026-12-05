@@ -44,7 +44,7 @@ namespace Fortuna.Core.Tests
         }
 
         [Test]
-        public void StunnedUnit_StillCountersAttack()
+        public void StunnedUnit_DoesNotCounterAttack()
         {
             var engine = Setup();
             var mine = engine.Spawn(PlayerId.Left, 4, 2);
@@ -54,7 +54,7 @@ namespace Fortuna.Core.Tests
             var result = engine.Attack(mine, enemy);
 
             result.AssertAccepted();
-            Assert.IsTrue(result.Events.OfType<UnitDamaged>().Any(e => e.UnitId == mine.Id && e.Amount == 4), "Оглушённый отвечает.");
+            Assert.IsFalse(result.Events.OfType<UnitDamaged>().Any(e => e.UnitId == mine.Id), "Оглушённый не контратакует.");
         }
 
         [Test]

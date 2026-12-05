@@ -18,7 +18,7 @@ namespace Fortuna.Game.UI
 
         public static GameOverPanel Create(Transform canvas, VisualConfig config)
         {
-            var overlay = UiFactory.Panel("GameOver", canvas, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
+            var overlay = UiFactory.Overlay("GameOver", canvas, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
             var rect = overlay.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -44,7 +44,7 @@ namespace Fortuna.Game.UI
             _subtitle.outlineWidth = 0f;
 
             var restart = UiFactory.Button("Restart", transform, center, center, new Vector2(0, -110), new Vector2(320, 96),
-                _config.EndTurnColor, "Заново", 44);
+                _config.EndTurnColor, "Again", 44);
             var label = restart.GetComponentInChildren<TextMeshProUGUI>();
             label.color = _config.PaperInkColor;
             label.outlineWidth = 0f;
@@ -56,20 +56,20 @@ namespace Fortuna.Game.UI
         {
             if (winner == null)
             {
-                _title.text = "Ничья";
+                _title.text = "Draw";
                 _title.color = _config.PaperInkColor;
             }
             else if (winner == playerSide)
             {
-                _title.text = "Победа!";
+                _title.text = "Victory!";
                 _title.color = Color.Lerp(_config.PaperInkColor, _config.SideColor(playerSide), 0.6f);
             }
             else
             {
-                _title.text = "Поражение";
+                _title.text = "Defeat";
                 _title.color = Color.Lerp(_config.PaperInkColor, _config.SideColor(winner.Value), 0.6f);
             }
-            _subtitle.text = $"Партия длилась {turnNumber} ход(ов)";
+            _subtitle.text = $"Match lasted {turnNumber} turn(s)";
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
         }

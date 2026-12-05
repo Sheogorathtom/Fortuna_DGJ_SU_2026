@@ -47,33 +47,33 @@ namespace Fortuna.Core.Cards
 
         public static CardCatalog CreateCatalog() => new CardCatalog(new[]
         {
-            CardData.CreateUnit(CardIds.Minion, "Миньон", manaCost: 3,
+            CardData.CreateUnit(CardIds.Minion, "Minion", manaCost: 3,
                 new UnitStats(CardIds.Minion, maxHp: 3, attack: 4, moveRange: 2)),
 
-            CardData.CreateUnit(CardIds.Healer, "Хилер", manaCost: 4,
+            CardData.CreateUnit(CardIds.Healer, "Healer", manaCost: 4,
                 new UnitStats(CardIds.Healer, maxHp: 3, attack: 2, moveRange: 2),
                 TargetRequirement.FriendlyUnit, new PointShape(),
                 new HealEffect(2)),
 
-            CardData.CreateUnit(CardIds.Mage, "Маг", manaCost: 5,
+            CardData.CreateUnit(CardIds.Mage, "Mage", manaCost: 5,
                 new UnitStats(CardIds.Mage, maxHp: 1, attack: 4, moveRange: 2),
                 TargetRequirement.None, new CrossShape(),
                 new SummonEffect(MageMinionStats, actsImmediately: true)),
 
-            CardData.CreateSpell(CardIds.FireballPoint, "Фаербол: точка", 2, TargetRequirement.AnyCell, new PointShape(), new DamageEffect(3)),
-            CardData.CreateSpell(CardIds.FireballColumn, "Фаербол: вертикаль", 3, TargetRequirement.AnyCell, new ColumnShape(), new DamageEffect(2)),
-            CardData.CreateSpell(CardIds.FireballSquare, "Фаербол: 3×3", 4, TargetRequirement.AnyCell, new SquareShape(1), new DamageEffect(2)),
+            CardData.CreateSpell(CardIds.FireballPoint, "Fireball: point", 2, TargetRequirement.AnyCell, new PointShape(), new DamageEffect(3)),
+            CardData.CreateSpell(CardIds.FireballColumn, "Fireball: column", 3, TargetRequirement.AnyCell, new ColumnShape(), new DamageEffect(2)),
+            CardData.CreateSpell(CardIds.FireballSquare, "Fireball: 3x3", 4, TargetRequirement.AnyCell, new SquareShape(1), new DamageEffect(2)),
 
-            CardData.CreateSpell(CardIds.HealPoint, "Хил: точка", 2, TargetRequirement.AnyCell, new PointShape(), new HealEffect(3)),
-            CardData.CreateSpell(CardIds.HealDiagonal, "Хил: диагональ", 3, TargetRequirement.AnyCell, new DiagonalShape(), new HealEffect(2)),
-            CardData.CreateSpell(CardIds.HealBoard, "Хил: всё поле", 4, TargetRequirement.None, new WholeBoardShape(), new HealEffect(1)),
+            CardData.CreateSpell(CardIds.HealPoint, "Heal: point", 2, TargetRequirement.AnyCell, new PointShape(), new HealEffect(3)),
+            CardData.CreateSpell(CardIds.HealDiagonal, "Heal: diagonal", 3, TargetRequirement.AnyCell, new DiagonalShape(), new HealEffect(2)),
+            CardData.CreateSpell(CardIds.HealBoard, "Heal: whole board", 4, TargetRequirement.None, new WholeBoardShape(), new HealEffect(1)),
 
-            CardData.CreateSpell(CardIds.StunPoint, "Стан: точка", 2, TargetRequirement.AnyCell, new PointShape(), new StunEffect(1)),
-            CardData.CreateSpell(CardIds.StunRow, "Стан: горизонталь", 3, TargetRequirement.AnyCell, new RowShape(), new StunEffect(1)),
-            CardData.CreateSpell(CardIds.StunSquare, "Стан: 3×3", 4, TargetRequirement.AnyCell, new SquareShape(1), new StunEffect(1)),
+            CardData.CreateSpell(CardIds.StunPoint, "Stun: point", 2, TargetRequirement.AnyCell, new PointShape(), new StunEffect(1)),
+            CardData.CreateSpell(CardIds.StunRow, "Stun: row", 3, TargetRequirement.AnyCell, new RowShape(), new StunEffect(1)),
+            CardData.CreateSpell(CardIds.StunSquare, "Stun: 3x3", 4, TargetRequirement.AnyCell, new SquareShape(1), new StunEffect(1)),
 
-            CardData.CreateSpell(CardIds.BuffAttack2, "Баф: +2 атаки", 2, TargetRequirement.NonGeneralUnit, new PointShape(), new AttackBuffEffect(2)),
-            CardData.CreateSpell(CardIds.BuffAttack3, "Баф: +3 атаки", 3, TargetRequirement.NonGeneralUnit, new PointShape(), new AttackBuffEffect(3)),
+            CardData.CreateSpell(CardIds.BuffAttack2, "Buff: +2 attack", 2, TargetRequirement.NonGeneralUnit, new PointShape(), new AttackBuffEffect(2)),
+            CardData.CreateSpell(CardIds.BuffAttack3, "Buff: +3 attack", 3, TargetRequirement.NonGeneralUnit, new PointShape(), new AttackBuffEffect(3)),
         });
 
         /// <summary>Пример руки из 7 карт (3 юнита + 4 способности) для тестов и отладки, пока руки не приходят из аукциона.</summary>

@@ -43,7 +43,7 @@ namespace Fortuna.Game.Presentation
             if (view == null) yield break;
 
             view.SetStunned(true);
-            FloatingText.Spawn("Стан", _ctx.Config.StunColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
+            FloatingText.Spawn("Stun", _ctx.Config.StunColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
             yield return new WaitForSeconds(_ctx.Config.HitSeconds);
         }
 
@@ -100,7 +100,7 @@ namespace Fortuna.Game.Presentation
             if (view == null) yield break;
 
             view.SetAttack(e.AttackAfter);
-            FloatingText.Spawn($"+{e.Delta} АТК", _ctx.Config.AttackBadgeColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
+            FloatingText.Spawn($"+{e.Delta} ATK", _ctx.Config.AttackBadgeColor, view.transform.position + Vector3.up * 1f, _ctx.Config.PopupSeconds);
             yield return new WaitForSeconds(_ctx.Config.HitSeconds);
         }
 

@@ -15,16 +15,33 @@ MonoBehaviour:
   EffectsVolume: 0.8
   MusicVolume: 0.35
   Mute: 0
-  Music: {fileID: 0}
+  Music: {fileID: 8300000, guid: 185fdd8a352f9e54da2a69852734e3ce, type: 3}
+  UiHover:
+  - {fileID: 8300000, guid: bc2742fb425a3d0428625b5986664a0b, type: 3}
+  - {fileID: 8300000, guid: 192486c748b3cf240afceb2cb8cce520, type: 3}
+  - {fileID: 8300000, guid: 51105f229d498084eb21a5dcb208af10, type: 3}
+  UiClick:
+  - {fileID: 8300000, guid: 28a50c39abf54e44586158c07416d9af, type: 3}
+  - {fileID: 8300000, guid: bf5b83464cdde2243b97d66e9a94c293, type: 3}
+  - {fileID: 8300000, guid: 3bbbbf17b39bdc6459f1b9bd5b199e5d, type: 3}
+  PanelOpen:
+  - {fileID: 8300000, guid: f0ee1cd1aa2ec3345977175b70231cda, type: 3}
+  PanelClose:
+  - {fileID: 8300000, guid: d24f9d8a5ce82254ca1c87bebbb19cf4, type: 3}
+  CardPreview:
+  - {fileID: 8300000, guid: dd72df7c7bcb4f447b645e7793734f4f, type: 3}
+  - {fileID: 8300000, guid: 806e8048564ae3f47927c13d959fa6b0, type: 3}
+  - {fileID: 8300000, guid: 47ae373ba217d1d4e96900bb76cb875d, type: 3}
   Bid:
-  - {fileID: 8300000, guid: d0bd04c7966df10439be77d1e71749fb, type: 3}
-  - {fileID: 8300000, guid: fd5ba89165c78ce4aba2aecc1a8c175b, type: 3}
-  - {fileID: 8300000, guid: 6c3d2cec561e5ae41a0bbbf0fcf55c28, type: 3}
+  - {fileID: 8300000, guid: 0cb8853331c55b642a76555db8f7e612, type: 3}
+  BidAdd:
+  - {fileID: 8300000, guid: f61b7713966f059469573bda59ade507, type: 3}
   Pass:
-  - {fileID: 8300000, guid: 67286ee45d7466d439b7a304e6e36414, type: 3}
-  - {fileID: 8300000, guid: 0c82ebda3bb07e4458a57b37bd09a1d1, type: 3}
-  - {fileID: 8300000, guid: fa8727c1cb56a9445b06185c37433f44, type: 3}
-  - {fileID: 8300000, guid: 8be82fe88865c1148acfb1c3711d86ea, type: 3}
+  - {fileID: 8300000, guid: e097077ea3190644a972926cfb897641, type: 3}
+  Shuffle:
+  - {fileID: 8300000, guid: 62cd2f1670370c34b9f1f0b3d3b967d0, type: 3}
+  ShuffleLayer:
+  - {fileID: 8300000, guid: 1dbfa283da747de49b5212ba38738b72, type: 3}
   Buy:
   - {fileID: 8300000, guid: 5e3e2927fd35aef469d5c1445ef9e634, type: 3}
   - {fileID: 8300000, guid: e40eee99f2fba6b478f180f25b934555, type: 3}
@@ -48,44 +65,53 @@ MonoBehaviour:
   Spell:
   - {fileID: 8300000, guid: 500c85224242f6a45833d2aa3a66fe3d, type: 3}
   - {fileID: 8300000, guid: 1a6986d8f3ed3a045915cb5bcf24307b, type: 3}
+  CardPick:
+  - {fileID: 8300000, guid: 8198a4702b7d6a846a2193d581b9411b, type: 3}
+  TurnStart:
+  - {fileID: 8300000, guid: 453d3e1e2e4cc6d4293609e9aeaa2b17, type: 3}
+  Buff:
+  - {fileID: 8300000, guid: 941365b8e8a7c984db6e10b050db08ba, type: 3}
+  - {fileID: 8300000, guid: 048a1a7b8e54a464b830ea4ca648efb1, type: 3}
+  ShrinkWarn:
+  - {fileID: 8300000, guid: d373ab84af9e7e24099ea28359b63797, type: 3}
+  - {fileID: 8300000, guid: 30f062c3f5c0c334ba57f4f8ed4ead33, type: 3}
+  - {fileID: 8300000, guid: de34b225df72e5c4c9b4d99d461cedb8, type: 3}
+  BoardShrink:
+  - {fileID: 8300000, guid: 25bea44d7843b7c45a418f8950b5cde6, type: 3}
+  - {fileID: 8300000, guid: d8eb704c02b899c47bc8ccc33c3104ce, type: 3}
+  - {fileID: 8300000, guid: 24043949b3316a64496a047165f0dd8a, type: 3}
   Step:
-  - {fileID: 8300000, guid: 4e36673c68627ea458c663a43e47a13c, type: 3}
-  - {fileID: 8300000, guid: d30a95baa7e6002409c8c3599d3f1c11, type: 3}
-  - {fileID: 8300000, guid: 1f16d7b6052b7d7428f84b60151cec17, type: 3}
-  - {fileID: 8300000, guid: cc68da839ed77f440ae37dcc58d5e3e3, type: 3}
-  - {fileID: 8300000, guid: 66fafe55ad3c3f14897cacaf36381ad4, type: 3}
-  - {fileID: 8300000, guid: 2b74d3f20bfa86e458d98d406135be29, type: 3}
-  - {fileID: 8300000, guid: 037ee65001e3c2c4e95e736ad07aab43, type: 3}
-  - {fileID: 8300000, guid: 5ba4058aef540924c9e5153bc171c588, type: 3}
-  - {fileID: 8300000, guid: 7ba4bc615ebfdc145aa6c137349602f0, type: 3}
-  - {fileID: 8300000, guid: e184a5cb93dc64d40b32d350cfd16045, type: 3}
+  - {fileID: 8300000, guid: a9b803da4776c8846a2a7af996e17f6a, type: 3}
+  GeneralStepShort:
+  - {fileID: 8300000, guid: 1254ef53b4e3a75448caeb0de91ce5b9, type: 3}
+  GeneralStepLong:
+  - {fileID: 8300000, guid: a245c2cb511b7e8438ad78902f704ec1, type: 3}
+  Spawn:
+  - {fileID: 8300000, guid: ead0a9bb61032a14abf24960794f6fbb, type: 3}
+  SpellImpact:
+  - {fileID: 8300000, guid: 1040f936fa552484eab096bbc927d27c, type: 3}
   Attack:
   - {fileID: 8300000, guid: 783fe55d097e42f489b029f2268265e4, type: 3}
   - {fileID: 8300000, guid: 17134003922df0142909177b95f6207f, type: 3}
   - {fileID: 8300000, guid: dfc947d13eb84824083bd0f7f93a1f25, type: 3}
   Hit:
-  - {fileID: 8300000, guid: 259838bba98d6ff4080277af10523f91, type: 3}
-  - {fileID: 8300000, guid: b6afb2e4bce5f7942a49e8342e4375eb, type: 3}
-  - {fileID: 8300000, guid: 84b2cd395e600a042b7a29d979194cff, type: 3}
+  - {fileID: 8300000, guid: 0f32726142bc9684894bfd8a04ac37ad, type: 3}
   Death:
   - {fileID: 8300000, guid: 9c0b5bd4ba1573e4ba65ac4e3e929f26, type: 3}
   Heal:
-  - {fileID: 8300000, guid: 6053cf3581767f14cbe8b533687d3cd5, type: 3}
-  - {fileID: 8300000, guid: 2bd0dc98c18c746469366593e4021907, type: 3}
+  - {fileID: 8300000, guid: 6a616b3f65055c443b8bbd9a49d8ed73, type: 3}
   Stun:
-  - {fileID: 8300000, guid: e157329c12ac45546808cb0003a1bc85, type: 3}
+  - {fileID: 8300000, guid: c014395a2cc0f274780c9d98df97994e, type: 3}
   IncubatorBreak:
-  - {fileID: 8300000, guid: d373ab84af9e7e24099ea28359b63797, type: 3}
-  - {fileID: 8300000, guid: 30f062c3f5c0c334ba57f4f8ed4ead33, type: 3}
-  - {fileID: 8300000, guid: de34b225df72e5c4c9b4d99d461cedb8, type: 3}
+  - {fileID: 8300000, guid: ad8d028227c8bcf438d8b75db78ea1de, type: 3}
   RoundWin:
-  - {fileID: 8300000, guid: 4a80fcb219466514582246af5da3a409, type: 3}
-  - {fileID: 8300000, guid: e6e73e3b401ec5f44bce79b960da334f, type: 3}
+  - {fileID: 8300000, guid: 6b2be82a14db496438d580937826adf8, type: 3}
+  - {fileID: 8300000, guid: 95b2c4ef87487a9418ee07e46bfac177, type: 3}
   RoundLose:
   - {fileID: 8300000, guid: 78ddf45458a73e2469c1ad9655a54c9b, type: 3}
   - {fileID: 8300000, guid: b38fab4d4c494a245a8c60cb367e6679, type: 3}
   MatchWin:
-  - {fileID: 8300000, guid: f0ee1cd1aa2ec3345977175b70231cda, type: 3}
+  - {fileID: 8300000, guid: a623cddc69506c041beff2f864a2a214, type: 3}
   MatchLose:
   - {fileID: 8300000, guid: 59ca6d4c8ecb90141bad3e10abf7bdea, type: 3}
   - {fileID: 8300000, guid: 47c0f90386d53dc499a20d61750ce3a7, type: 3}

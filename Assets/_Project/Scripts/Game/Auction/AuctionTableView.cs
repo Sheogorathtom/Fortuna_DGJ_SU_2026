@@ -83,8 +83,8 @@ namespace Fortuna.Game.Auction
         public void UpdateLabel(PlayerId side)
         {
             var area = _sides[side];
-            string who = side == PlayerId.Left ? "игрока" : "бота";
-            area.Label.text = $"Карты {who} ({area.Cards.Count})";
+            string who = side == PlayerId.Left ? "Your" : "Devil's";
+            area.Label.text = $"{who} cards ({area.Cards.Count})";
         }
 
         // ---------- Монеты ----------
@@ -228,7 +228,7 @@ namespace Fortuna.Game.Auction
             UpdateLabel(winner);
         }
 
-        private void SetDeckCount(int count) => _deckCounter.text = $"Колода: {count}";
+        private void SetDeckCount(int count) => _deckCounter.text = $"Deck: {count}";
 
         private Vector3 DeckSlot(int index) => transform.TransformPoint(DeckPosition + Vector3.up * (0.025f * index * DeckScale));
 

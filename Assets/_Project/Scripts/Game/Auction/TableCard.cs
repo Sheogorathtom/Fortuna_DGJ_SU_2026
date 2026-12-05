@@ -3,6 +3,7 @@ using System.Linq;
 using Fortuna.Core;
 using Fortuna.Core.Cards;
 using Fortuna.Core.Effects;
+using Fortuna.Core.Shapes;
 using Fortuna.Game.Config;
 using Fortuna.Game.UI;
 using Fortuna.Game.Units;
@@ -41,12 +42,20 @@ namespace Fortuna.Game.Auction
             back.SetParent(root.transform, false);
             back.localPosition = Vector3.down * (Thickness * 0.5f + 0.001f);
             back.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            Quad(back, "Fill", Vector2.zero, Size * 0.94f, config.CardBackColor);
-            Quad(back, "Frame", Vector2.zero, Size * 0.8f, config.CardBackOrnamentColor, 0.0005f);
-            Quad(back, "Inner", Vector2.zero, Size * 0.76f, config.CardBackColor, 0.001f);
-            var eye = Quad(back, "Eye", Vector2.zero, new Vector2(0.36f, 0.36f), config.CardBackOrnamentColor, 0.0015f);
-            eye.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            Quad(back, "Pupil", Vector2.zero, new Vector2(0.14f, 0.14f), config.CardBackColor, 0.002f);
+            // Рубашка колоды — картинка из Card_Back (правая половина текстуры). Нет материала — старый рисунок.
+            if (config.CardBackMaterial != null)
+            {
+                ArtBack(back, config.CardBackMaterial, config);
+            }
+            else
+            {
+                Quad(back, "Fill", Vector2.zero, Size * 0.94f, config.CardBackColor);
+                Quad(back, "Frame", Vector2.zero, Size * 0.8f, config.CardBackOrnamentColor, 0.0005f);
+                Quad(back, "Inner", Vector2.zero, Size * 0.76f, config.CardBackColor, 0.001f);
+                var eye = Quad(back, "Eye", Vector2.zero, new Vector2(0.36f, 0.36f), config.CardBackOrnamentColor, 0.0015f);
+                eye.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                Quad(back, "Pupil", Vector2.zero, new Vector2(0.14f, 0.14f), config.CardBackColor, 0.002f);
+            }
 
             card.SetFaceUp(false);
             return card;
@@ -65,26 +74,74 @@ namespace Fortuna.Game.Auction
 
             var ink = config.PaperInkColor;
             var material = config.MaterialFor(card.Id);
-            if (material != null) ArtFace(front, material);
+            if (material != null)
+            {
+                // Карта с картинкой: картинка уже содержит рамки, текст — только в них (короткие English-сокращения и числа).
+                ArtFace(front, material);
+                ArtLabels(front, card, config);
+            }
             else
             {
                 Quad(front, "Frame", Vector2.zero, Size * 0.92f, ink * 0.6f + config.PaperColor * 0.4f);
                 Quad(front, "Paper", Vector2.zero, Size * 0.88f, config.PaperColor, 0.0005f);
+
+                Quad(front, "CostBadge", new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), config.CostBadgeColor, 0.001f);
+                Text(front, "Cost", card.ManaCost.ToString(), new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), 2.2f, Color.white, true);
+                Text(front, "Name", card.DisplayName, new Vector2(0.09f, 0.56f), new Vector2(0.68f, 0.2f), 1.5f, ink, true, 0.8f);
+
+                Text(front, "Description", CardText.Describe(card), new Vector2(0f, -0.33f), new Vector2(0.84f, 0.28f), 1.3f, ink, false, 0.6f);
+                Text(front, "Stats", card.Kind == CardKind.Unit ? $"ATK {card.UnitStats.Attack}  |  HP {card.UnitStats.MaxHp}" : "Ability",
+                    new Vector2(0f, -0.56f), new Vector2(0.84f, 0.16f), 1.3f, ink, true, 0.7f);
+
+                if (card.Kind == CardKind.Unit) CreateModel(card, config);
+                else CreateAreaDiagram(front, card, config);
             }
 
-            Quad(front, "CostBadge", new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), config.CostBadgeColor, 0.001f);
-            Text(front, "Cost", card.ManaCost.ToString(), new Vector2(-0.36f, 0.56f), new Vector2(0.26f, 0.26f), 2.2f, Color.white, true);
-            Text(front, "Name", card.DisplayName, new Vector2(0.09f, 0.56f), new Vector2(0.68f, 0.2f), 1.5f, ink, true, 0.8f);
-
-            Text(front, "Description", CardText.Describe(card), new Vector2(0f, -0.33f), new Vector2(0.84f, 0.28f), 1.3f, ink, false, 0.6f);
-            Text(front, "Stats", card.Kind == CardKind.Unit ? $"АТК {card.UnitStats.Attack}  |  HP {card.UnitStats.MaxHp}" : "Способность",
-                new Vector2(0f, -0.56f), new Vector2(0.84f, 0.16f), 1.3f, ink, true, 0.7f);
-
-            // Карта с картинкой — без анимированной модели: картинка и есть иллюстрация.
-            if (card.Kind == CardKind.Unit && material == null) CreateModel(card, config);
-            else if (card.Kind != CardKind.Unit) CreateAreaDiagram(front, card, config);
+            if (material != null) ArtBack(transform.Find("Back"), material, config);
 
             SetFaceUp(_faceUp);
+        }
+
+        /// <summary>
+        /// Надписи на картинке. Координаты — по рамкам на 1750×1277 (левая половина, лицо карты):
+        /// верхний левый — стоимость; у юнита снизу слева ATK, снизу справа HP; у способности нижняя панель — эффект и область.
+        /// </summary>
+        private static void ArtLabels(Transform front, CardData card, VisualConfig config)
+        {
+            var ink = config.CardInkColor;
+            var font = config.CardFont;
+            // Размер задан явно (без автоподгонки) и без переноса строк: короткие надписи не режутся и не схлопываются.
+            ArtLabel(front, "Cost", card.ManaCost.ToString(), new Vector2(-0.325f, 0.537f), new Vector2(0.2f, 0.2f), 1.4f, ink, font);
+            if (card.Kind == CardKind.Unit)
+            {
+                ArtLabel(front, "Attack", "ATK " + card.UnitStats.Attack, new Vector2(-0.30f, -0.486f), new Vector2(0.22f, 0.16f), 1f, ink, font);
+                ArtLabel(front, "Health", "HP " + card.UnitStats.MaxHp, new Vector2(0.31f, -0.486f), new Vector2(0.22f, 0.16f), 1f, ink, font);
+            }
+            else
+            {
+                string top = (CardText.EffectCode(card) + " " + CardText.MainNumber(card)).Trim();
+                ArtLabel(front, "Effect", top + "\n" + CardText.AreaCode(card), new Vector2(0f, -0.454f), new Vector2(0.8f, 0.22f), 0.9f, ink, font);
+            }
+        }
+
+        private static void ArtLabel(Transform front, string name, string value, Vector2 position, Vector2 size, float fontSize, Color ink, TMP_FontAsset font)
+        {
+            var text = Text(front, name, value, position, size, fontSize, ink, true, font: font);
+            text.enableAutoSizing = false;
+            text.fontSize = fontSize;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        /// <summary>Рубашка с картинкой: тот же материал, но правая половина текстуры (смещение из VisualConfig).</summary>
+        private static void ArtBack(Transform back, Material material, VisualConfig config)
+        {
+            if (back == null) return;
+            for (int i = back.childCount - 1; i >= 0; i--) Destroy(back.GetChild(i).gameObject);
+            var copy = new Material(material);
+            copy.mainTextureOffset = new Vector2(config.CardArtBackOffsetX, 0f);
+            var quad = MaterialFactory.Primitive(PrimitiveType.Quad, "Art", back, copy);
+            quad.transform.localPosition = new Vector3(0f, 0f, -0.0005f);
+            quad.transform.localScale = new Vector3(Size.x * 0.96f, Size.y * 0.96f, 1f);
         }
 
         public void SetFaceUp(bool faceUp)
@@ -195,12 +252,13 @@ namespace Fortuna.Game.Auction
         }
 
         private static TextMeshPro Text(Transform parent, string name, string value, Vector2 position, Vector2 size,
-            float maxFontSize, Color color, bool bold, float minFontSize = 0.5f)
+            float maxFontSize, Color color, bool bold, float minFontSize = 0.5f, TMP_FontAsset font = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(position.x, position.y, -0.003f);
             var text = go.AddComponent<TextMeshPro>();
+            if (font != null) text.font = font;
             text.rectTransform.sizeDelta = size;
             text.text = value;
             text.color = new Color(color.r, color.g, color.b, 1f);

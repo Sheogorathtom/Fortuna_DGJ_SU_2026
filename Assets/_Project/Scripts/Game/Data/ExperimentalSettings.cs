@@ -13,6 +13,8 @@ namespace Fortuna.Game.Data
         Experimental,
         [Tooltip("Каждая галочка ниже действует сама по себе.")]
         Custom,
+        [Tooltip("Основной: Classic + выбранные механики (ExperimentalRules.WithClassic2). Числа — из настроек ниже.")]
+        Classic2,
     }
 
     /// <summary>
@@ -127,6 +129,7 @@ namespace Fortuna.Game.Data
             {
                 case MechanicsProfile.Classic: return rules.WithAllOff();
                 case MechanicsProfile.Experimental: return rules.WithAllOn();
+                case MechanicsProfile.Classic2: return rules.WithClassic2();
                 default: return rules;
             }
         }

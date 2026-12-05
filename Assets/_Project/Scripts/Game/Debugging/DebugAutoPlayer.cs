@@ -9,8 +9,8 @@ using UnityEngine.InputSystem;
 namespace Fortuna.Game.Debugging
 {
     /// <summary>
-    /// Отладка: случайные разрешённые действия за сторону игрока (сторону бота ведёт BotController).
-    /// Пробел — одно действие, Enter — автоигра, R — новая партия.
+    /// Случайные разрешённые действия за сторону игрока (сторону бота ведёт BotController): посмотреть партию со стороны.
+    /// Enter — автоигра вкл/выкл (есть и в полной игре); пробел — одно действие и R — новая партия только в отладочной сцене боя.
     /// </summary>
     [RequireComponent(typeof(BattleController))]
     public sealed class DebugAutoPlayer : MonoBehaviour
@@ -18,6 +18,11 @@ namespace Fortuna.Game.Debugging
         [Range(0f, 1f)] [SerializeField] private float _endTurnChance = 0.15f;
         [SerializeField] private float _autoDelay = 0.2f;
         [SerializeField] private bool _autoPlayOnStart;
+
+        /// <summary>Пробел — одно случайное действие. В полной игре выключено.</summary>
+        public bool AllowStep { get; set; } = true;
+        /// <summary>R — перезапуск сцены. В полной игре выключено (перезапуск был бы с меню).</summary>
+        public bool AllowRestart { get; set; } = true;
 
         private BattleController _battle;
         private BotController _bot;
@@ -38,9 +43,13 @@ namespace Fortuna.Game.Debugging
             var keyboard = Keyboard.current;
             if (keyboard != null)
             {
-                if (keyboard.rKey.wasPressedThisFrame) { _battle.Restart(); return; }
-                if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) _auto = !_auto;
-                if (keyboard.spaceKey.wasPressedThisFrame) TryStep();
+                if (AllowRestart && keyboard.rKey.wasPressedThisFrame) { _battle.Restart(); return; }
+                if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+                {
+                    _auto = !_auto;
+                    _battle.Presentation?.Hud?.Log(_auto ? "Auto-play ON (Enter to stop)" : "Auto-play OFF");
+                }
+                if (AllowStep && keyboard.spaceKey.wasPressedThisFrame) TryStep();
             }
 
             if (_auto && !_battle.IsBusy)

@@ -21,7 +21,7 @@ namespace Fortuna.Game.UI
 
         public static RoundResultPanel Create(Transform canvas, VisualConfig config)
         {
-            var overlay = UiFactory.Panel("RoundResult", canvas, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
+            var overlay = UiFactory.Overlay("RoundResult", canvas, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
             var rect = overlay.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;

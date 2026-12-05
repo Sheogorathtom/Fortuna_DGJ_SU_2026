@@ -64,7 +64,11 @@ namespace Fortuna.Game.Input
             _hand = HandView.Create(canvas, _config, battle.Engine.Rules, _side);
             _hand.Install(battle.Events);
             HandView.CreateOpponent(canvas, _config, battle.Engine.Rules, _side.Opponent()).Install(battle.Events);
-            _hand.CardClicked += id => Submit(_interaction.ClickCard(battle.Engine, id));
+            _hand.CardClicked += id =>
+            {
+                battle.Sound?.Play(battle.Sound.Config?.CardPick);
+                Submit(_interaction.ClickCard(battle.Engine, id));
+            };
 
             _actions = ActionPanel.Create(canvas, _config);
             _actions.EndTurnClicked += () => Submit(_interaction.EndTurn(battle.Engine));
@@ -235,19 +239,19 @@ namespace Fortuna.Game.Input
         private string Prompt(bool canAct)
         {
             var state = _battle.Engine.State;
-            if (state.IsOver) return _battle.Standalone ? "Партия окончена — R для новой" : "Бой окончен";
-            if (!canAct) return state.CurrentPlayer == _side ? "" : "Ход противника…";
+            if (state.IsOver) return _battle.Standalone ? "Match over — R for a new one" : "Battle over";
+            if (!canAct) return state.CurrentPlayer == _side ? "" : "Opponent's turn…";
 
             switch (_interaction.Mode)
             {
-                case InteractionMode.UnitSelected: return "Клетка — ход, враг рядом — атака";
-                case InteractionMode.CardPlacement: return "Выберите клетку для призыва (рядом со своими)";
+                case InteractionMode.UnitSelected: return "Cell — move, enemy nearby — attack";
+                case InteractionMode.CardPlacement: return "Pick a cell to summon (next to your units)";
                 case InteractionMode.CardTarget:
-                    if (_interaction.PendingPlacement.HasValue) return "Выберите своего юнита для лечения";
-                    return _interaction.CanCycleVariant(_battle.Engine) ? "Выберите клетку · Q — повернуть диагональ" : "Выберите клетку";
-                case InteractionMode.CardConfirm: return "Клик по доске или по карте — применить";
-                case InteractionMode.CardUnaffordable: return "Не хватает маны на эту карту";
-                default: return "Выберите юнита или карту";
+                    if (_interaction.PendingPlacement.HasValue) return "Pick your unit to heal";
+                    return _interaction.CanCycleVariant(_battle.Engine) ? "Pick a cell · Q — rotate diagonal" : "Pick a cell";
+                case InteractionMode.CardConfirm: return "Click the board or the card to apply";
+                case InteractionMode.CardUnaffordable: return "Not enough mana for this card";
+                default: return "Pick a unit or card";
             }
         }
 

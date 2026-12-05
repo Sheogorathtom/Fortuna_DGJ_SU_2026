@@ -187,6 +187,9 @@ namespace Fortuna.Game.Tests
                     case MatchPhase.RoundComplete:
                         match.NextRound();
                         break;
+                    case MatchPhase.PerkChoice:
+                        Assert.IsNotNull(match.ChoosePerk(PerkChooser.Choose(match.State.PerkOptions)));
+                        break;
                 }
             }
 

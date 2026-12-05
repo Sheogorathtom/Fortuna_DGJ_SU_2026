@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StunPoint
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: stun-point
-  DisplayName: "\u0421\u0442\u0430\u043D: \u0442\u043E\u0447\u043A\u0430"
+  DisplayName: "Stun: point"
   ManaCost: 2
   Kind: 1
   MaxHp: 3

@@ -40,16 +40,11 @@ namespace Fortuna.Core.Match
     {
         public static readonly PerkId[] All =
         {
-            PerkId.Treasury, PerkId.Rush, PerkId.Fortress, PerkId.Scouting, PerkId.Initiative, PerkId.Knack,
+            PerkId.Treasury, PerkId.Rush, PerkId.Fortress, PerkId.Initiative, PerkId.Knack,
         };
 
-        /// <summary>Какие перки вообще могут выпасть: Разведка бессмысленна без тайных лотов.</summary>
-        public static List<PerkId> Pool(ExperimentalRules rules)
-        {
-            var pool = new List<PerkId>(All);
-            if (!rules.SecretLots || rules.SecretLotCount <= 0) pool.Remove(PerkId.Scouting);
-            return pool;
-        }
+        /// <summary>Какие перки вообще могут выпасть. Разведка (Scouting) из пула убрана: не предлагается ни при каких настройках.</summary>
+        public static List<PerkId> Pool(ExperimentalRules rules) => new List<PerkId>(All);
 
         /// <summary>Случайные N разных перков из пула (зерно матча).</summary>
         public static List<PerkId> Roll(ExperimentalRules rules, GameRandom random)

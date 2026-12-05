@@ -37,6 +37,9 @@ MonoBehaviour:
   DiagonalStepCost: 2
   CanPassThroughAllies: 1
   CanPassThroughEnemies: 0
+  HandSize: 4
+  TurnLimitEnabled: 0
+  TurnLimit: 30
   GeneralHp: 25
   GeneralAttack: 2
   GeneralMoveRange: 3
@@ -58,3 +61,52 @@ MonoBehaviour:
     GeneralDistanceToEnemyGeneral: 0.1
     StunnedAttackPerTurn: 0.75
     ThreatOnGeneral: 0.5
+    DoomedCell: 1
+    ShrinkShift: 0.5
+    StormUncertainty: 0.5
+  Profile: 3
+  Experimental:
+    Storm: 0
+    StormStartRound: 12
+    StormFirstDamage: 1
+    StormDamageStep: 1
+    Shrink: 0
+    ShrinkCount: 2
+    ShrinkRound1: 12
+    ShrinkRound2: 14
+    ShrinkMode: 1
+    ShrinkDamage: 2
+    ReturnUnitCardOnDeath: 1
+    MageFewerMinions: 1
+    MageMinionCount: 3
+    MinionsWait: 1
+    MageCrossOnly: 0
+    Overheal: 1
+    OverhealCap: 3
+    OccupyKilledCell: 1
+    StunSparesGenerals: 1
+    BuffAttackLimit: 1
+    BuffAttackCap: 4
+    BidMode: 1
+    SecretLots: 1
+    SecretLotCount: 1
+    RoundGrowth: 0
+    CoinsPerRound: 4
+    StartManaPerRound: 1
+    MaxManaPerRound: 1
+    LoserBonusCoins: 3
+    Perks: 1
+    PerkChoices: 3
+    TreasuryCoins: 3
+    RushMana: 1
+    FortressHp: 3
+    KnackDiscount: 1
+    DamagePreview: 1
+    OneClickAttack: 1
+    CardZoom: 1
+    OpponentDeckButton: 1
+    GameFeel: 1
+  LogEnabled: 1
+  AuctionTargetMinutes: 3
+  BattleTargetMinutes: 6
+  BattleMaxMinutes: 8

@@ -353,16 +353,16 @@ namespace Fortuna.Core.Tests
             engine.SetMana(PlayerId.Left, 6);
             var player = engine.State.GetPlayer(PlayerId.Left);
             int deck = player.Deck.Count;
-            var card = engine.GiveCard(PlayerId.Left, CardIds.Minion);
+            var card = engine.GiveCard(PlayerId.Left, CardIds.Mage);
 
             engine.Summon(PlayerId.Left, card, 1, 2).AssertAccepted();
-            Assert.AreEqual(deck, player.Deck.Count, "Юнит жив — карта не вернулась.");
+            Assert.AreEqual(deck, player.Deck.Count, "Маг жив — карта не вернулась.");
             Assert.IsFalse(player.Deck.Contains(card));
 
             var unit = engine.State.GetUnitAt(P(1, 2));
             unit.Hp = 0;
             engine.Execute(new Fortuna.Core.Commands.EndTurnCommand(PlayerId.Left)).AssertAccepted();
-            Assert.IsTrue(player.Deck.Contains(card), "Юнит погиб — карта вернулась в колоду.");
+            Assert.IsTrue(player.Deck.Contains(card), "Маг погиб — карта вернулась в колоду.");
         }
 
         [Test]
@@ -395,7 +395,7 @@ namespace Fortuna.Core.Tests
         {
             var engine = ReturnOnDeath();
             engine.SetMana(PlayerId.Left, 6);
-            var card = engine.GiveCard(PlayerId.Left, CardIds.Minion);
+            var card = engine.GiveCard(PlayerId.Left, CardIds.Mage);
             engine.Summon(PlayerId.Left, card, 1, 2).AssertAccepted();
 
             var copy = engine.CloneForSimulation();

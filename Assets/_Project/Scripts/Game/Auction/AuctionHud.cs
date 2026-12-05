@@ -34,7 +34,10 @@ namespace Fortuna.Game.Auction
         private TextMeshProUGUI _myBid;
         private TextMeshProUGUI _round;
         private RectTransform _summary;
+        private TextMeshProUGUI _summaryTitle;
         private TextMeshProUGUI _summaryText;
+        private TextMeshProUGUI _summaryRight;
+        private TextMeshProUGUI _summaryFooter;
         private RectTransform _notice;
         private TextMeshProUGUI _noticeTitle;
         private TextMeshProUGUI _noticeText;
@@ -75,7 +78,7 @@ namespace Fortuna.Game.Auction
         {
             var top = new Vector2(0.5f, 1f);
             var titlePanel = Paper("Title", top, new Vector2(0, -18), new Vector2(460, 74));
-            var title = Ink(titlePanel.transform, "Аукцион", 52, true);
+            var title = Ink(titlePanel.transform, "Auction", 52, true);
             title.characterSpacing = 4;
             var hintPanel = Paper("Hint", top, new Vector2(0, -98), new Vector2(980, 48), 0.85f);
             _hint = Ink(hintPanel.transform, "", 26, false);
@@ -102,9 +105,9 @@ namespace Fortuna.Game.Auction
             Plus1 = BarButton(bar.transform, "+1", ref x, 120, _config.PaperColor);
             Plus2 = BarButton(bar.transform, "+2", ref x, 120, _config.PaperColor);
             Plus5 = BarButton(bar.transform, "+5", ref x, 120, _config.PaperColor);
-            ResetButton = BarButton(bar.transform, "Сброс", ref x, 120, _config.PaperColor * 0.8f, 28);
-            PassButton = BarButton(bar.transform, "Пас", ref x, 150, new Color(0.62f, 0.27f, 0.22f), textColor: _config.PaperColor);
-            PlaceButton = BarButton(bar.transform, "› Поставить ‹", ref x, 360, new Color(0.95f, 0.62f, 0.2f), 42);
+            ResetButton = BarButton(bar.transform, "Reset", ref x, 120, _config.PaperColor * 0.8f, 28);
+            PassButton = BarButton(bar.transform, "Pass", ref x, 150, new Color(0.62f, 0.27f, 0.22f), textColor: _config.PaperColor);
+            PlaceButton = BarButton(bar.transform, "› Place ‹", ref x, 360, new Color(0.95f, 0.62f, 0.2f), 42);
             _placeLabel = PlaceButton.GetComponentInChildren<TextMeshProUGUI>();
 
             var roundPanel = Paper("Round", bottom, new Vector2(0, 10), new Vector2(760, 44), 0.85f);
@@ -117,12 +120,12 @@ namespace Fortuna.Game.Auction
         // ---------- Значения ----------
 
         public void SetRound(int round, int attempt, int leftWins, int rightWins) =>
-            _round.text = (attempt > 1 ? $"Раунд {round} (переигровка {attempt - 1})" : $"Раунд {round}")
-                          + $"  ·  Счёт {leftWins} : {rightWins}  ·  Фаза аукциона";
+            _round.text = (attempt > 1 ? $"Round {round} (replay {attempt - 1})" : $"Round {round}")
+                          + $"  ·  Score {leftWins} : {rightWins}  ·  Auction phase";
 
-        public void SetCoins(PlayerId side, int coins) => _plates[side].Coins.text = $"Монеты   <color=#8b1a10><b>{coins}</b></color>";
+        public void SetCoins(PlayerId side, int coins) => _plates[side].Coins.text = $"Coins   <color=#8b1a10><b>{coins}</b></color>";
 
-        public void SetCards(PlayerId side, int cards) => _plates[side].Cards.text = $"Карты   <b>{cards}/{_cardsPerPlayer}</b>";
+        public void SetCards(PlayerId side, int cards) => _plates[side].Cards.text = $"Cards   <b>{cards}/{_cardsPerPlayer}</b>";
 
         public void SetActive(PlayerId? side)
         {
@@ -131,16 +134,16 @@ namespace Fortuna.Game.Auction
                 string name = _config.SideName(pair.Key).ToUpperInvariant();
                 pair.Value.Title.text = pair.Key == side ? $"» {name}" : name;
             }
-            _turn.text = side == null ? "Аукцион" : side == PlayerId.Left ? "Ваш ход" : "Ход бота";
+            _turn.text = side == null ? "Auction" : side == PlayerId.Left ? "Your turn" : "Devil's turn";
         }
 
         public void SetHint(string text) => _hint.text = text;
 
         public void SetBids(int currentBid, int myBid, bool freeChoice)
         {
-            _currentBid.text = $"Текущая ставка:  <color=#8b1a10><b>{currentBid}</b></color>";
-            _myBid.text = freeChoice ? "Карта бесплатно" : $"Ваша ставка:  <color=#8b1a10><b>{myBid}</b></color>";
-            _placeLabel.text = freeChoice ? "› Взять ‹" : "› Поставить ‹";
+            _currentBid.text = $"Current bid:  <color=#8b1a10><b>{currentBid}</b></color>";
+            _myBid.text = freeChoice ? "Free card" : $"Your bid:  <color=#8b1a10><b>{myBid}</b></color>";
+            _placeLabel.text = freeChoice ? "› Take ‹" : "› Place ‹";
         }
 
         public void SetButtons(bool plus1, bool plus2, bool plus5, bool reset, bool pass, bool place)
@@ -162,9 +165,13 @@ namespace Fortuna.Game.Auction
             _statusFade = StartCoroutine(FadeStatus());
         }
 
-        public void ShowSummary(string text, string button)
+        /// <summary>Итог аукциона: два столбца карт (слева — игрок, справа — бот), подпись и кнопка.</summary>
+        public void ShowSummary(string title, string leftColumn, string rightColumn, string footer, string button)
         {
-            _summaryText.text = text;
+            _summaryTitle.text = title;
+            _summaryText.text = leftColumn;
+            _summaryRight.text = rightColumn;
+            _summaryFooter.text = footer;
             SummaryButton.GetComponentInChildren<TextMeshProUGUI>().text = button;
             _summary.gameObject.SetActive(true);
         }
@@ -198,7 +205,7 @@ namespace Fortuna.Game.Auction
         {
             var panel = UiFactory.Panel($"Plate {side}", transform, anchor, anchor, position, new Vector2(330, 190), _config.PaperColor);
             var color = _config.SideColor(side);
-            var stripe = UiFactory.Panel("Stripe", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(330, 8), color);
+            var stripe = UiFactory.Divider("Stripe", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(330, 16), color);
             stripe.raycastTarget = false;
             var plate = new Plate
             {
@@ -206,7 +213,7 @@ namespace Fortuna.Game.Auction
                 Coins = InkAt(panel.transform, "Coins", new Vector2(0, -6), new Vector2(300, 48), 32),
                 Cards = InkAt(panel.transform, "Cards", new Vector2(0, -56), new Vector2(300, 48), 32),
             };
-            plate.Title.color = Color.Lerp(_config.PaperInkColor, color, 0.45f);
+            plate.Title.color = Color.Lerp(_config.PaperInkColor, color, 0.75f); // You — синий, Devil — красный
             return plate;
         }
 
@@ -215,9 +222,13 @@ namespace Fortuna.Game.Auction
             _summary = UiFactory.Rect("Summary", transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1920, 1080));
             var dim = _summary.gameObject.AddComponent<Image>();
             dim.color = new Color(0f, 0f, 0f, 0.6f);
-            var panel = UiFactory.Panel("Panel", _summary, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(980, 560), _config.PaperColor);
-            _summaryText = InkAt(panel.transform, "Text", new Vector2(0, 50), new Vector2(900, 420), 32);
-            _summaryText.alignment = TextAlignmentOptions.Top;
+            var panel = UiFactory.Panel("Panel", _summary, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1080, 600), _config.PaperColor);
+            _summaryTitle = InkAt(panel.transform, "Title", new Vector2(0, 250), new Vector2(900, 70), 48, true);
+            _summaryFooter = InkAt(panel.transform, "Footer", new Vector2(0, 200), new Vector2(1000, 30), 20);
+            _summaryText = InkAt(panel.transform, "Left", new Vector2(-265, -10), new Vector2(480, 320), 22);
+            _summaryText.alignment = TextAlignmentOptions.TopLeft;
+            _summaryRight = InkAt(panel.transform, "Right", new Vector2(265, -10), new Vector2(480, 320), 22);
+            _summaryRight.alignment = TextAlignmentOptions.TopLeft;
             SummaryButton = UiFactory.Button("Continue", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(380, 80),
                 new Color(0.95f, 0.62f, 0.2f), "", 36);
             InkLabel(SummaryButton);
@@ -233,7 +244,7 @@ namespace Fortuna.Game.Auction
             _noticeTitle = InkAt(panel.transform, "Title", new Vector2(0, 130), new Vector2(880, 70), 44, true);
             _noticeText = InkAt(panel.transform, "Text", new Vector2(0, 20), new Vector2(880, 150), 30);
             NoticeButton = UiFactory.Button("Ok", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 28), new Vector2(300, 76),
-                new Color(0.95f, 0.62f, 0.2f), "Понятно", 34);
+                new Color(0.95f, 0.62f, 0.2f), "OK", 34);
             InkLabel(NoticeButton);
             NoticeButton.onClick.AddListener(HideNotice);
             _notice.gameObject.SetActive(false);

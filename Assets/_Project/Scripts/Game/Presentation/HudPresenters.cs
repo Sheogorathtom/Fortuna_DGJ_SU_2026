@@ -54,15 +54,15 @@ namespace Fortuna.Game.Presentation
         private IEnumerator OnTurnStarted(TurnStarted e)
         {
             _ctx.Hud.SetActiveSide(e.Player);
-            var text = $"Ход {e.TurnNumber}: {_ctx.Config.SideName(e.Player)}";
+            var text = $"Turn {e.TurnNumber}: {_ctx.Config.SideName(e.Player)}";
             _ctx.Hud.Log(text);
             yield return _ctx.Hud.ShowBanner(text, _ctx.Config.SideColor(e.Player), _ctx.Config.BannerSeconds);
         }
 
         private IEnumerator OnGameOver(GameOver e)
         {
-            var text = e.Winner.HasValue ? $"Победа: {_ctx.Config.SideName(e.Winner.Value)}" : "Ничья";
-            if (e.Reason == BattleEndReason.TurnLimit) text = $"Лимит ходов · {text}";
+            var text = e.Winner.HasValue ? $"Winner: {_ctx.Config.SideName(e.Winner.Value)}" : "Draw";
+            if (e.Reason == BattleEndReason.TurnLimit) text = $"Turn limit · {text}";
             var color = e.Winner.HasValue ? _ctx.Config.SideColor(e.Winner.Value) : Color.white;
             _ctx.Hud.Log(text);
             yield return _ctx.Hud.ShowBanner(text, color, _ctx.Config.BannerSeconds);

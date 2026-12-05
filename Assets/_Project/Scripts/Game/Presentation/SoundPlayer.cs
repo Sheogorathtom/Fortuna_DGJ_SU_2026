@@ -18,6 +18,9 @@ namespace Fortuna.Game.Presentation
         public SoundPlayer(SoundConfig config, Transform parent)
         {
             _config = config;
+            // Без AudioListener Unity ничего не воспроизводит: страховка, если у камеры сцены его нет.
+            if (Object.FindFirstObjectByType<AudioListener>() == null && Camera.main != null)
+                Camera.main.gameObject.AddComponent<AudioListener>();
             var root = new GameObject("Sound");
             root.transform.SetParent(parent, false);
             _effects = root.AddComponent<AudioSource>();
@@ -31,6 +34,8 @@ namespace Fortuna.Game.Presentation
             _music.loop = true;
             _music.spatialBlend = 0f;
         }
+
+        public SoundConfig Config => _config;
 
         public void Play(AudioClip[] clips)
         {

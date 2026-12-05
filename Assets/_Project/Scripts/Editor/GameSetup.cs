@@ -148,7 +148,7 @@ namespace Fortuna.EditorTools
             if (config == null)
             {
                 config = ScriptableObject.CreateInstance<MatchConfig>();
-                config.Profile = MechanicsProfile.Classic; // после Setup активен Classic
+                config.Profile = MechanicsProfile.Classic2; // после Setup активен Classic2 (основной профиль)
                 AssetDatabase.CreateAsset(config, path);
                 report.Created.Add("MatchConfig.asset");
             }

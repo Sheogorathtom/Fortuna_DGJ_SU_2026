@@ -30,9 +30,9 @@ namespace Fortuna.Game.UI
         {
             var bottomRight = new Vector2(1f, 0f);
             _endTurn = UiFactory.Button("End Turn", transform, bottomRight, bottomRight, new Vector2(-40, 40), new Vector2(260, 100),
-                config.EndTurnColor, "Дальше", 40);
+                config.EndTurnColor, "Next", 40);
             _rotate = UiFactory.Button("Rotate", transform, bottomRight, bottomRight, new Vector2(-40, 160), new Vector2(260, 64),
-                config.SecondaryButtonColor, "Повернуть (Q)", 28);
+                config.SecondaryButtonColor, "Rotate (Q)", 28);
 
             _endTurn.onClick.AddListener(() => EndTurnClicked?.Invoke());
             _rotate.onClick.AddListener(() => RotateClicked?.Invoke());

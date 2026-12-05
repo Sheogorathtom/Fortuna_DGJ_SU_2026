@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 340c3ccf461a166499386e4c7b48602c, type: 3}
   m_Name: VisualConfig
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Config.VisualConfig
-  TileA: {fileID: 919132149155446097, guid: 18f25d906449aa247a3cbba557b048da, type: 3}
-  TileB: {fileID: 919132149155446097, guid: 7cb1e038a176f4c45a86f2afae9cd096, type: 3}
+  TileA: {fileID: 0}
+  TileB: {fileID: 0}
   CellSize: 1
   CellTintA: {r: 1, g: 1, b: 1, a: 0.12}
   CellTintB: {r: 0, g: 0, b: 0, a: 0.08}
@@ -29,11 +29,18 @@ MonoBehaviour:
   IncubatorBrokenModel: {fileID: 919132149155446097, guid: 2ac17df27cae9274eba26fecfc2feb6e, type: 3}
   Sounds: {fileID: 11400000, guid: 5475ef82e0cc0fe4da961018ef7d6dbc, type: 2}
   IncubatorTexture: {fileID: 2800000, guid: 574ab92023e81f84e8d569206a8383ef, type: 3}
-  IncubatorOrigin: {x: -5.8, y: 0, z: -0.55}
-  IncubatorSpacing: 1.1
-  CardLampStrength: 0.5
+  IncubatorMaterial: {fileID: 2100000, guid: b4bddfeff188a234ea63f3e23ad4c205, type: 2}
+  IncubatorYaw: 180
+  IncubatorOrigin: {x: -9, y: 0, z: 1.2}
+  IncubatorSpacing: -1.2
+  IncubatorBattleX: -6.3
+  IncubatorScale: 1.6
+  IncubatorGlowColor: {r: 1, g: 0.72, b: 0.3, a: 1}
   CardInkColor: {r: 0, g: 0, b: 0, a: 1}
   CardArtFrontWidth: 0.487
+  CardArtBackOffsetX: 0.5
+  CardFont: {fileID: 11400000, guid: d8053961d1ada564da5350de9468b4c4, type: 2}
+  CardBackMaterial: {fileID: 2100000, guid: 44cf29ebc1f588f4d899d69dc1da3fa7, type: 2}
   CardArt:
   - Id: minion
     Art: {fileID: 2800000, guid: 08bd8e17d196fbd4b8197b4780929f93, type: 3}
@@ -80,8 +87,6 @@ MonoBehaviour:
   - Id: buff-attack-3
     Art: {fileID: 2800000, guid: 363b54315392e534ca9b205c91b9d033, type: 3}
     Material: {fileID: 2100000, guid: d1377f3c437d25f42bb20c5c3b57dfa8, type: 2}
-  CardModel: {fileID: 919132149155446097, guid: 0e94391875f427f4b911fd2327de2c64, type: 3}
-  CardBackMaterial: {fileID: 2100000, guid: 44cf29ebc1f588f4d899d69dc1da3fa7, type: 2}
   CellLightTexture: {fileID: 2800000, guid: 51b28bf05539423408dea24fc34e6d7f, type: 3}
   CellDarkTexture: {fileID: 2800000, guid: e47b9d4e68b15404ab35e9c3cee39a04, type: 3}
   CellLightColor: {r: 0.9, g: 0.86, b: 0.76, a: 1}
@@ -91,16 +96,16 @@ MonoBehaviour:
   HighlightSummon: {r: 0.65, g: 0.3, b: 1, a: 0.5}
   HighlightSelected: {r: 1, g: 0.85, b: 0.2, a: 0.5}
   HighlightTarget: {r: 0.25, g: 0.9, b: 0.35, a: 0.55}
-  HighlightHover: {r: 1, g: 1, b: 1, a: 0.3}
+  HighlightHover: {r: 1, g: 1, b: 1, a: 0.12}
   HighlightPath: {r: 1, g: 0.85, b: 0.2, a: 0.55}
   HighlightArea: {r: 1, g: 0.45, b: 0.1, a: 0.6}
-  RegionOwnFill: {r: 1, g: 1, b: 1, a: 0.28}
+  RegionOwnFill: {r: 1, g: 1, b: 1, a: 0.039215688}
   RegionOwnOutline: {r: 1, g: 1, b: 1, a: 0.95}
-  RegionEnemyFill: {r: 1, g: 0.18, b: 0.12, a: 0.3}
+  RegionEnemyFill: {r: 1, g: 0.18, b: 0.12, a: 0.039215688}
   RegionEnemyOutline: {r: 1, g: 0.25, b: 0.2, a: 0.95}
-  RegionTargetFill: {r: 1, g: 0.85, b: 0.15, a: 0.3}
+  RegionTargetFill: {r: 1, g: 0.85, b: 0.15, a: 0.039215688}
   RegionTargetOutline: {r: 1, g: 0.85, b: 0.15, a: 0.95}
-  RegionAreaFill: {r: 1, g: 0.75, b: 0.05, a: 0.55}
+  RegionAreaFill: {r: 1, g: 0.75, b: 0.05, a: 0.22}
   OutlineWidth: 0.05
   ShrinkWarningColor: {r: 1, g: 0.15, b: 0.1, a: 0.45}
   DefaultAnimationSpeed: 1
@@ -112,6 +117,12 @@ MonoBehaviour:
   ArrowColor: {r: 1, g: 1, b: 1, a: 0.95}
   ArrowWidth: 0.14
   ArrowHeadSize: 0.4
+  UiPanel: {fileID: 21300000, guid: 297f8fb7d2cfb0f43ac3651de18e67c8, type: 3}
+  UiFrame: {fileID: 21300000, guid: bd7d84ac9a9c76943b0fe3b2474788d5, type: 3}
+  UiDivider: {fileID: 21300000, guid: 6ee2acff5fe00524da028e5d1a2e278d, type: 3}
+  UiFrameColor: {r: 0.35, g: 0.22, b: 0.12, a: 1}
+  UiSpriteScale: 2
+  UiButtonFrameColor: {r: 0.92, g: 0.72, b: 0.32, a: 1}
   CardUnitColor: {r: 0.2, g: 0.3, b: 0.45, a: 1}
   CardSpellColor: {r: 0.4, g: 0.22, b: 0.45, a: 1}
   CardSelectedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
@@ -120,46 +131,56 @@ MonoBehaviour:
   SecondaryButtonColor: {r: 0.3, g: 0.35, b: 0.45, a: 1}
   Units:
   - DefinitionId: general
-    LeftModel: {fileID: 919132149155446097, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
-    Scale: 1.3
+    LeftModel: {fileID: 8429063611764604623, guid: e4fcc73dba4e47d4194cad965b7de7d2, type: 3}
+    RightModel: {fileID: 4782879089115031670, guid: 43279d7b4a7c75f49801f8b0e90407fb, type: 3}
+    Scale: 1
     LeftTint: {r: 1, g: 1, b: 1, a: 1}
-    RightTint: {r: 1, g: 0.62, b: 0.55, a: 1}
+    RightTint: {r: 1, g: 1, b: 1, a: 1}
   - DefinitionId: minion
-    LeftModel: {fileID: 919132149155446097, guid: fc9de9bf4e24e924899f116bb606b936, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
+    LeftModel: {fileID: 1086711000664843818, guid: c87fcfedf6efd3d4bb67680e3eb6f4ef, type: 3}
+    RightModel: {fileID: 5880288721178255727, guid: 575f457c4bfd8214a90a7375ecf09fcf, type: 3}
     Scale: 1
     LeftTint: {r: 1, g: 1, b: 1, a: 1}
     RightTint: {r: 1, g: 1, b: 1, a: 1}
   - DefinitionId: healer
-    LeftModel: {fileID: 919132149155446097, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
-    Scale: 0.95
-    LeftTint: {r: 0.72, g: 1, b: 0.72, a: 1}
-    RightTint: {r: 0.7, g: 1, b: 0.7, a: 1}
+    LeftModel: {fileID: 3769661879626133583, guid: eb393bc9af7a0a04d8e8de8eab2f6431, type: 3}
+    RightModel: {fileID: 7649120664274204437, guid: e210c24c2cd45424ab583af398c43cff, type: 3}
+    Scale: 1
+    LeftTint: {r: 1, g: 1, b: 1, a: 1}
+    RightTint: {r: 1, g: 1, b: 1, a: 1}
   - DefinitionId: mage
-    LeftModel: {fileID: 919132149155446097, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
-    Scale: 0.95
-    LeftTint: {r: 0.62, g: 0.72, b: 1, a: 1}
-    RightTint: {r: 0.72, g: 0.65, b: 1, a: 1}
+    LeftModel: {fileID: 7232042625698835634, guid: 89df0bb320bcaee4e957d802312d1ccc, type: 3}
+    RightModel: {fileID: 2289602855426907286, guid: 3bd89556b58db2544839de0529caad56, type: 3}
+    Scale: 1
+    LeftTint: {r: 1, g: 1, b: 1, a: 1}
+    RightTint: {r: 1, g: 1, b: 1, a: 1}
   - DefinitionId: mage-minion
-    LeftModel: {fileID: 919132149155446097, guid: fc9de9bf4e24e924899f116bb606b936, type: 3}
-    RightModel: {fileID: 919132149155446097, guid: 1a2c6730fa4ace5408fe3370e1411a60, type: 3}
-    Scale: 0.75
-    LeftTint: {r: 0.75, g: 0.8, b: 1, a: 1}
-    RightTint: {r: 0.65, g: 0.65, b: 0.75, a: 1}
+    LeftModel: {fileID: 8753899589724904548, guid: ddaa66447045f764e9ad5a35141dbfcb, type: 3}
+    RightModel: {fileID: 5880288721178255727, guid: 575f457c4bfd8214a90a7375ecf09fcf, type: 3}
+    Scale: 1
+    LeftTint: {r: 1, g: 1, b: 1, a: 1}
+    RightTint: {r: 1, g: 1, b: 1, a: 1}
   FallbackModel: {fileID: 919132149155446097, guid: ad9a2b0b4df93764c80e0e4c114eb16f, type: 3}
-  LeftColor: {r: 0.25, g: 0.55, b: 1, a: 1}
+  LeftColor: {r: 0.3, g: 0.6, b: 1, a: 1}
   RightColor: {r: 1, g: 0.3, b: 0.25, a: 1}
-  LeftName: "\u0418\u0433\u0440\u043E\u043A"
-  RightName: "\u0411\u043E\u0442"
+  LeftName: You
+  RightName: Devil
   Idle: {fileID: -5252816984213320552, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
   Walk: {fileID: -3419257869308726280, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
   Attack: {fileID: -2493277499941417448, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
   Die: {fileID: -5455075036266976943, guid: a1d0b215088ab044c80741ef409e02e2, type: 3}
   AttackBadgeColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   HpBadgeColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  DevilFrames:
+  - {fileID: 21300000, guid: a87002ff940ea424ea88872b39b98c10, type: 3}
+  - {fileID: 21300000, guid: c5897138963e09e458569c6ff046cc38, type: 3}
+  - {fileID: 21300000, guid: 6c340961bc190bb4e83247a28636ba5c, type: 3}
+  VesselSprite: {fileID: 21300000, guid: 0d3d5220a769df746999e3794930772a, type: 3}
+  VesselBrokenSprite: {fileID: 21300000, guid: d53ceec55d927ea4abd095a52af5f5c8, type: 3}
+  DevilVoice: {fileID: 8300000, guid: 6914ccfa8cd534243b82d62efcdf290f, type: 3}
+  DevilVoiceVolume: 0.8
+  DialogueBoxColor: {r: 0.32, g: 0.04, b: 0.05, a: 0.96}
+  DialogueTextColor: {r: 0.97, g: 0.9, b: 0.82, a: 1}
   KillPauseSeconds: 0.3
   StreakSeconds: 2.5
   RoundResultDelay: 1.8
@@ -178,6 +199,9 @@ MonoBehaviour:
   PauseBetweenActions: 0.15
   TableColor: {r: 0.2, g: 0.12, b: 0.07, a: 1}
   TableFeltColor: {r: 0.13, g: 0.08, b: 0.05, a: 1}
+  TableTexture: {fileID: 2800000, guid: 940b0672feede194d8000255784469f6, type: 3}
+  TableTextureTile: 4
+  TableExtraWidth: 8
   PaperColor: {r: 0.85, g: 0.72, b: 0.5, a: 1}
   PaperInkColor: {r: 0.2, g: 0.11, b: 0.05, a: 1}
   CostBadgeColor: {r: 0.45, g: 0.33, b: 0.45, a: 1}
@@ -192,3 +216,5 @@ MonoBehaviour:
   CardMoveSeconds: 0.45
   CoinFlySeconds: 0.3
   AuctionPauseSeconds: 0.35
+  SideTintStrength: 0.7
+  SideGlowStrength: 0.25

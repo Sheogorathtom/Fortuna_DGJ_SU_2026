@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BuffAttack2
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: buff-attack-2
-  DisplayName: "\u0411\u0430\u0444: +2 \u0430\u0442\u0430\u043A\u0438"
+  DisplayName: "Buff: +2 attack"
   ManaCost: 2
   Kind: 1
   MaxHp: 3

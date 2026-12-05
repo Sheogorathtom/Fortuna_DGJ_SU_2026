@@ -40,13 +40,13 @@ namespace Fortuna.Game.UI
 
         public void Show(Unit unit, GameState state, Vector2 screenPosition)
         {
-            string name = unit.IsGeneral ? "Генерал"
+            string name = unit.IsGeneral ? "General"
                 : _rules.Cards.TryGet(unit.DefinitionId, out var card) ? card.DisplayName : unit.DefinitionId;
             var sideColor = ColorUtility.ToHtmlStringRGB(_config.SideColor(unit.Owner));
 
             _text.text =
                 $"<b>{name}</b>  <color=#{sideColor}>{_config.SideName(unit.Owner)}</color>\n" +
-                $"ATK {unit.Attack}   HP {unit.Hp}/{unit.MaxHp}   Ход {unit.MoveRange}\n" +
+                $"ATK {unit.Attack}   HP {unit.Hp}/{unit.MaxHp}   Turn {unit.MoveRange}\n" +
                 $"<size=20><color=#BBBBBB>{Status(unit, state)}</color></size>";
             _background.color = new Color(0.06f, 0.07f, 0.12f, 0.92f);
 
@@ -64,12 +64,12 @@ namespace Fortuna.Game.UI
 
         private static string Status(Unit unit, GameState state)
         {
-            if (unit.IsStunned) return $"Оглушён: пропускает ходов — {unit.StunnedTurns} (отвечает на атаку)";
-            if (state.CurrentPlayer != unit.Owner) return "Ждёт своего хода";
-            if (unit.IsSummoningSick) return "Только что призван — действует со следующего хода";
-            if (unit.CanMove) return "Может ходить и атаковать";
-            if (unit.CanAttack) return "Может атаковать";
-            return "Уже действовал в этот ход";
+            if (unit.IsStunned) return $"Stunned: skips turns — {unit.StunnedTurns} (does not answer attacks)";
+            if (state.CurrentPlayer != unit.Owner) return "Waiting for its turn";
+            if (unit.IsSummoningSick) return "Just summoned — acts from its next turn";
+            if (unit.CanMove) return "Can move and attack";
+            if (unit.CanAttack) return "Can attack";
+            return "Already acted this turn";
         }
     }
 }

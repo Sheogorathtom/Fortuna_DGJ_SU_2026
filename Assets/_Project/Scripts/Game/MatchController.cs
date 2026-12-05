@@ -7,6 +7,7 @@ using Fortuna.Game.Auction;
 using Fortuna.Game.Board;
 using Fortuna.Game.Bot;
 using Fortuna.Game.Config;
+using Fortuna.Game.Cutscene;
 using Fortuna.Game.Data;
 using Fortuna.Game.Debugging;
 using Fortuna.Game.Input;
@@ -44,7 +45,12 @@ namespace Fortuna.Game
         [Min(0.01f)] [SerializeField] private float _hudFadeSeconds = 0.35f;
         [Tooltip("На сколько уезжают аукцион и доска (единицы мира).")]
         [SerializeField] private float _slideDistance = 24f;
-        [TextArea] [SerializeField] private string _battleHelp = "ЛКМ — выбрать / действие\nПКМ, Esc — отмена\nQ — повернуть область";
+        [Header("Вступление")]
+        [Tooltip("С какой высоты камера спускается к столу аукциона.")]
+        [SerializeField] private float _descendHeight = 22f;
+        [Min(0.1f)] [SerializeField] private float _descendSeconds = 3f;
+        // Подсказка по управлению в бою (всегда английская; значение из сцены не используется: там остался русский текст, которого нет в шрифте).
+        private const string BattleHelp = "LMB - select / act\nRMB, Esc - cancel\nQ - rotate area\nEnter - auto-play";
 
         private MatchEngine _match;
         private AuctionCameraRig _auctionRig;
@@ -52,9 +58,10 @@ namespace Fortuna.Game
         private AuctionController _auction;
         private BattleController _battle;
         private RoundResultPanel _result;
+        private EndMenuPanel _endMenu;
         private Transform _table;
         private LifeTokens _lives;
-        private int _livesLost;
+        private readonly List<bool> _roundLost = new List<bool>(); // итог каждого закрытого раунда: true — игрок проиграл
         private SoundPlayer _sound;
 
         public MatchEngine Match => _match;
@@ -76,6 +83,7 @@ namespace Fortuna.Game
                 enabled = false;
                 return;
             }
+            UiFactory.Use(_visualConfig);
             _auctionRig = _camera.GetComponent<AuctionCameraRig>();
             _boardRig = _camera.GetComponent<BoardCameraRig>();
             EnsureEventSystem();
@@ -84,18 +92,38 @@ namespace Fortuna.Game
 
             var rules = _config != null ? _config.ToMatchRules() : new MatchRules();
             _match = new MatchEngine(rules, _seed == 0 ? (int?)null : _seed);
-            _lives = new LifeTokens(_table, _visualConfig, rules.WinsNeeded);
+            _lives = new LifeTokens(_table, _visualConfig, rules.WinsNeeded * 2 - 1); // по одному на возможный раунд
+            _lives.Show(_roundLost, 0);
+            _endMenu = EndMenuPanel.Create(CreateOverlay().transform, _visualConfig);
             _sound = new SoundPlayer(_visualConfig.Sounds, transform);
-            _sound.StartMusic();
             if (_config != null && _config.LogEnabled) _logWriter = new MatchLogWriter(_match, _config); // до Start(): первые события тоже в лог
-            StartCoroutine(ShowAuction(_match.Start(), slideIn: false));
+            StartCoroutine(Begin());
+        }
+
+        /// <summary>Меню → вступление (дьявол объясняет правила) → камера спускается к столу аукциона. После «Играть снова» всё это пропускается.</summary>
+        private IEnumerator Begin()
+        {
+            bool intro = _visualConfig.DevilFrames != null && _visualConfig.DevilFrames.Length > 0 && !IntroSequence.SkipNext;
+            IntroSequence sequence = null;
+            if (intro)
+            {
+                sequence = new IntroSequence(this, _visualConfig, _match.Rules.Battle.Cards, _match.Rules);
+                bool play = false;
+                yield return sequence.RunMenu(result => play = result);
+                if (!play) yield break;
+                yield return sequence.Run();
+            }
+            IntroSequence.SkipNext = false;
+            _sound.StartMusic();
+            yield return ShowAuction(_match.Start(), slideIn: false, descend: sequence);
         }
 
         // ---------- Фазы ----------
 
-        private IEnumerator ShowAuction(IReadOnlyList<IGameEvent> events, bool slideIn)
+        private IEnumerator ShowAuction(IReadOnlyList<IGameEvent> events, bool slideIn, IntroSequence descend = null)
         {
             InTransition = true;
+            _lives?.SetBattle(false);
             var go = new GameObject($"Auction · round {_match.State.RoundNumber}.{_match.State.Attempt}");
             go.transform.SetParent(transform, false);
             go.AddComponent<EventPlayer>();
@@ -125,6 +153,16 @@ namespace Fortuna.Game
                     MoveCamera(from, to));
             }
 
+            if (descend != null)
+            {
+                // Камера опускается к столу сверху, пока чёрный экран вступления тает.
+                hud = Group(_auction.Hud.gameObject);
+                hud.alpha = 0f;
+                SetCamera((to.Item1 + Vector3.up * _descendHeight, to.Item2));
+                StartCoroutine(descend.FadeOut(2f));
+                yield return MoveCamera(CameraPose(), to, _descendSeconds);
+            }
+
             _auction.Locked = false;
             InTransition = false;
             _auction.Events.Enqueue(events);
@@ -142,9 +180,13 @@ namespace Fortuna.Game
             go.transform.SetParent(transform, false);
             go.AddComponent<EventPlayer>();
             _battle = go.AddComponent<BattleController>();
-            _battle.Configure(_visualConfig, _config, _boardRig, _battleHelp);
+            _battle.Configure(_visualConfig, _config, _boardRig, BattleHelp);
             go.AddComponent<PlayerInputController>();
             go.AddComponent<BotController>();
+            // Автоигра на Enter (случайные ходы за игрока, чтобы посмотреть партию); пробел и R здесь не нужны.
+            var auto = go.AddComponent<DebugAutoPlayer>();
+            auto.AllowStep = false;
+            auto.AllowRestart = false;
             _battle.Locked = true;
             if (_auctionRig != null) _auctionRig.enabled = false;
             if (_boardRig != null) _boardRig.enabled = true;
@@ -167,6 +209,7 @@ namespace Fortuna.Game
             _auction = null;
 
             // 2) Доска выкатывается и встаёт на место, камера переходит к ракурсу боя.
+            _lives?.SetBattle(true);
             yield return Together(
                 Slide(go.transform, Vector3.zero),
                 MoveCamera(from, to));
@@ -185,11 +228,13 @@ namespace Fortuna.Game
             yield return new WaitForSecondsRealtime(_visualConfig.RoundResultDelay);
 
             var sounds = _visualConfig.Sounds;
-            if (e.Winner.HasValue && e.Winner.Value != _humanSide) // ничья жизни не отнимает
+            if (e.Winner.HasValue) // ничья раунд не закрывает: инкубатор остаётся активным
             {
-                _livesLost++;
-                _lives?.SetLost(_livesLost);
-                if (sounds != null) _sound?.Play(sounds.IncubatorBreak);
+                bool lost = e.Winner.Value != _humanSide;
+                _roundLost.Add(lost);
+                bool matchEnds = _match.State.Phase == MatchPhase.Over;
+                _lives?.Show(_roundLost, matchEnds ? -1 : _roundLost.Count);
+                if (lost && sounds != null) _sound?.Play(sounds.IncubatorBreak);
             }
 
             var state = _match.State;
@@ -201,27 +246,27 @@ namespace Fortuna.Game
                     ? (humanWon ? sounds.MatchWin : sounds.MatchLose)
                     : (humanWon ? sounds.RoundWin : sounds.RoundLose));
             }
-            string score = $"Счёт  {state.WinsOf(_humanSide)} : {state.WinsOf(_humanSide.Opponent())}";
+            string score = $"Score  {state.WinsOf(_humanSide)} : {state.WinsOf(_humanSide.Opponent())}";
             string limit = TurnLimitText(e);
             if (state.Phase == MatchPhase.Over)
             {
                 bool won = state.Winner == _humanSide;
-                _result.Show(won ? "Победа в матче!" : "Поражение в матче", _visualConfig.SideColor(state.Winner.Value), score,
-                    limit + (won ? "Демон повержен. Удача на вашей стороне." : $"{_visualConfig.SideName(state.Winner.Value)} первым набрал {_match.Rules.WinsNeeded} победы."),
-                    "Новый матч", () => SceneManager.LoadScene(gameObject.scene.buildIndex));
+                _endMenu.Show(won, $"Score  {state.WinsOf(_humanSide)} : {state.WinsOf(_humanSide.Opponent())}",
+                    () => { IntroSequence.SkipNext = true; SceneManager.LoadScene(gameObject.scene.buildIndex); },
+                    IntroSequence.Quit);
             }
             else if (e.IsDraw)
             {
-                _result.Show("Ничья", _visualConfig.PaperInkColor, score,
-                    (limit.Length > 0 ? limit : "Оба генерала пали одновременно.\n") + $"Раунд {state.RoundNumber} переигрывается: новый аукцион, первым снова {FirstName(state.FirstPlayer)}.",
-                    "Новый аукцион", () => StartCoroutine(BattleToAuction()));
+                _result.Show("Draw", _visualConfig.PaperInkColor, score,
+                    (limit.Length > 0 ? limit : "Both generals fell at the same time.\n") + $"Round {state.RoundNumber} replays: new auction, first again {FirstName(state.FirstPlayer)}.",
+                    "New auction", () => StartCoroutine(BattleToAuction()));
             }
             else
             {
                 bool won = e.Winner == _humanSide;
-                _result.Show(won ? $"Раунд {e.RoundNumber}: победа" : $"Раунд {e.RoundNumber}: поражение", _visualConfig.SideColor(e.Winner.Value), score,
-                    limit + $"Раунд {state.RoundNumber}: {(_match.Rules.Experimental.Perks ? "проигравший раунд выбирает перк, он может решить, кто первый." : "первым торгуется и ходит " + FirstName(_match.Rules.FirstInRound(state.RoundNumber)) + ".")}\nДо победы в матче — {_match.Rules.WinsNeeded} раунда.",
-                    "Следующий раунд", () => StartCoroutine(BattleToAuction()));
+                _result.Show(won ? $"Round {e.RoundNumber}: won" : $"Round {e.RoundNumber}: lost", _visualConfig.SideColor(e.Winner.Value), score,
+                    limit + $"Round {state.RoundNumber}: {(_match.Rules.Experimental.Perks ? "the losing round picks a perk, which can decide who goes first." : "bids and moves first: " + FirstName(_match.Rules.FirstInRound(state.RoundNumber)) + ".")}\nWins needed to take the match: {_match.Rules.WinsNeeded}.",
+                    "Next round", () => StartCoroutine(BattleToAuction()));
             }
         }
 
@@ -255,7 +300,7 @@ namespace Fortuna.Game
                 if (perk == PerkId.Initiative)
                 {
                     bool answered = false;
-                    panel.ShowFirstPlayer("Я", _visualConfig.SideName(_humanSide.Opponent()), me => { first = me ? _humanSide : _humanSide.Opponent(); answered = true; });
+                    panel.ShowFirstPlayer("Me", _visualConfig.SideName(_humanSide.Opponent()), me => { first = me ? _humanSide : _humanSide.Opponent(); answered = true; });
                     yield return new WaitUntil(() => answered);
                 }
                 panel.Close();
@@ -275,11 +320,11 @@ namespace Fortuna.Game
             var battle = _match.Battle.State;
             int mine = battle.GetGeneral(_humanSide)?.Hp ?? 0;
             int theirs = battle.GetGeneral(_humanSide.Opponent())?.Hp ?? 0;
-            string verdict = mine == theirs ? "поровну" : mine > theirs ? "больше у вас" : "больше у соперника";
-            return $"Лимит ходов ({_match.Rules.Battle.TurnLimit}): HP генералов {mine} : {theirs} — {verdict}.\n";
+            string verdict = mine == theirs ? "even" : mine > theirs ? "you have more" : "opponent has more";
+            return $"Turn limit ({_match.Rules.Battle.TurnLimit}): general HP {mine} : {theirs} — {verdict}.\n";
         }
 
-        private string FirstName(PlayerId side) => side == _humanSide ? "вы" : _visualConfig.SideName(side).ToLowerInvariant();
+        private string FirstName(PlayerId side) => side == _humanSide ? "you" : _visualConfig.SideName(side).ToLowerInvariant();
 
         // ---------- Анимации перехода ----------
 
@@ -294,9 +339,11 @@ namespace Fortuna.Game
             target.position = to;
         }
 
-        private IEnumerator MoveCamera((Vector3 pos, Quaternion rot) from, (Vector3 pos, Quaternion rot) to)
+        private IEnumerator MoveCamera((Vector3 pos, Quaternion rot) from, (Vector3 pos, Quaternion rot) to) => MoveCamera(from, to, _slideSeconds);
+
+        private IEnumerator MoveCamera((Vector3 pos, Quaternion rot) from, (Vector3 pos, Quaternion rot) to, float seconds)
         {
-            for (float t = 0f; t < 1f; t += Time.deltaTime / _slideSeconds)
+            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t);
                 _camera.transform.SetPositionAndRotation(Vector3.Lerp(from.pos, to.pos, k), Quaternion.Slerp(from.rot, to.rot, k));

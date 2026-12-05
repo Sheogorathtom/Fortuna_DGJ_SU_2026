@@ -81,7 +81,7 @@ namespace Fortuna.Game.Data
 
         [Header("Механики FIXES_v2")]
         [Tooltip("Classic — всё новое выключено (как раньше); Experimental — всё включено; Custom — галочки ниже по отдельности. Читается при старте матча.")]
-        public MechanicsProfile Profile = MechanicsProfile.Classic;
+        public MechanicsProfile Profile = MechanicsProfile.Classic2;
         public ExperimentalSettings Experimental = new ExperimentalSettings();
 
         [Header("Лог партии (FIXES_v2 §10)")]

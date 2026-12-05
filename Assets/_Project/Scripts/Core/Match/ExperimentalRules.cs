@@ -112,6 +112,25 @@ namespace Fortuna.Core.Match
             return copy;
         }
 
+        /// <summary>
+        /// Профиль Classic2 (основной): Classic + выбранные механики. Числа остаются как заданы.
+        /// Буря, сужение и MageCrossOnly выключены; возврат карты — только у Мага.
+        /// </summary>
+        public ExperimentalRules WithClassic2()
+        {
+            var copy = Clone();
+            copy.Storm = copy.Shrink = false;
+            copy.ReturnUnitCardOnDeath = copy.MageFewerMinions = copy.MinionsWait = true;
+            copy.MageCrossOnly = false;
+            copy.Overheal = copy.OccupyKilledCell = copy.StunSparesGenerals = copy.BuffAttackLimit = true;
+            copy.BidMode = BidMode.KeepMyLast;
+            copy.SecretLots = true;
+            copy.RoundGrowth = false;
+            copy.Perks = true;
+            copy.DamagePreview = copy.OneClickAttack = copy.CardZoom = copy.OpponentDeckButton = copy.GameFeel = true;
+            return copy;
+        }
+
         /// <summary>Выключить все механики (числа и режимы остаются как заданы).</summary>
         public ExperimentalRules WithAllOff()
         {

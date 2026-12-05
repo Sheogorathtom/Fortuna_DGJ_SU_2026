@@ -30,7 +30,7 @@ namespace Fortuna.Game.Presentation
             control._events = events;
             control._showcase = showcase;
             control._speed = Mathf.Clamp(config.DefaultAnimationSpeed, 1, 3);
-            var button = UiFactory.Button("Speed", hud.transform, Vector2.zero, Vector2.zero, new Vector2(28, 110), new Vector2(210, 48),
+            var button = UiFactory.Button("Speed", hud.transform, Vector2.zero, Vector2.zero, new Vector2(28, 122), new Vector2(300, 48),
                 new Color(0.2f, 0.2f, 0.25f, 0.9f), "", 22);
             control._label = button.GetComponentInChildren<TextMeshProUGUI>();
             button.onClick.AddListener(control.Cycle);
@@ -56,7 +56,7 @@ namespace Fortuna.Game.Presentation
 
         private void Apply()
         {
-            if (_label != null) _label.text = $"Скорость {_speed}x";
+            if (_label != null) _label.text = $"Speed {_speed}x";
             Time.timeScale = _skipping ? _config.SkipSpeed : _speed;
         }
 

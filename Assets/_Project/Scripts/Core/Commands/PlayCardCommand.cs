@@ -52,9 +52,10 @@ namespace Fortuna.Core.Commands
             player.TrySpendMana(cost);
             if (definition.Kind == CardKind.Spell) player.AbilityDiscount = 0; // Сноровка: скидка только на первую способность
             player.HandCards.Remove(card);
-            // Сыгранная карта сразу возвращается в колоду (может выпасть снова). С ReturnUnitCardOnDeath карта юнита
-            // остаётся «на поле» и вернётся, когда её юнит погибнет (GameState.RemoveUnit).
-            bool holdUntilDeath = definition.Kind == CardKind.Unit && context.Rules.Experimental.ReturnUnitCardOnDeath;
+            // Сыгранная карта сразу возвращается в колоду (может выпасть снова). С ReturnUnitCardOnDeath карта Мага
+            // остаётся «на поле» и вернётся, когда его юнит погибнет (GameState.RemoveUnit). Для других юнитов — сразу.
+            bool holdUntilDeath = definition.Kind == CardKind.Unit && definition.Id == Cards.CardIds.Mage
+                && context.Rules.Experimental.ReturnUnitCardOnDeath;
             if (!holdUntilDeath) player.DeckCards.Add(card);
             context.Emit(new CardPlayed(Issuer, card.Id, definition.Id, cost,
                 definition.Kind == CardKind.Unit ? Placement : null, target, Variant, area));

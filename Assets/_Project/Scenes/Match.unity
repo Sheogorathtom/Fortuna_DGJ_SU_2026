@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.23, g: 0.18, b: 0.14, a: 1}
+  m_AmbientSkyColor: {r: 0.15686275, g: 0.13333334, b: 0.10980392, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -255,7 +255,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.82, b: 0.6, a: 1}
+  m_Color: {r: 1, g: 0.77254903, b: 0.5411765, a: 1}
   m_Intensity: 0.6
   m_Range: 10
   m_SpotAngle: 30
@@ -265,7 +265,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.85
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -338,6 +338,7 @@ GameObject:
   - component: {fileID: 705916752}
   - component: {fileID: 705916751}
   - component: {fileID: 705916750}
+  - component: {fileID: 705916754}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -355,7 +356,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.04, g: 0.03, b: 0.02, a: 1}
+  m_BackGroundColor: {r: 0.0627451, g: 0.050980393, b: 0.03529412, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -485,6 +486,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &705916754
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 705916748}
+  m_Enabled: 1
 --- !u!1 &1656912336
 GameObject:
   m_ObjectHideFlags: 0
@@ -522,7 +531,6 @@ MonoBehaviour:
   _slideSeconds: 1.1
   _hudFadeSeconds: 0.35
   _slideDistance: 24
-  _resultDelay: 0.8
   _battleHelp: "\u041B\u041A\u041C \u2014 \u0432\u044B\u0431\u0440\u0430\u0442\u044C
     / \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435\n\u041F\u041A\u041C, Esc \u2014
     \u043E\u0442\u043C\u0435\u043D\u0430\nQ \u2014 \u043F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u044C

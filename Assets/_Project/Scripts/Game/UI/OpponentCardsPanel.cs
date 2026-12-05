@@ -25,13 +25,22 @@ namespace Fortuna.Game.UI
             _config = config;
             _me = me;
             var button = UiFactory.Button("Cards", canvas, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-28, -430), new Vector2(300, 48),
-                new Color(0.2f, 0.2f, 0.25f, 0.9f), "Карты", 22);
+                new Color(0.2f, 0.2f, 0.25f, 0.9f), "Cards", 22);
             button.onClick.AddListener(() => Toggle(source));
+            var click = button.GetComponent<Presentation.UiButtonSound>();
+            if (click != null) click.PlayClick = false; // у кнопки свои звуки открытия и закрытия панели
         }
 
         private void Toggle(System.Func<PlayerId, PlayerState> source)
         {
-            if (_layer != null) { Object.Destroy(_layer.gameObject); _layer = null; return; }
+            if (_layer != null)
+            {
+                Object.Destroy(_layer.gameObject);
+                _layer = null;
+                Presentation.UiSounds.PanelClose();
+                return;
+            }
+            Presentation.UiSounds.PanelOpen();
 
             _layer = UiFactory.Rect("Cards Panel", _canvas, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             _layer.anchorMin = Vector2.zero;
@@ -45,10 +54,10 @@ namespace Fortuna.Game.UI
             close.onClick.AddListener(() => Toggle(source));
 
             var top = UiFactory.Text("Title", _layer, new Vector2(0.5f, 1f), new Vector2(0, -50), new Vector2(1400, 50), 34, TextAlignmentOptions.Center);
-            top.text = "Карты (наведите — увеличить, клик по фону — закрыть)";
+            top.text = "Cards (hover to enlarge, click background to close)";
             var rows = new List<RectTransform>();
-            BuildRow(source(_me), _me, "Ваши карты", 230f, rows);
-            BuildRow(source(_me.Opponent()), _me.Opponent(), "Карты соперника", -170f, rows);
+            BuildRow(source(_me), _me, "Your cards", 230f, rows);
+            BuildRow(source(_me.Opponent()), _me.Opponent(), "Devil's cards", -170f, rows);
         }
 
         private void BuildRow(PlayerState player, PlayerId side, string caption, float y, List<RectTransform> rows)
@@ -57,7 +66,7 @@ namespace Fortuna.Game.UI
             cards.AddRange(player.Deck);
 
             var label = UiFactory.Text("Caption", _layer, new Vector2(0.5f, 0.5f), new Vector2(0, y + 190f * Scale + 20f), new Vector2(900, 40), 28, TextAlignmentOptions.Center);
-            label.text = $"{caption}: {cards.Count} (в руке {player.Hand.Count})";
+            label.text = $"{caption}: {cards.Count} (in hand {player.Hand.Count})";
 
             float step = (CardFace.Size.x + 14f) * Scale;
             float start = -(cards.Count - 1) * step * 0.5f;
@@ -71,6 +80,7 @@ namespace Fortuna.Game.UI
                 var hover = root.gameObject.AddComponent<CardHover>();
                 hover.Entered = () =>
                 {
+                    Presentation.UiSounds.CardPreview();
                     root.SetAsLastSibling();
                     root.localScale = Vector3.one * Zoom;
                     root.anchoredPosition = new Vector2(home.x, y > 0 ? y - 60f : y + 60f); // не уходит за край экрана

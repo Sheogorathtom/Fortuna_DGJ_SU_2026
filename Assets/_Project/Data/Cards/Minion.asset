@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Minion
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: minion
-  DisplayName: "\u041C\u0438\u043D\u044C\u043E\u043D"
+  DisplayName: "Minion"
   ManaCost: 3
   Kind: 0
   MaxHp: 3

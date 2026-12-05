@@ -18,7 +18,7 @@ namespace Fortuna.Game.UI
 
         public static PerkPanel Create(Transform canvas, VisualConfig config)
         {
-            var overlay = UiFactory.Panel("PerkChoice", canvas, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
+            var overlay = UiFactory.Overlay("PerkChoice", canvas, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
             var rect = overlay.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -39,12 +39,12 @@ namespace Fortuna.Game.UI
         {
             switch (perk)
             {
-                case PerkId.Treasury: return "Казна";
-                case PerkId.Rush: return "Разгон";
-                case PerkId.Fortress: return "Крепость";
-                case PerkId.Scouting: return "Разведка";
-                case PerkId.Initiative: return "Инициатива";
-                default: return "Сноровка";
+                case PerkId.Treasury: return "Treasury";
+                case PerkId.Rush: return "Rush";
+                case PerkId.Fortress: return "Fortress";
+                case PerkId.Scouting: return "Scouting";
+                case PerkId.Initiative: return "Initiative";
+                default: return "Knack";
             }
         }
 
@@ -52,12 +52,12 @@ namespace Fortuna.Game.UI
         {
             switch (perk)
             {
-                case PerkId.Treasury: return $"+{ex.TreasuryCoins} монет на аукционе";
-                case PerkId.Rush: return $"+{ex.RushMana} стартовой маны";
-                case PerkId.Fortress: return $"Генерал +{ex.FortressHp} HP";
-                case PerkId.Scouting: return "Видите тайные лоты";
-                case PerkId.Initiative: return "Сами выбираете, кто ходит первым";
-                default: return $"Первая способность дешевле на {ex.KnackDiscount}";
+                case PerkId.Treasury: return $"+{ex.TreasuryCoins} coins at auction";
+                case PerkId.Rush: return $"+{ex.RushMana} starting mana";
+                case PerkId.Fortress: return $"General +{ex.FortressHp} HP";
+                case PerkId.Scouting: return "See secret lots";
+                case PerkId.Initiative: return "You choose who moves first";
+                default: return $"First ability is cheaper by {ex.KnackDiscount}";
             }
         }
 
@@ -65,7 +65,7 @@ namespace Fortuna.Game.UI
         {
             Clear();
             Open();
-            _title.text = "Вы проиграли раунд — выберите перк";
+            _title.text = "You lost the round — pick a perk";
             float width = 440f, gap = 30f;
             float x0 = -(options.Count - 1) * (width + gap) / 2f;
             for (int i = 0; i < options.Count; i++)
@@ -79,7 +79,7 @@ namespace Fortuna.Game.UI
         {
             Clear();
             Open();
-            _title.text = "Инициатива: кто ходит первым?";
+            _title.text = "Initiative: who moves first?";
             AddButton(meName, new Vector2(-250, -20), new Vector2(440, 200), () => meFirst(true));
             AddButton(foeName, new Vector2(250, -20), new Vector2(440, 200), () => meFirst(false));
         }

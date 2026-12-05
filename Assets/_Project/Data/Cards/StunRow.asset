@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StunRow
   m_EditorClassIdentifier: Fortuna.Game::Fortuna.Game.Data.CardDefinition
   Id: stun-row
-  DisplayName: "\u0421\u0442\u0430\u043D: \u0433\u043E\u0440\u0438\u0437\u043E\u043D\u0442\u0430\u043B\u044C"
+  DisplayName: "Stun: row"
   ManaCost: 3
   Kind: 1
   MaxHp: 3

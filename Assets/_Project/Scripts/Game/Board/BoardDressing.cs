@@ -46,6 +46,20 @@ namespace Fortuna.Game.Board
                 wall.transform.localScale = Vector3.one * config.WallScale;
                 wall.transform.localPosition = from + dir * (total * (i + 0.5f) / count);
                 wall.transform.localRotation = alongX ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f);
+                MakeMatte(wall);
+            }
+        }
+
+        /// <summary>Матовая поверхность (ретро-вид): гладкость 0.1, металл 0. Копия материала — исходный из FBX не меняется.</summary>
+        private static void MakeMatte(GameObject model)
+        {
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            {
+                foreach (var material in renderer.materials)
+                {
+                    if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.1f);
+                    if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+                }
             }
         }
 

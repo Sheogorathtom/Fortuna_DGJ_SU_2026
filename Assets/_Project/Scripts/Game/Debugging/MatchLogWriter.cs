@@ -64,7 +64,7 @@ namespace Fortuna.Game.Debugging
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"MatchLogWriter: не удалось записать лог: {e.Message}");
+                Debug.LogWarning($"MatchLogWriter: could not write the log: {e.Message}");
             }
         }
     }

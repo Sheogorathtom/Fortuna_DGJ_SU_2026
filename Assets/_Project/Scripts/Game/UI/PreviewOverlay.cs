@@ -57,8 +57,8 @@ namespace Fortuna.Game.UI
             if (o.Damage > 0) parts.Add($"−{o.Damage}");
             if (o.Heal > 0) parts.Add($"+{o.Heal}");
             var text = string.Join(" ", parts);
-            if (o.Dies) text += " · смерть";
-            else if (o.IsCounter) text += " (контратака)";
+            if (o.Dies) text += " · dies";
+            else if (o.IsCounter) text += " (counter)";
             return text;
         }
 
