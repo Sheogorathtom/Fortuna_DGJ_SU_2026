@@ -34,7 +34,7 @@ namespace Fortuna.Game.Auction
             root.transform.SetParent(parent, false);
             var card = root.AddComponent<TableCard>();
 
-            var body = MaterialFactory.Primitive(PrimitiveType.Cube, "Body", root.transform, MaterialFactory.Lit(config.PaperColor));
+            var body = MaterialFactory.Primitive(PrimitiveType.Cube, "Body", root.transform, MaterialFactory.Matte(config.PaperColor));
             body.transform.localScale = new Vector3(Size.x, Thickness, Size.y);
 
             var back = new GameObject("Back").transform;
@@ -174,7 +174,7 @@ namespace Fortuna.Game.Auction
         private static Transform Quad(Transform parent, string name, Vector2 position, Vector2 size, Color color, float lift = 0f)
         {
             color.a = 1f;
-            var quad = MaterialFactory.Primitive(PrimitiveType.Quad, name, parent, MaterialFactory.Lit(color));
+            var quad = MaterialFactory.Primitive(PrimitiveType.Quad, name, parent, MaterialFactory.Matte(color));
             quad.transform.localPosition = new Vector3(position.x, position.y, -lift);
             quad.transform.localScale = new Vector3(size.x, size.y, 1f);
             return quad.transform;

@@ -26,6 +26,21 @@ namespace Fortuna.Game.Util
             return material;
         }
 
+        /// <summary>Матовый освещённый материал для карт и бумаги: без блика (гладкость 0, не металл).</summary>
+        public static Material Matte(Color color)
+        {
+            var key = ("matte", color);
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) { Debug.LogError("Shader 'Universal Render Pipeline/Lit' not found."); return Lit(color); }
+            var material = new Material(shader) { name = $"Matte {color}" };
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Smoothness", 0f);
+            material.SetFloat("_Metallic", 0f);
+            Cache[key] = material;
+            return material;
+        }
+
         /// <summary>Неосвещённый, поддерживает прозрачность (для подсветки клеток и фона значков).</summary>
         public static Material Transparent(Color color) => Get("Sprites/Default", color, "_Color");
 
