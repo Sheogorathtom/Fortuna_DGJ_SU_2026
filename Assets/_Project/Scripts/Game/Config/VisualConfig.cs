@@ -29,8 +29,10 @@ namespace Fortuna.Game.Config
         [Tooltip("Целый инкубатор — по одному на жизнь (жизни = WinsNeeded); при проигранном раунде один заменяется сломанным.")]
         public GameObject IncubatorModel;
         public GameObject IncubatorBrokenModel;
-        [Tooltip("Левый-передний угол стола (локально), где игрок видит свои инкубаторы.")]
-        public Vector3 IncubatorOrigin = new Vector3(-7.2f, 0f, -3.9f);
+        [Tooltip("Текстура инкубаторов (бесшовная). Если пусто — материалы модели без изменений.")]
+        public Texture2D IncubatorTexture;
+        [Tooltip("Первый инкубатор слева от доски (локально к центру доски). Ряд идёт вдоль Z.")]
+        public Vector3 IncubatorOrigin = new Vector3(-5.8f, 0f, -0.55f);
         [Min(0.1f)] public float IncubatorSpacing = 1.1f;
 
         [Header("Карты (вид, только картинка и текст)")]

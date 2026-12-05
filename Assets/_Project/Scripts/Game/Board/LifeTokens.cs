@@ -17,19 +17,38 @@ namespace Fortuna.Game.Board
             if (config.IncubatorModel == null) return;
             for (int i = 0; i < lives; i++)
             {
-                var position = config.IncubatorOrigin + Vector3.right * (i * config.IncubatorSpacing);
+                // Колонка вдоль Z — слева от доски, между её краем и краем стола.
+                var position = config.IncubatorOrigin + Vector3.forward * (i * config.IncubatorSpacing);
                 var intact = Object.Instantiate(config.IncubatorModel, table);
                 intact.transform.localPosition = position;
                 intact.name = $"Incubator {i + 1}";
+                ApplyTexture(intact, config.IncubatorTexture);
                 GameObject broken = null;
                 if (config.IncubatorBrokenModel != null)
                 {
                     broken = Object.Instantiate(config.IncubatorBrokenModel, table);
                     broken.transform.localPosition = position;
                     broken.name = $"Incubator {i + 1} broken";
+                    ApplyTexture(broken, config.IncubatorTexture);
                     broken.SetActive(false);
                 }
                 _slots.Add((intact, broken));
+            }
+        }
+
+        /// <summary>Натягивает текстуру на корпус; стекло (Glass) не трогаем.</summary>
+        private static void ApplyTexture(GameObject model, Texture2D texture)
+        {
+            if (texture == null) return;
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            {
+                var materials = renderer.sharedMaterials;
+                for (int m = 0; m < materials.Length; m++)
+                {
+                    if (materials[m] == null || materials[m].name.Contains("Glass")) continue;
+                    materials[m] = Util.MaterialFactory.LitTextured(texture);
+                }
+                renderer.sharedMaterials = materials;
             }
         }
 
