@@ -41,12 +41,19 @@ namespace Fortuna.Game.Auction
             back.SetParent(root.transform, false);
             back.localPosition = Vector3.down * (Thickness * 0.5f + 0.001f);
             back.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            Quad(back, "Fill", Vector2.zero, Size * 0.94f, config.CardBackColor);
-            Quad(back, "Frame", Vector2.zero, Size * 0.8f, config.CardBackOrnamentColor, 0.0005f);
-            Quad(back, "Inner", Vector2.zero, Size * 0.76f, config.CardBackColor, 0.001f);
-            var eye = Quad(back, "Eye", Vector2.zero, new Vector2(0.36f, 0.36f), config.CardBackOrnamentColor, 0.0015f);
-            eye.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            Quad(back, "Pupil", Vector2.zero, new Vector2(0.14f, 0.14f), config.CardBackColor, 0.002f);
+            if (config.CardModel != null && config.CardBackMaterial != null)
+            {
+                CardMesh(back, config, config.CardBackMaterial); // рубашка из модели карты и материала
+            }
+            else
+            {
+                Quad(back, "Fill", Vector2.zero, Size * 0.94f, config.CardBackColor);
+                Quad(back, "Frame", Vector2.zero, Size * 0.8f, config.CardBackOrnamentColor, 0.0005f);
+                Quad(back, "Inner", Vector2.zero, Size * 0.76f, config.CardBackColor, 0.001f);
+                var eye = Quad(back, "Eye", Vector2.zero, new Vector2(0.36f, 0.36f), config.CardBackOrnamentColor, 0.0015f);
+                eye.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                Quad(back, "Pupil", Vector2.zero, new Vector2(0.14f, 0.14f), config.CardBackColor, 0.002f);
+            }
 
             card.SetFaceUp(false);
             return card;
@@ -65,7 +72,9 @@ namespace Fortuna.Game.Auction
 
             var ink = config.PaperInkColor;
             var art = config.ArtFor(card.Id);
-            if (art != null) ArtFace(front, art, config);
+            var faceMaterial = config.MaterialFor(card.Id);
+            if (config.CardModel != null && faceMaterial != null) CardMesh(front, config, faceMaterial);
+            else if (art != null) ArtFace(front, art, config);
             else
             {
                 Quad(front, "Frame", Vector2.zero, Size * 0.92f, ink * 0.6f + config.PaperColor * 0.4f);
@@ -120,6 +129,22 @@ namespace Fortuna.Game.Auction
             transform.position = worldPosition;
             transform.localScale = Vector3.one * scale;
             SetFaceUp(targetFace);
+        }
+
+        /// <summary>
+        /// Модель карты (card.fbx) как плоская пластина размером Size; материал задаёт лицо или рубашку.
+        /// Поворот внутри родителя: плоскость модели совпадает с плоскостью родителя (лицо вверх/вниз по его оси).
+        /// </summary>
+        private static void CardMesh(Transform parent, VisualConfig config, Material material)
+        {
+            var model = UnityEngine.Object.Instantiate(config.CardModel, parent);
+            model.name = "CardModel";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var filter = model.GetComponentInChildren<MeshFilter>();
+            var size = filter != null && filter.sharedMesh != null ? filter.sharedMesh.bounds.size : new Vector3(0.13f, 0f, 0.2f);
+            model.transform.localScale = new Vector3(Size.x / size.x, 1f, Size.y / size.z);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = material;
         }
 
         /// <summary>Лицо — картинка карты из Assets/Assets/Cards. Берётся левая часть текстуры (правая — рубашка), как в руке.</summary>

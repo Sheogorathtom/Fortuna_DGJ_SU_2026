@@ -37,34 +37,51 @@ MonoBehaviour:
   CardArt:
   - Id: minion
     Art: {fileID: 2800000, guid: 08bd8e17d196fbd4b8197b4780929f93, type: 3}
+    Material: {fileID: 2100000, guid: f6823d97a3ba7b745b9bdfae7e3afa6e, type: 2}
   - Id: healer
     Art: {fileID: 2800000, guid: d91573330265ae846b675ac59b8c3aa4, type: 3}
+    Material: {fileID: 2100000, guid: 5cf2772d8caad144e872de15d2b95ef1, type: 2}
   - Id: mage
     Art: {fileID: 2800000, guid: 546a3b2662067034d8bf43d29c452343, type: 3}
+    Material: {fileID: 2100000, guid: 283d5d526169ff14aba6a5da3121eed9, type: 2}
   - Id: mage-minion
     Art: {fileID: 2800000, guid: 02c1c6dc811e270488b53038afc8d689, type: 3}
+    Material: {fileID: 2100000, guid: 8bd243fe0bcf385499f94e8889be1234, type: 2}
   - Id: fireball-point
     Art: {fileID: 2800000, guid: 6ca3cfcc06242ff47a5b4e8f1baa59a6, type: 3}
+    Material: {fileID: 2100000, guid: 0874884168c81034ab93155cc42723d5, type: 2}
   - Id: fireball-column
     Art: {fileID: 2800000, guid: 6ca3cfcc06242ff47a5b4e8f1baa59a6, type: 3}
+    Material: {fileID: 2100000, guid: 4135bd34c0d45c044b0a0c77b4073fe7, type: 2}
   - Id: fireball-square
     Art: {fileID: 2800000, guid: 6ca3cfcc06242ff47a5b4e8f1baa59a6, type: 3}
+    Material: {fileID: 2100000, guid: b5eb25299183fee42927c55edeb3dde3, type: 2}
   - Id: heal-point
     Art: {fileID: 2800000, guid: 5a2e0517733a0ef4990d4f627a748435, type: 3}
+    Material: {fileID: 2100000, guid: 342665d9cf54b5f4d93ff22ec3b0a571, type: 2}
   - Id: heal-diagonal
     Art: {fileID: 2800000, guid: 5a2e0517733a0ef4990d4f627a748435, type: 3}
+    Material: {fileID: 2100000, guid: 9eceee3c66212b24eaf2d9b52788cecf, type: 2}
   - Id: heal-board
     Art: {fileID: 2800000, guid: 5a2e0517733a0ef4990d4f627a748435, type: 3}
+    Material: {fileID: 2100000, guid: 68c0208374c6ba74e9d7e8f8e7d25bd0, type: 2}
   - Id: stun-point
     Art: {fileID: 2800000, guid: 7194e6c619db5f14daf8bd5d60df3089, type: 3}
+    Material: {fileID: 2100000, guid: f2ff19f1301bd4d43b51699d951c4a8d, type: 2}
   - Id: stun-row
     Art: {fileID: 2800000, guid: 7194e6c619db5f14daf8bd5d60df3089, type: 3}
+    Material: {fileID: 2100000, guid: 62355e0a35e8ce9479f6c01cfc36af7a, type: 2}
   - Id: stun-square
     Art: {fileID: 2800000, guid: 7194e6c619db5f14daf8bd5d60df3089, type: 3}
+    Material: {fileID: 2100000, guid: a9cee560f94cacd45b209f634e151e15, type: 2}
   - Id: buff-attack-2
     Art: {fileID: 2800000, guid: 363b54315392e534ca9b205c91b9d033, type: 3}
+    Material: {fileID: 2100000, guid: 3ddfc3626162dd940ac6563a3f76a1e5, type: 2}
   - Id: buff-attack-3
     Art: {fileID: 2800000, guid: 363b54315392e534ca9b205c91b9d033, type: 3}
+    Material: {fileID: 2100000, guid: d1377f3c437d25f42bb20c5c3b57dfa8, type: 2}
+  CardModel: {fileID: 919132149155446097, guid: 0e94391875f427f4b911fd2327de2c64, type: 3}
+  CardBackMaterial: {fileID: 2100000, guid: 44cf29ebc1f588f4d899d69dc1da3fa7, type: 2}
   CellLightTexture: {fileID: 2800000, guid: 51b28bf05539423408dea24fc34e6d7f, type: 3}
   CellDarkTexture: {fileID: 2800000, guid: e47b9d4e68b15404ab35e9c3cee39a04, type: 3}
   CellLightColor: {r: 0.9, g: 0.86, b: 0.76, a: 1}

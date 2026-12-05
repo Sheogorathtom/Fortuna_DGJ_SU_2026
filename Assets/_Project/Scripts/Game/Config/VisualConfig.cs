@@ -46,11 +46,23 @@ namespace Fortuna.Game.Config
         [Range(0.3f, 1f)] public float CardArtFrontWidth = 0.487f;
         [Tooltip("Картинка для каждого Id карты. Нет записи — карта рисуется на бумаге, как раньше.")]
         public List<CardArtEntry> CardArt = new List<CardArtEntry>();
+        [Tooltip("Модель карты (префаб из card.fbx): плоская карта, на которую ложится материал лица.")]
+        public GameObject CardModel;
+        [Tooltip("Материал рубашки карты (правая половина текстуры). Один на все карты.")]
+        public Material CardBackMaterial;
 
         public Texture2D ArtFor(string id)
         {
             foreach (var entry in CardArt)
                 if (entry != null && entry.Id == id && entry.Art != null) return entry.Art;
+            return null;
+        }
+
+        /// <summary>Материал лица карты (Assets/_Project/Art/Cards/Materials). Нет записи — null.</summary>
+        public Material MaterialFor(string id)
+        {
+            foreach (var entry in CardArt)
+                if (entry != null && entry.Id == id && entry.Material != null) return entry.Material;
             return null;
         }
 
@@ -207,7 +219,10 @@ namespace Fortuna.Game.Config
     public sealed class CardArtEntry
     {
         public string Id;
+        [Tooltip("Картинка лица карты (PNG из Assets/Assets/Cards).")]
         public Texture2D Art;
+        [Tooltip("Материал этой карты: по нему карта выглядит на столе и в модели. Меняется здесь или в самом .mat.")]
+        public Material Material;
     }
 
     public sealed class DecorItem
